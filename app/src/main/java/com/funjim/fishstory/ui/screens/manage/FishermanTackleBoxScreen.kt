@@ -468,11 +468,7 @@ fun FishermanTackleBoxScreen(
 
 This cannot be undone.
 
-Tackle Boxes are mostly for historical purposes.  They are associated with trips and events. 
-
-They are also used to selecting the 'Lure Used' when logging a fish/catch.
-
-If you delete a tackle box, you may not be able to select a lure when logging a fish/catch for a particular event"""
+Deleting this tackle box removes your custom lure groupings for trips and events that use this tackle box.  This means you will need to search through your entire lure list when logging future catches for those events."""
                     )
                 },
                 confirmButton = {
