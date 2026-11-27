@@ -467,7 +467,7 @@ Lures that were using this color may not have a color assigned to them.
         pendingNewColorName?.let { name ->
             AdvancedColorPickerDialog(
                 initialColor = null,
-                maxAllowedColors = 1,
+                maxAllowedColors = 4,
                 onDismiss = {
                     showPendingNewColorName = !showPendingNewColorName
                 },

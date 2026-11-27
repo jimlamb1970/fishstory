@@ -353,11 +353,12 @@ fun AddLureScreen(
     if (showColorPickerForNew) {
         AdvancedColorPickerDialog(
             initialColor = null,
+            maxAllowedColors = 4,
             onDismiss = {
                 showColorPickerForNew = !showColorPickerForNew
                 showAddColorDialog = null
             },
-            onAdd = { hexCode ->
+            onConfirm = { hexCode ->
                 val newColor = LureColor(name = newColorName, hexCode = hexCode)
                 viewModel.addLureColor(newColor) { color ->
                     when (showAddColorDialog) {
