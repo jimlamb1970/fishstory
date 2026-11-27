@@ -412,7 +412,9 @@ fun ManageWaterClarityScreen(
                     Text(
                         """Are you sure you want to delete '${item.name}'?
 
-This cannot be undone."""
+This cannot be undone.
+
+Associated water conditions will not be deleted, but they will no longer have a water clarity assigned."""
                     )
                 },
                 confirmButton = {

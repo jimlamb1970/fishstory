@@ -412,7 +412,9 @@ fun ManageSkyConditionsScreen(
                     Text(
                         """Are you sure you want to delete '${item.name}'?
 
-This cannot be undone."""
+This cannot be undone.
+
+Associated weather conditions will not be deleted, but they will no longer have a sky condition assigned."""
                     )
                 },
                 confirmButton = {
