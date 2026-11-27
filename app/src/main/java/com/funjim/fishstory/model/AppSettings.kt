@@ -2,6 +2,7 @@ package com.funjim.fishstory.model
 
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -19,6 +20,19 @@ object PreferencesKeys {
     val USE_IMPERIAL_UNITS = booleanPreferencesKey("use_imperial_units")
     val VERBOSE_CARDS = booleanPreferencesKey("verbose_cards")
 
+    val MAX_LENGTH_BAIT_NAME = intPreferencesKey("max_length_bait_name")
+    val MAX_LENGTH_BODY_OF_WATER_NAME = intPreferencesKey("max_length_body_of_water_name")
+    val MAX_LENGTH_COLOR_NAME = intPreferencesKey("max_length_color_name")
+    val MAX_LENGTH_EVENT_NAME = intPreferencesKey("max_length_event_name")
+    val MAX_LENGTH_FISHERMAN_NAME = intPreferencesKey("max_length_fisherman_name")
+    val MAX_LENGTH_LIMIT_NAME = intPreferencesKey("max_length_limit_name")
+    val MAX_LENGTH_LURE_NAME = intPreferencesKey("max_length_lure_name")
+    val MAX_LENGTH_SKY_CONDITION_NAME = intPreferencesKey("max_length_sky_name")
+    val MAX_LENGTH_SPECIES_NAME = intPreferencesKey("max_length_species_name")
+    val MAX_LENGTH_TACKLE_BOX_NAME = intPreferencesKey("max_length_tackle_box_name")
+    val MAX_LENGTH_TRIP_NAME = intPreferencesKey("max_length_trip_name")
+    val MAX_LENGTH_WATER_CLARITY_NAME = intPreferencesKey("max_length_water_clarity_name")
+
     val SHOW_FISH_BAIT = booleanPreferencesKey("show_fish_bait")
     val SHOW_FISH_HOLE_NUMBER = booleanPreferencesKey("show_fish_hole_number")
     val SHOW_FISH_KEPT = booleanPreferencesKey("show_fish_kept")
@@ -29,6 +43,7 @@ object PreferencesKeys {
 data class AppSettings(
     val display: DisplaySettings = DisplaySettings(),
     val fish: FishSettings = FishSettings(),
+    val length: LengthSettings = LengthSettings()
 )
 
 data class DisplaySettings(
@@ -48,4 +63,19 @@ data class FishSettings(
     val showKept: Boolean = true,
     val showLength: Boolean = true,
     val showWeight: Boolean = false
+)
+
+data class LengthSettings(
+    val maxBaitNameLength: Int = 40,
+    val maxBodyOfWaterNameLength: Int = 60,
+    val maxColorNameLength: Int = 30,
+    val maxEventNameLength: Int = 60,
+    val maxFishermanNameLength: Int = 30,
+    val maxLimitNameLength: Int = 60,
+    val maxLureNameLength: Int = 60,
+    val maxSkyConditionNameLength: Int = 40,
+    val maxSpeciesNameLength: Int = 30,
+    val maxTackleBoxNameLength: Int = 40,
+    val maxTripNameLength: Int = 60,
+    val maxWaterClarityNameLength: Int = 40
 )

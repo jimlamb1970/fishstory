@@ -273,6 +273,7 @@ class FishstoryApplication : Application() {
     )
 
     fun getSkyConditionViewModelFactory() = SkyConditionViewModelFactory(
+        configurationRepository,
         environmentRepository,
         photoRepository
     )
@@ -300,6 +301,7 @@ class FishstoryApplication : Application() {
     )
 
     fun getWaterClarityViewModelFactory() = WaterClarityViewModelFactory(
+        configurationRepository,
         environmentRepository,
         photoRepository
     )

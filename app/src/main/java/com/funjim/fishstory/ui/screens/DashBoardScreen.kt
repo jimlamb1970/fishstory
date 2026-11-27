@@ -531,6 +531,8 @@ fun ActiveTripCard(
     onSwipe: (String, String) -> Unit,
     onLogFish: (String, String) -> Unit
 ) {
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
+
     var currentIndex by remember { mutableIntStateOf(0) }
     var tripExpanded by remember { mutableStateOf(false) }
     val currentEvent = activeEvents.getOrNull(currentIndex) ?: return
@@ -995,6 +997,7 @@ fun ActiveTripCard(
 
     if (showAddWaterClarityDialog) {
         NewWaterClarityDialog(
+            maxLength = appSettings.length.maxWaterClarityNameLength,
             onDismiss = {
                 showAddWaterClarityDialog = !showAddWaterClarityDialog
             },
@@ -1010,6 +1013,7 @@ fun ActiveTripCard(
 
     if (showAddSkyConditionDialog) {
         NewSkyConditionDialog(
+            maxLength = appSettings.length.maxSkyConditionNameLength,
             onDismiss = { showAddSkyConditionDialog = !showAddSkyConditionDialog },
             onConfirm = { name ->
                 val newSkyCondition = SkyCondition(name = name)

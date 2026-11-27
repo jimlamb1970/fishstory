@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -29,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.LimitWithSpecies
@@ -48,6 +48,7 @@ import kotlin.math.floor
 @Composable
 fun LimitDialog(
     limitToEdit: LimitWithSpecies? = null,
+    maxLength: Int,
     useImperial: Boolean,
     species: List<Species>,
     speciesThumbnailProvider: @Composable (Species, Dp) -> Unit,
@@ -68,7 +69,7 @@ fun LimitDialog(
     var expandedTypeDropdown by remember { mutableStateOf(false) }
 
     var selectedSpecies by remember(limitToEdit) {
-        mutableStateOf<List<Species>>(limitToEdit?.species ?: emptyList())
+        mutableStateOf(limitToEdit?.species ?: emptyList())
     }
     var showSpeciesSelection by remember { mutableStateOf(false) }
 
@@ -105,7 +106,7 @@ fun LimitDialog(
             else
                 null
 
-        name.trimEnd() != limitToEdit.name ||
+        name.trim() != limitToEdit.name ||
                 selectedType != limitToEdit.type ||
                 selectedSpecies != limitToEdit.species ||
                 countVal != limitToEdit.count ||
@@ -127,11 +128,24 @@ fun LimitDialog(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                TextField(
+                OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it.trimStart() },
+                    onValueChange = { newName ->
+                        if (newName.trimStart().length <= maxLength) {
+                            name = newName.trimStart()
+                        }
+                    },
+                    label = { Text("Limit Name") },
                     singleLine = true,
-                    placeholder = { Text("Limit Name (e.g. Walleye Limit)") }
+                    placeholder = { Text("Limit Name (e.g. Walleye Limit)") },
+                    supportingText = {
+                        Text(
+                            text = "${name.length} / $maxLength",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.End
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 ExposedDropdownMenuBox(

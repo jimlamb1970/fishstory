@@ -499,6 +499,7 @@ If you delete a tackle box, you may not be able to select a lure when logging a 
         tackleBox?.let { tackleBox ->
             EditTackleBoxDialog(
                 item = tackleBox,
+                maxLength = appSettings.length.maxTackleBoxNameLength,
                 onConfirm = {
                     viewModel.updateTackleBox(it) {
                         showRenameDialog = !showRenameDialog

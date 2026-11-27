@@ -235,6 +235,7 @@ fun FishermanListScreen(
 
     if (showAddDialog) {
         NewFishermanDialog(
+            maxLength = appSettings.length.maxFishermanNameLength,
             onDismiss = { showAddDialog = !showAddDialog },
             onAdd = { first, last, nick ->
                 val fisherman = Fisherman(

@@ -14,7 +14,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.WaterClarity
 import com.funjim.fishstory.ui.utils.celsiusToDbValue
@@ -39,12 +39,14 @@ import java.util.Locale
 
 @Composable
 fun NewWaterClarityDialog(
+    maxLength: Int,
     onConfirm: (name: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     EditWaterClarityDialog(
         item = WaterClarity(name = ""),
         title = "New",
+        maxLength = maxLength,
         onConfirm = { onConfirm(it.name) },
         onDismiss = onDismiss
     )
@@ -54,23 +56,37 @@ fun NewWaterClarityDialog(
 fun EditWaterClarityDialog(
     item: WaterClarity,
     title: String = "Rename",
+    maxLength: Int,
     onConfirm: (WaterClarity) -> Unit,
     onDismiss: () -> Unit
 ) {
     val origName = remember(item) { item.name }
     var name by remember { mutableStateOf(origName) }
 
-    val isValid = name.isNotBlank() && (origName != name)
+    val isValid = name.isNotBlank() && (origName != name.trim())
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("$title Water Clarity") },
         text = {
-            TextField(
+            OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { newName ->
+                    if (newName.trimStart().length <= maxLength) {
+                        name = newName.trimStart()
+                    }
+                },
+                label = { Text("Water Clarity Name") },
                 singleLine = true,
-                placeholder = { Text("Water Clarity (e.g. Clear)") }
+                placeholder = { Text("Water Clarity (e.g. Clear)") },
+                supportingText = {
+                    Text(
+                        text = "${name.length} / $maxLength",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {

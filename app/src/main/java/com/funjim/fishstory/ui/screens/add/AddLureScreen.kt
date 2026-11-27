@@ -8,10 +8,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.LureColor
 import com.funjim.fishstory.model.LurePhoto
 import com.funjim.fishstory.model.LureWithDetails
@@ -31,6 +34,7 @@ fun AddLureScreen(
     lureId: String? = null,
     onNavigateBack: () -> Unit
 ) {
+    val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     LaunchedEffect(Unit) {
@@ -39,9 +43,10 @@ fun AddLureScreen(
         }
     }
 
-    val scope = rememberCoroutineScope()
     val colors by viewModel.lureColors.collectAsState(initial = emptyList())
     val sortedColors = remember(colors) { colors.sortedBy { it.name } }
+
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     var originalLure by remember { mutableStateOf<LureWithDetails?>(null) }
 
@@ -62,7 +67,7 @@ fun AddLureScreen(
     ) {
         derivedStateOf {
             originalLure?.let { original ->
-                name != original.lure.name ||
+                name.trim() != original.lure.name ||
                         hookCount != original.lure.hookCount ||
                         glows != original.lure.glows ||
                         selectedPrimaryColors != original.primaryColors ||
@@ -195,11 +200,22 @@ fun AddLureScreen(
         ) {
             OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { newName ->
+                    if (newName.trimStart().length < appSettings.length.maxLureNameLength) {
+                        name = newName.trimStart()
+                    }
+                },
                 label = { Text("Lure Name") },
-                placeholder = { Text("e.g. Rapala Shad Rap") },
-                modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
+                placeholder = { Text("e.g. Rapala Shad Rap") },
+                supportingText = {
+                    Text(
+                        text = "${name.length} / ${appSettings.length.maxLureNameLength}",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
             )
 
             LureColorSelectionField(
@@ -362,6 +378,7 @@ fun AddLureScreen(
     // Step 1: Name dialog — collect the color name, then advance to hex picker
     if (showAddColorDialog != null && !showColorPickerForNew) {
         NewColorDialog(
+            maxLength = appSettings.length.maxColorNameLength,
             onConfirm = {
                 newColorName = it
                 showColorPickerForNew = true

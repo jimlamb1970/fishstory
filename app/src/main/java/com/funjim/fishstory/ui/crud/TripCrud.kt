@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -36,6 +36,7 @@ fun EditTripDialog(
     item: Trip,
     eventStart: Long? = null,
     eventEnd: Long? = null,
+    maxLength: Int,
     onConfirm: (Trip) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -49,7 +50,7 @@ fun EditTripDialog(
     var startTime by remember { mutableLongStateOf(origStart) }
     var endTime by remember { mutableLongStateOf(origEnd) }
 
-    val isChanged = name != origName ||
+    val isChanged = name.trim() != origName ||
             startTime != origStart ||
             endTime != origEnd
 
@@ -58,12 +59,23 @@ fun EditTripDialog(
         title = { Text("Edit Trip") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextField(
+                OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
-                    label = { Text("Name") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    onValueChange = { newName ->
+                        if (newName.trimStart().length <= maxLength) {
+                            name = newName.trimStart()
+                        }
+                    },
+                    label = { Text("Trip Name") },
+                    singleLine = true,
+                    supportingText = {
+                        Text(
+                            text = "${name.length} / $maxLength",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.End
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Text("Start", style = MaterialTheme.typography.labelLarge)

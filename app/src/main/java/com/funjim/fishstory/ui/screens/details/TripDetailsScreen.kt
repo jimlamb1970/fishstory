@@ -1558,6 +1558,7 @@ Selecting them places those species at the top of the list when logging catches 
                 limitToEdit?.let { limit ->
                     LimitDialog(
                         limitToEdit = limit,
+                        maxLength = appSettings.length.maxLimitNameLength,
                         useImperial = appSettings.display.useImperialUnits,
                         species = allSpecies,
                         speciesThumbnailProvider = { species, size ->
@@ -1840,6 +1841,7 @@ Selecting them places those species at the top of the list when logging catches 
                     item = details.trip,
                     eventStart = eventStart,
                     eventEnd = eventEnd,
+                    maxLength = appSettings.length.maxTripNameLength,
                     onDismiss = { showEditTripDialog = !showEditTripDialog },
                     onConfirm = { confirmedItem ->
                         viewModel.saveTrip(confirmedItem)
@@ -1988,6 +1990,7 @@ Selecting them places those species at the top of the list when logging catches 
 
     if (showAddBodyOfWaterDialog) {
         NewBodyOfWaterDialog(
+            maxLength = appSettings.length.maxBodyOfWaterNameLength,
             onDismiss = { showAddBodyOfWaterDialog = !showAddBodyOfWaterDialog },
             onConfirm = { name ->
                 viewModel.addTripBodyOfWater(tripId, BodyOfWater(name = name)) {
@@ -1998,6 +2001,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (showAddFishermanDialog) {
         NewFishermanDialog(
+            maxLength = appSettings.length.maxFishermanNameLength,
             onDismiss = { showAddFishermanDialog = !showAddFishermanDialog },
             onAdd = { first, last, nick ->
                 val fisherman = Fisherman(
@@ -2014,6 +2018,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (showAddLimitDialog) {
         LimitDialog(
+            maxLength = appSettings.length.maxLimitNameLength,
             useImperial = appSettings.display.useImperialUnits,
             species = allSpecies,
             speciesThumbnailProvider = { species, size ->
@@ -2052,6 +2057,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (showAddSkyConditionDialog) {
         NewSkyConditionDialog(
+            maxLength = appSettings.length.maxSkyConditionNameLength,
             onDismiss = {
                 showAddSkyConditionDialog = !showAddSkyConditionDialog
             },
@@ -2066,6 +2072,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (showAddSpeciesDialog) {
         NewSpeciesDialog(
+            maxLength = appSettings.length.maxSpeciesNameLength,
             onDismiss = {
                 showAddSpeciesDialog = !showAddSpeciesDialog
             },
@@ -2080,6 +2087,7 @@ Selecting them places those species at the top of the list when logging catches 
         selectedFisherman?.let { selectedFisherman ->
             NewTackleBox(
                 fishermanId = selectedFisherman.id,
+                maxLength = appSettings.length.maxTackleBoxNameLength,
                 onDismiss = { showAddTackleBoxDialog = !showAddTackleBoxDialog },
                 onConfirm = { item ->
                     viewModel.createAndAssignTackleBox(item) {
@@ -2091,6 +2099,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (showAddWaterClarityDialog) {
         NewWaterClarityDialog(
+            maxLength = appSettings.length.maxWaterClarityNameLength,
             onDismiss = {
                 showAddWaterClarityDialog = !showAddWaterClarityDialog
             },

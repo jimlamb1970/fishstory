@@ -209,6 +209,7 @@ fun ManageLimitsScreen(
 
     if (showAddDialog) {
         LimitDialog(
+            maxLength = appSettings.length.maxLimitNameLength,
             useImperial = appSettings.display.useImperialUnits,
             species = allSpecies,
             speciesThumbnailProvider = { species, size ->
@@ -271,6 +272,7 @@ This cannot be undone."""
         itemToEdit?.let { item ->
             LimitDialog(
                 limitToEdit = item,
+                maxLength = appSettings.length.maxLimitNameLength,
                 useImperial = appSettings.display.useImperialUnits,
                 species = allSpecies,
                 speciesThumbnailProvider = { species, size ->

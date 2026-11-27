@@ -443,7 +443,7 @@ This cannot be undone."""
 
     if (addItem) {
         NewBodyOfWaterDialog(
-            onDismiss = { addItem = !addItem },
+            maxLength = appSettings.length.maxBodyOfWaterNameLength,            onDismiss = { addItem = !addItem },
             onConfirm = { name ->
                 viewModel.addBodyOfWater(BodyOfWater(name = name)) {
                     addItem = !addItem
@@ -456,6 +456,7 @@ This cannot be undone."""
         itemToEdit?.let { item ->
             EditBodyOfWaterDialog(
                 item = item,
+                maxLength = appSettings.length.maxBodyOfWaterNameLength,
                 onDismiss = { showEditDialog = !showEditDialog },
                 onConfirm = { item ->
                     viewModel.updateBodyOfWater(item) {

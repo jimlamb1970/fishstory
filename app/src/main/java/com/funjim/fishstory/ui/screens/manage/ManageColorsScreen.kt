@@ -417,6 +417,7 @@ Lures that were using this color may not have a color assigned to them.
 
     if (showAddDialog) {
         NewColorDialog(
+            maxLength = appSettings.length.maxColorNameLength,
             onConfirm = {
                 pendingNewColorName = it
                 showAddDialog = !showAddDialog
@@ -434,6 +435,7 @@ Lures that were using this color may not have a color assigned to them.
         colorToEdit?.let { item ->
             EditColorDialog(
                 item = item,
+                maxLength = appSettings.length.maxColorNameLength,
                 onDismiss = { showEditDialog = !showEditDialog },
                 onConfirm = {
                     viewModel.updateLureColor(it) {

@@ -1,5 +1,6 @@
 package com.funjim.fishstory.ui.crud
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
@@ -10,17 +11,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import com.funjim.fishstory.model.TackleBox
 
 @Composable
 fun NewTackleBox(
     fishermanId: String,
+    maxLength: Int,
     onConfirm: (TackleBox) -> Unit,
     onDismiss: () -> Unit,
 ) {
     EditTackleBoxDialog(
         item = TackleBox(name = "", fishermanId = fishermanId),
         title = "New",
+        maxLength = maxLength,
         onConfirm = { onConfirm(it) },
         onDismiss = onDismiss
     )
@@ -30,13 +35,14 @@ fun NewTackleBox(
 fun EditTackleBoxDialog(
     item: TackleBox,
     title: String = "Rename",
+    maxLength: Int,
     onConfirm: (TackleBox) -> Unit,
     onDismiss: () -> Unit
 ) {
     val origName = remember(TackleBox) { item.name }
     var name by remember { mutableStateOf(origName) }
 
-    val isValid = name.isNotBlank() && (origName != name)
+    val isValid = name.isNotBlank() && (origName != name.trim())
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -44,9 +50,22 @@ fun EditTackleBoxDialog(
         text = {
             TextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { newName ->
+                    if (newName.trimStart().length <= maxLength) {
+                        name = newName.trimStart()
+                    }
+                },
+                label = { Text("Tackle Box Name") },
                 singleLine = true,
-                placeholder = { Text("Tackle Box Name (e.g. Jim's Tackle Box)") }
+                placeholder = { Text("Tackle Box Name (e.g. Jim's Tackle Box)") },
+                supportingText = {
+                    Text(
+                        text = "${name.length} / $maxLength",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {

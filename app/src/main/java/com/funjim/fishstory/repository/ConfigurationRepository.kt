@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import com.funjim.fishstory.model.AppSettings
 import com.funjim.fishstory.model.FishSettings
+import com.funjim.fishstory.model.LengthSettings
 import com.funjim.fishstory.model.PreferencesKeys
 import com.funjim.fishstory.model.dataStore
 import kotlinx.coroutines.flow.Flow
@@ -55,6 +56,20 @@ class ConfigurationRepositoryImpl(
                     showKept = preferences[PreferencesKeys.SHOW_FISH_KEPT] ?: true,
                     showLength = preferences[PreferencesKeys.SHOW_FISH_LENGTH] ?: true,
                     showWeight = preferences[PreferencesKeys.SHOW_FISH_WEIGHT] ?: true
+                ),
+                length = LengthSettings(
+                    maxBaitNameLength = preferences[PreferencesKeys.MAX_LENGTH_BAIT_NAME] ?: 40,
+                    maxBodyOfWaterNameLength = preferences[PreferencesKeys.MAX_LENGTH_BODY_OF_WATER_NAME] ?: 60,
+                    maxColorNameLength = preferences[PreferencesKeys.MAX_LENGTH_COLOR_NAME] ?: 30,
+                    maxEventNameLength = preferences[PreferencesKeys.MAX_LENGTH_EVENT_NAME] ?: 60,
+                    maxFishermanNameLength = preferences[PreferencesKeys.MAX_LENGTH_FISHERMAN_NAME] ?: 30,
+                    maxLimitNameLength = preferences[PreferencesKeys.MAX_LENGTH_LIMIT_NAME] ?: 60,
+                    maxLureNameLength = preferences[PreferencesKeys.MAX_LENGTH_LURE_NAME] ?: 60,
+                    maxSkyConditionNameLength = preferences[PreferencesKeys.MAX_LENGTH_SKY_CONDITION_NAME] ?: 40,
+                    maxSpeciesNameLength = preferences[PreferencesKeys.MAX_LENGTH_SPECIES_NAME] ?: 30,
+                    maxTackleBoxNameLength = preferences[PreferencesKeys.MAX_LENGTH_TACKLE_BOX_NAME] ?: 40,
+                    maxTripNameLength = preferences[PreferencesKeys.MAX_LENGTH_TRIP_NAME] ?: 60,
+                    maxWaterClarityNameLength = preferences[PreferencesKeys.MAX_LENGTH_WATER_CLARITY_NAME] ?: 40
                 )
             )
         }

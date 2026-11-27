@@ -669,6 +669,7 @@ Tackle boxes and fish (${details.totalFishCaught}) logged for ${details.fisherma
             if (showEditFishermanDialog) {
                 EditFishermanDialog(
                     fisherman = details.fisherman,
+                    maxLength = appSettings.length.maxFishermanNameLength,
                     onDismiss = { showEditFishermanDialog = !showEditFishermanDialog },
                     onConfirm = { fisherman ->
                         viewModel.updateFisherman(fisherman) {
@@ -684,6 +685,7 @@ Tackle boxes and fish (${details.totalFishCaught}) logged for ${details.fisherma
     if (showAddTackleBoxDialog) {
         NewTackleBox(
             fishermanId = fishermanId,
+            maxLength = appSettings.length.maxTackleBoxNameLength,
             onDismiss = { showAddTackleBoxDialog = !showAddTackleBoxDialog },
             onConfirm = { tackleBox ->
                 viewModel.createTackleBox(tackleBox) {

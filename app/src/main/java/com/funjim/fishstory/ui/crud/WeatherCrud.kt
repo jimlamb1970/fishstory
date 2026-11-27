@@ -20,7 +20,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.SkyCondition
 import com.funjim.fishstory.model.WindDirection
@@ -52,12 +52,14 @@ import java.math.RoundingMode
 
 @Composable
 fun NewSkyConditionDialog(
+    maxLength: Int,
     onConfirm: (name: String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     EditSkyConditionDialog(
         item = SkyCondition(name = ""),
         title = "New",
+        maxLength = maxLength,
         onConfirm = { onConfirm(it.name) },
         onDismiss = onDismiss
     )
@@ -67,23 +69,37 @@ fun NewSkyConditionDialog(
 fun EditSkyConditionDialog(
     item: SkyCondition,
     title: String = "Rename",
+    maxLength: Int,
     onConfirm: (SkyCondition) -> Unit,
     onDismiss: () -> Unit
 ) {
     val origName = remember(item) { item.name }
     var name by remember { mutableStateOf(origName) }
 
-    val isValid = name.isNotBlank() && (origName != name)
+    val isValid = name.isNotBlank() && (origName != name.trim())
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("$title Sky Condition") },
         text = {
-            TextField(
+            OutlinedTextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { newName ->
+                    if (newName.trimStart().length <= maxLength) {
+                        name = newName.trimStart()
+                    }
+                },
+                label = { Text("Sky Condition Name") },
                 singleLine = true,
-                placeholder = { Text("Sky Condition (e.g. Clear)") }
+                placeholder = { Text("Sky Condition (e.g. Clear)") },
+                supportingText = {
+                    Text(
+                        text = "${name.length} / $maxLength",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
+                modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {

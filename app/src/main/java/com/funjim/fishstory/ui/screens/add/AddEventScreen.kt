@@ -19,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -508,12 +507,23 @@ fun AddEventScreen(
                     item {
                         OutlinedTextField(
                             value = eventDraft.name,
-                            onValueChange = { name ->
-                                viewModel.updateEventDraft { eventDraft.copy(name = name.trimStart()) }
+                            onValueChange = { newName ->
+                                if (newName.trimStart().length < appSettings.length.maxEventNameLength) {
+                                    viewModel.updateEventDraft {
+                                        eventDraft.copy(name = newName.trimStart())
+                                    }
+                                }
                             },
                             label = { Text("Event Name") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
+                            singleLine = true,
+                            supportingText = {
+                                Text(
+                                    text = "${eventDraft.name.length} / ${appSettings.length.maxEventNameLength}",
+                                    modifier = Modifier.fillMaxWidth(),
+                                    textAlign = TextAlign.End
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
 
@@ -863,6 +873,7 @@ Selecting them places those species at the top of the list when logging catches 
 
     if (addNewBodyOfWater) {
         NewBodyOfWaterDialog(
+            maxLength = appSettings.length.maxBodyOfWaterNameLength,
             onDismiss = { addNewBodyOfWater = !addNewBodyOfWater },
             onConfirm = { name ->
                 viewModel.updateEventBodiesOfWater(BodyOfWater(name = name)) {
@@ -873,6 +884,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (addNewFisherman) {
         NewFishermanDialog(
+            maxLength = appSettings.length.maxFishermanNameLength,
             onDismiss = { addNewFisherman = !addNewFisherman },
             onAdd = { firstName, lastName, nickname ->
                 viewModel.updateEventFishermen(
@@ -885,6 +897,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (addNewSpecies) {
         NewSpeciesDialog(
+            maxLength = appSettings.length.maxSpeciesNameLength,
             onDismiss = {
                 addNewSpecies = !addNewSpecies
             },
@@ -959,6 +972,7 @@ Selecting them places those species at the top of the list when logging catches 
         if (showAddTackleBoxDialog) {
             NewTackleBox(
                 fishermanId = selectedFisherman.id,
+                maxLength = appSettings.length.maxTackleBoxNameLength,
                 onDismiss = { showAddTackleBoxDialog = !showAddTackleBoxDialog },
                 onConfirm = { item ->
                     viewModel.createTackleBox(item) { created ->

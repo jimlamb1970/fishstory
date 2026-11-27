@@ -495,6 +495,7 @@ This cannot be undone."""
 
     if (showAddDialog) {
         NewSpeciesDialog(
+            maxLength = appSettings.length.maxSpeciesNameLength,
             onDismiss = {
                 showAddDialog = !showAddDialog
             },
@@ -511,6 +512,7 @@ This cannot be undone."""
         speciesToEdit?.let { species ->
             EditSpeciesDialog(
                 item = species,
+                maxLength = appSettings.length.maxSpeciesNameLength,
                 onDismiss = { showEditDialog = !showEditDialog },
                 onConfirm = { item ->
                     viewModel.updateSpecies(item) {

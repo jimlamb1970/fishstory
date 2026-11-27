@@ -77,6 +77,7 @@ fun ManageSkyConditionsScreen(
     navigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
@@ -438,6 +439,7 @@ This cannot be undone."""
 
     if (showAddDialog) {
         NewSkyConditionDialog(
+            maxLength = appSettings.length.maxSkyConditionNameLength,
             onDismiss = { showAddDialog = !showAddDialog },
             onConfirm = { name ->
                 viewModel.addSkyCondition(SkyCondition(name = name)) {
@@ -452,6 +454,7 @@ This cannot be undone."""
         itemToEdit?.let { item ->
             EditSkyConditionDialog(
                 item = item,
+                maxLength = appSettings.length.maxSkyConditionNameLength,
                 onDismiss = { showEditDialog = !showEditDialog },
                 onConfirm = { confirmedItem ->
                     viewModel.updateSkyCondition(confirmedItem) {

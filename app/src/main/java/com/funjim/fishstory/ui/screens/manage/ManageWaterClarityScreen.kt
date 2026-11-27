@@ -77,6 +77,7 @@ fun ManageWaterClarityScreen(
     navigateBack: () -> Unit
 ) {
     val context = LocalContext.current
+    val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
@@ -438,6 +439,7 @@ This cannot be undone."""
 
     if (showAddDialog) {
         NewWaterClarityDialog(
+            maxLength = appSettings.length.maxWaterClarityNameLength,
             onDismiss = { showAddDialog = !showAddDialog },
             onConfirm = { name ->
                 viewModel.addWaterClarity(WaterClarity(name = name)) {
@@ -452,6 +454,7 @@ This cannot be undone."""
         itemToEdit?.let { item ->
             EditWaterClarityDialog(
                 item = item,
+                maxLength = appSettings.length.maxWaterClarityNameLength,
                 onDismiss = { showEditDialog = !showEditDialog },
                 onConfirm = { confirmedItem ->
                     viewModel.updateWaterClarity(confirmedItem) {

@@ -444,6 +444,7 @@ This cannot be undone."""
             onDismiss = {
                 addItem = !addItem
             },
+            maxLength = appSettings.length.maxBaitNameLength,
             onConfirm = { baitName ->
                 viewModel.addBait(Bait(name = baitName)) {
                     addItem = !addItem
@@ -457,6 +458,7 @@ This cannot be undone."""
         itemToEdit?.let { item ->
             EditBaitDialog(
                 item = item,
+                maxLength = appSettings.length.maxBaitNameLength,
                 onDismiss = {
                     showEditDialog = !showEditDialog
                 },

@@ -760,6 +760,7 @@ fun AddFishScreen(
     // New Species Dialog
     if (showAddSpeciesDialog) {
         NewSpeciesDialog(
+            maxLength = appSettings.length.maxSpeciesNameLength,
             onDismiss = {
                 showAddSpeciesDialog = !showAddSpeciesDialog
             },
@@ -776,6 +777,7 @@ fun AddFishScreen(
             onDismiss = {
                 showAddBaitDialog = !showAddBaitDialog
             },
+            maxLength = appSettings.length.maxBaitNameLength,
             onConfirm = { name ->
                 viewModel.addAndSelectBait(Bait(name = name)) {
                     showAddBaitDialog = !showAddBaitDialog
@@ -786,6 +788,7 @@ fun AddFishScreen(
 
     if (showAddBodyOfWaterDialog) {
         NewBodyOfWaterDialog(
+            maxLength = appSettings.length.maxBodyOfWaterNameLength,
             onDismiss = {
                 showAddBodyOfWaterDialog = !showAddBodyOfWaterDialog
             },

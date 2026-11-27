@@ -458,12 +458,23 @@ fun AddTripScreen(
             item {
                 OutlinedTextField(
                     value = tripDraft.name,
-                    onValueChange = { name ->
-                        viewModel.updateTripDraft { tripDraft.copy(name = name.trimStart()) }
+                    onValueChange = { newName ->
+                        if (newName.trimStart().length < appSettings.length.maxTripNameLength) {
+                            viewModel.updateTripDraft {
+                                tripDraft.copy(name = newName.trimStart())
+                            }
+                        }
                     },
                     label = { Text("Trip Name") },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    supportingText = {
+                        Text(
+                            text = "${tripDraft.name.length} / ${appSettings.length.maxTripNameLength}",
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.End
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -694,6 +705,7 @@ Selecting them places those species at the top of the list when logging catches 
 
     if (addNewBodyOfWater) {
         NewBodyOfWaterDialog(
+            maxLength = appSettings.length.maxBodyOfWaterNameLength,
             onDismiss = { addNewBodyOfWater = !addNewBodyOfWater },
             onConfirm = { name ->
                 viewModel.updateTripBodiesOfWater(BodyOfWater(name = name)) {
@@ -704,6 +716,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (addNewFisherman) {
         NewFishermanDialog(
+            maxLength = appSettings.length.maxFishermanNameLength,
             onDismiss = { addNewFisherman = !addNewFisherman },
             onAdd = { firstName, lastName, nickname ->
                 viewModel.updateTripFishermen(Fisherman(
@@ -717,6 +730,7 @@ Selecting them places those species at the top of the list when logging catches 
     }
     if (addNewSpecies) {
         NewSpeciesDialog(
+            maxLength = appSettings.length.maxSpeciesNameLength,
             onDismiss = { addNewSpecies = !addNewSpecies },
             onConfirm = { name ->
                 viewModel.updateTripTargetSpecies(Species(name = name)) {
@@ -901,6 +915,7 @@ Selecting them places those species at the top of the list when logging catches 
         if (showAddTackleBoxDialog) {
             NewTackleBox(
                 fishermanId = selectedFisherman.id,
+                maxLength = appSettings.length.maxTackleBoxNameLength,
                 onDismiss = { showAddTackleBoxDialog = !showAddTackleBoxDialog },
                 onConfirm = { item ->
                     viewModel.createTackleBox(item) { created ->

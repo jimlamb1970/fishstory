@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.funjim.fishstory.model.*
+import com.funjim.fishstory.repository.ConfigurationRepository
 import com.funjim.fishstory.repository.EnvironmentRepository
 import com.funjim.fishstory.repository.PhotoRepository
 import kotlinx.coroutines.Dispatchers
@@ -19,11 +20,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class SkyConditionViewModel(
+    configRepo: ConfigurationRepository,
     private val envRepo: EnvironmentRepository,
     private val photoRepo: PhotoRepository
 ) : ViewModel() {
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
+
+    val appSettings: StateFlow<AppSettings> = configRepo.appSettings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = AppSettings()
+        )
 
     val allSkyConditions: StateFlow<List<SkyCondition>> = envRepo.allSkyConditions
         .stateIn(
@@ -88,6 +97,7 @@ class SkyConditionViewModel(
 }
 
 class SkyConditionViewModelFactory(
+    private val configRepo: ConfigurationRepository,
     private val envRepo: EnvironmentRepository,
     private val photoRepo: PhotoRepository
 ) : ViewModelProvider.Factory {
@@ -95,6 +105,7 @@ class SkyConditionViewModelFactory(
         if (modelClass.isAssignableFrom(SkyConditionViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
             return SkyConditionViewModel(
+                configRepo = configRepo,
                 envRepo = envRepo,
                 photoRepo = photoRepo
                 ) as T

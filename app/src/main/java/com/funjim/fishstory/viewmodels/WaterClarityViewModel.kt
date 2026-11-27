@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.funjim.fishstory.model.*
+import com.funjim.fishstory.repository.ConfigurationRepository
 import com.funjim.fishstory.repository.EnvironmentRepository
 import com.funjim.fishstory.repository.PhotoRepository
 import kotlinx.coroutines.Dispatchers
@@ -19,11 +20,19 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class WaterClarityViewModel(
+    configRepo: ConfigurationRepository,
     private val envRepo: EnvironmentRepository,
     private val photoRepo: PhotoRepository
 ) : ViewModel() {
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
+
+    val appSettings: StateFlow<AppSettings> = configRepo.appSettings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = AppSettings()
+        )
 
     val allWaterClarity: StateFlow<List<WaterClarity>> = envRepo.allWaterClarity
         .stateIn(
@@ -88,6 +97,7 @@ class WaterClarityViewModel(
 }
 
 class WaterClarityViewModelFactory(
+    private val configRepo: ConfigurationRepository,
     private val envRepo: EnvironmentRepository,
     private val photoRepo: PhotoRepository
 ) : ViewModelProvider.Factory {
@@ -95,6 +105,7 @@ class WaterClarityViewModelFactory(
         if (modelClass.isAssignableFrom(WaterClarityViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
             return WaterClarityViewModel(
+                configRepo = configRepo,
                 envRepo = envRepo,
                 photoRepo = photoRepo
                 ) as T
