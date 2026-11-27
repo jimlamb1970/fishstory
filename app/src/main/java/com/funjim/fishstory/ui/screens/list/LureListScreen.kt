@@ -205,7 +205,7 @@ fun LureListScreen(
                         }
                     )
                     SortChip(
-                        "Hook",
+                        "Hooks",
                         currentOrder == LureSortOrder.HOOKS,
                         onClick = {
                             viewModel.setSortOrder(LureSortOrder.HOOKS)

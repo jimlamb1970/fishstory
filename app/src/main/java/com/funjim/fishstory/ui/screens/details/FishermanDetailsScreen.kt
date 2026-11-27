@@ -822,7 +822,7 @@ fun TackleBoxCard(
                         onDismissRequest = { menuExpanded = false }
                     ) {
                         DropdownMenuItem(
-                            text = { Text("Add Lures") },
+                            text = { Text("Manage Lures") },
                             onClick = {
                                 menuExpanded = false
                                 luresExpanded = false
@@ -831,7 +831,7 @@ fun TackleBoxCard(
                             leadingIcon = {
                                 Icon(
                                     imageVector = AppIcons.Default.Lure,
-                                    contentDescription = "Add Lures",
+                                    contentDescription = "Manage Lures",
                                     modifier = Modifier.size(24.dp)
                                 )
                             }

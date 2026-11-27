@@ -507,7 +507,7 @@ fun FishermanSummaryCard(
                         )
                         if (selectedTackleBox != null) {
                             DropdownMenuItem(
-                                text = { Text("Add Lures") },
+                                text = { Text("Manage Lures") },
                                 onClick = {
                                     expanded = false
                                     onAddLuresToTackleBox(selectedTackleBox)
@@ -515,7 +515,7 @@ fun FishermanSummaryCard(
                                 leadingIcon = {
                                     Icon(
                                         imageVector = AppIcons.Default.Lure,
-                                        contentDescription = "Add Lures",
+                                        contentDescription = "Manage Lures",
                                         modifier = Modifier.size(24.dp)
                                     )
                                 }
