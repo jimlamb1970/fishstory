@@ -133,7 +133,7 @@ fun FishListScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Fish Registry")
+                        Text("Fish Log")
                         val total = fishForScope.size
                         BadgeCount(
                             count = total,
