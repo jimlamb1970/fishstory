@@ -100,6 +100,7 @@ import com.funjim.fishstory.database.entity.TackleBoxStatus
 import com.funjim.fishstory.model.EventNote
 import com.funjim.fishstory.model.EventPhoto
 import com.funjim.fishstory.ui.utils.CategoryCarousel
+import com.funjim.fishstory.ui.utils.NotesIconButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -868,6 +869,10 @@ fun EventDetailsScreen(
                                             .alpha(if (event.latitude == null) 0.6f else 1f )
                                     )
                                 }
+                                NotesIconButton(
+                                    noteCount = sortedNotes.size,
+                                    onClick = { showNotesDialog = true }
+                                )
                             }
 
                             HorizontalDivider(
