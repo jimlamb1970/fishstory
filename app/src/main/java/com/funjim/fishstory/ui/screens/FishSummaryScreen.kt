@@ -123,7 +123,7 @@ fun FishSummaryScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Fish Caught") },
+                title = { Text("Fish Summary") },
                 navigationIcon = {
                     IconButton(onClick = {
                         viewModel.clearSelections()
