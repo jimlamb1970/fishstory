@@ -82,6 +82,22 @@ class FishermanListViewModel(
         }
     }
 
+    fun updateFisherman(
+        fisherman: Fisherman,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                fishermanRepo.updateFisherman(fisherman)
+                onSuccess()
+            } catch (_: SQLiteConstraintException) {
+                _toastMessage.emit("Fisherman '${fisherman.fullName}' already exists.")
+            } catch (_: Exception) {
+                _toastMessage.emit("An error occurred while updating fisherman.")
+            }
+        }
+    }
+
     fun fishermanPhotos(fishermanId: String): Flow<List<FishermanPhoto>> {
         return photoRepo.getPhotosForFisherman(fishermanId)
             .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread

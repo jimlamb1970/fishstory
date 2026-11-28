@@ -28,6 +28,7 @@ fun FishermanItemPreview() {
             thumbnailFlow = flowOf(null),
             photosFlow = flowOf(emptyList()),
             onClick = {},
+            onEdit = {},
             onFishClick = { _, _ -> },
             onPhotoAdded = {},
             onPhotoTaken = {},

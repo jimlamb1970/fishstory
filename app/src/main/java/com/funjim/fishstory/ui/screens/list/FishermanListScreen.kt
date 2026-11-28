@@ -30,6 +30,7 @@ import com.funjim.fishstory.ui.utils.BadgeCount
 import com.funjim.fishstory.ui.utils.SortChip
 import com.funjim.fishstory.ui.utils.VerticalScrollToItemBar
 import com.funjim.fishstory.ui.cards.FishermanItem
+import com.funjim.fishstory.ui.crud.EditFishermanDialog
 import com.funjim.fishstory.ui.crud.NewFishermanDialog
 import com.funjim.fishstory.ui.utils.getChipColor
 import com.funjim.fishstory.ui.utils.getOnChipColor
@@ -53,6 +54,8 @@ fun FishermanListScreen(
     var showAddDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var fishermanToDelete by remember { mutableStateOf<FishermanSummary?>(null) }
+    var showRenameDialog by remember { mutableStateOf(false) }
+    var fishermanToRename by remember { mutableStateOf<FishermanSummary?>(null) }
 
     val currentOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val reversed by viewModel.isReversed.collectAsStateWithLifecycle()
@@ -194,6 +197,10 @@ fun FishermanListScreen(
                             onClick = {
                                 navigateToFishermanDetails(fisherman.fisherman.id)
                             },
+                            onEdit = {
+                                fishermanToRename = fisherman
+                                showRenameDialog = true
+                            },
                             onFishClick = { fishermanId, targetOnly ->
                                 navigateToFishList(fishermanId, targetOnly)
                             },
@@ -283,6 +290,20 @@ Tackle boxes and fish (${item.fishCaught}) logged for ${item.fisherman.fullName}
                         showDeleteDialog = !showDeleteDialog
                     }) {
                         Text("Cancel")
+                    }
+                }
+            )
+        }
+    }
+    if (showRenameDialog) {
+        fishermanToRename?.let { item ->
+            EditFishermanDialog(
+                fisherman = item.fisherman,
+                maxLength = appSettings.length.maxFishermanNameLength,
+                onDismiss = { showRenameDialog = !showRenameDialog },
+                onConfirm = { fisherman ->
+                    viewModel.updateFisherman(fisherman) {
+                        showRenameDialog = !showRenameDialog
                     }
                 }
             )

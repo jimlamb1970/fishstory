@@ -166,6 +166,22 @@ class FishermanDetailsViewModel(
         viewModelScope.launch { fishermanRepo.deleteTackleBox(tackleBox) }
     }
 
+    fun updateTackleBox(
+        tackleBox: TackleBox,
+        onSuccess: (TackleBox) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                lureRepo.updateTackleBox(tackleBox)
+                onSuccess(tackleBox)
+            } catch (_: SQLiteConstraintException) {
+                _toastMessage.emit("Tackle box '${tackleBox.name}' already exists.")
+            } catch (_: Exception) {
+                _toastMessage.emit("An error occurred while updating tackle box.")
+            }
+        }
+    }
+
     fun getTackleBoxSummary(
         fishermanId: String,
         tripId: String

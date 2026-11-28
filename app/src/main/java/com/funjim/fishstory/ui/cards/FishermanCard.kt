@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -76,6 +77,7 @@ fun FishermanItem(
     thumbnailFlow: Flow<ByteArray?>,
     photosFlow: Flow<List<FishermanPhoto>>,
     onClick: () -> Unit,
+    onEdit: () -> Unit,
     onFishClick: (String, Boolean) -> Unit,
     onPhotoAdded: (Uri) -> Unit,
     onPhotoTaken: (Uri) -> Unit,
@@ -233,6 +235,19 @@ fun FishermanItem(
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("Rename") },
+                            onClick = {
+                                expanded = false
+                                onEdit()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Edit,
+                                    contentDescription = "Rename"
+                                )
+                            }
+                        )
                         DropdownMenuItem(
                             text = {
                                 if (showPhotos) Text("Hide Photos")

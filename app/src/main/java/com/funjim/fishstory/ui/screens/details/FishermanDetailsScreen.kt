@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 import com.funjim.fishstory.model.FishermanPhoto
+import com.funjim.fishstory.ui.crud.EditTackleBoxDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,6 +97,8 @@ fun FishermanDetailsScreen(
     var showAddTackleBoxDialog by remember { mutableStateOf(false) }
     var showDeleteTackleBoxDialog by remember { mutableStateOf(false) }
     var tackleBoxToDelete by remember { mutableStateOf<TackleBox?>(null) }
+    var showRenameTackleBoxDialog by remember { mutableStateOf(false) }
+    var tackleBoxToRename by remember { mutableStateOf<TackleBox?>(null) }
 
     if (stats == null) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -377,6 +380,10 @@ fun FishermanDetailsScreen(
                                                         tackleBox.tackleBox.id
                                                     )
                                                 },
+                                                onRename = {
+                                                    tackleBoxToRename = tackleBox.tackleBox
+                                                    showRenameTackleBoxDialog = true
+                                                },
                                                 onDelete = {
                                                     tackleBoxToDelete = tackleBox.tackleBox
                                                     showDeleteTackleBoxDialog = true
@@ -432,6 +439,10 @@ fun FishermanDetailsScreen(
                                                 fishermanId,
                                                 tackleBoxWithLures.tackleBox.id
                                             )
+                                        },
+                                        onRename = {
+                                            tackleBoxToRename = tackleBoxWithLures.tackleBox
+                                            showRenameTackleBoxDialog = true
                                         },
                                         onDelete = {
                                             tackleBoxToDelete = tackleBoxWithLures.tackleBox
@@ -727,6 +738,23 @@ Deleting this tackle box removes your custom lure groupings for trips and events
             )
         }
     }
+    if (showRenameTackleBoxDialog) {
+        tackleBoxToRename?.let { tackleBox ->
+            EditTackleBoxDialog(
+                item = tackleBox,
+                maxLength = appSettings.length.maxTackleBoxNameLength,
+                onConfirm = {
+                    viewModel.updateTackleBox(it) {
+                        showRenameTackleBoxDialog = !showRenameTackleBoxDialog
+                    }
+                },
+                onDismiss = {
+                    showRenameTackleBoxDialog = !showRenameTackleBoxDialog
+                }
+            )
+        }
+    }
+
 }
 
 @Composable
@@ -737,6 +765,7 @@ fun TackleBoxCard(
     totalItems: Int = 0,
     modifier: Modifier,
     onEdit: () -> Unit,
+    onRename: () -> Unit,
     onDelete: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -822,6 +851,20 @@ fun TackleBoxCard(
                         onDismissRequest = { menuExpanded = false }
                     ) {
                         DropdownMenuItem(
+                            text = { Text("Rename") },
+                            onClick = {
+                                menuExpanded = false
+                                onRename()
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    Icons.Default.Edit,
+                                    contentDescription = "Rename"
+                                )
+                            }
+                        )
+
+                        DropdownMenuItem(
                             text = { Text("Manage Lures") },
                             onClick = {
                                 menuExpanded = false
@@ -881,24 +924,33 @@ fun TackleBoxCard(
                     thickness = 1.dp
                 )
                 Column(modifier = Modifier.padding(top = 12.dp)) {
-                    sortedLures.forEach { lure ->
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            // FIX LATER
-                            LureCompositionWithColors(
-                                name = "• ${lure.lure.name}",
-                                lure.primaryColors,
-                                lure.secondaryColors,
-                                lure.lure.glows,
-                                lure.glowColors,
-                                style = MaterialTheme.typography.bodySmall,
-                                contentColor = secondaryContentColor,
-                                modifier = Modifier
-                                    .padding(start = 50.dp, bottom = 4.dp),
-                                colorBadgeSize = 20.dp
-                            )
+                    if (tackleBoxWithLures.lures.isNotEmpty()) {
+                        sortedLures.forEach { lure ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                // FIX LATER
+                                LureCompositionWithColors(
+                                    name = "• ${lure.lure.name}",
+                                    lure.primaryColors,
+                                    lure.secondaryColors,
+                                    lure.lure.glows,
+                                    lure.glowColors,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    contentColor = secondaryContentColor,
+                                    modifier = Modifier
+                                        .padding(start = 50.dp, bottom = 4.dp),
+                                    colorBadgeSize = 20.dp
+                                )
+                            }
                         }
+                    } else {
+                        Text(
+                            text = "Tackle Box is empty",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = getOnCardSecondaryColor(),
+                            modifier = Modifier.padding(start = 50.dp)
+                        )
                     }
                 }
             }
