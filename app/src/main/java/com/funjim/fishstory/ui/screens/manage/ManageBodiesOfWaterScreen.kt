@@ -61,6 +61,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.BodyOfWater
+import com.funjim.fishstory.model.BodyOfWaterSummary
 import com.funjim.fishstory.ui.theme.AppIcons
 import com.funjim.fishstory.ui.utils.BadgeCount
 import com.funjim.fishstory.ui.utils.FishCaughtItem
@@ -88,7 +89,7 @@ fun ManageBodiesOfWaterScreen(
 
     var searchQuery by remember { mutableStateOf("") }
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var itemToDelete by remember { mutableStateOf<BodyOfWater?>(null) }
+    var itemToDelete by remember { mutableStateOf<BodyOfWaterSummary?>(null) }
 
     var showEditDialog by remember { mutableStateOf(false) }
     var itemToEdit by remember { mutableStateOf<BodyOfWater?>(null) }
@@ -210,7 +211,8 @@ fun ManageBodiesOfWaterScreen(
                     var menuExpanded by remember { mutableStateOf(false) }
                     var thumbnailMenuExpanded by remember { mutableStateOf(false) }
 
-                    val preventDelete = item.fishCaught > 0 || item.fishKept > 0
+                    val preventDelete = (item.fishCaught > 0 || item.fishKept > 0) &&
+                            (appSettings.fish.preserveFishArtifacts)
 
                     val backgroundColor = getCardColor(index, filteredSize)
                     val borderColor = getCardBorderColor(index, filteredSize)
@@ -383,7 +385,7 @@ fun ManageBodiesOfWaterScreen(
                                                     "Can't delete this body of water. There are fish logged for it.",
                                                     Toast.LENGTH_SHORT).show()
                                             } else {
-                                                itemToDelete = item.bodyOfWater
+                                                itemToDelete = item
                                                 showDeleteDialog = true
                                             }
                                         },
@@ -413,16 +415,18 @@ fun ManageBodiesOfWaterScreen(
                 onDismissRequest = { showDeleteDialog = !showDeleteDialog },
                 title = { Text("Delete Body of Water?") },
                 text = {
-                    Text(
-                        """Are you sure you want to delete '${item.name}'?
-
-This cannot be undone."""
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Are you sure you want to delete '${item.bodyOfWater.name}'?")
+                        Text("This cannot be undone.")
+                        if ((item.fishCaught > 0) || (item.fishKept > 0)) {
+                            Text("You have fish associated with this body of water. Deleting it will remove that association.")
+                        }
+                    }
                 },
                 confirmButton = {
                     Button(
                         onClick = {
-                            viewModel.deleteBodyOfWater(item)
+                            viewModel.deleteBodyOfWater(item.bodyOfWater)
                             showDeleteDialog = !showDeleteDialog
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)

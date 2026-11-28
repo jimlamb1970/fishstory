@@ -488,7 +488,7 @@ fun DashboardScreen(
         tripToDelete?.let { item ->
             DeleteDialog(
                 title = "Delete Trip",
-                message =
+                message = { Text(
                     if ((item.fishCaught > 0) || (item.eventCount > 0))
                         """There ${if (item.fishCaught == 1) "is" else "are"} currently ${item.fishCaught} fish associated with this trip.
                         |
@@ -502,7 +502,9 @@ fun DashboardScreen(
                         """Are you sure you want to delete this trip? 
                         |
                         |No fish or events are currently associated with this trip.
-                        """.trimMargin(),
+                        """.trimMargin()
+                    )
+                },
                 onConfirm = {
                     viewModel.deleteTrip(item.trip)
                     showTripToDeleteDialog = !showTripToDeleteDialog

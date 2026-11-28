@@ -873,7 +873,7 @@ private fun FishDetailContent(
         noteToDelete?.let { note ->
             DeleteDialog(
                 title = "Delete Note",
-                message = "Are you sure you want to delete this note?",
+                message = { Text("Are you sure you want to delete this note?") },
                 onConfirm = {
                     onDeleteNote(note.id)
                     showDeleteNoteDialog = !showDeleteNoteDialog

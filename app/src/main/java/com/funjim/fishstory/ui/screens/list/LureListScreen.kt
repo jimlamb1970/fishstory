@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.Lure
+import com.funjim.fishstory.model.LureWithColorsSummary
 import com.funjim.fishstory.ui.theme.AppIcons
 import com.funjim.fishstory.ui.utils.BadgeCount
 import com.funjim.fishstory.ui.utils.SortChip
@@ -49,7 +50,7 @@ fun LureListScreen(
     var searchQuery by remember { mutableStateOf("") }
 
     var showDeleteDialog by remember { mutableStateOf(false) }
-    var lureToDelete by remember { mutableStateOf<Lure?>(null) }
+    var lureToDelete by remember { mutableStateOf<LureWithColorsSummary?>(null) }
 
     val currentOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val reversed by viewModel.isReversed.collectAsStateWithLifecycle()
@@ -262,6 +263,7 @@ fun LureListScreen(
                             LureItem(
                                 item = item,
                                 verbose = appSettings.display.verboseCards,
+                                preserve = appSettings.fish.preserveFishArtifacts,
                                 thumbnailFlow = viewModel.lureThumbnail(item.lure.id),
                                 photosFlow = viewModel.lurePhotos(item.lure.id),
                                 index = index,
@@ -289,7 +291,7 @@ fun LureListScreen(
                                 },
                                 onEdit = { onEdit(item.lure.id) },
                                 onDelete = {
-                                    lureToDelete = item.lure
+                                    lureToDelete = item
                                     showDeleteDialog = true
                                 }
                             )
@@ -320,21 +322,19 @@ fun LureListScreen(
                 onDismissRequest = { showDeleteDialog = !showDeleteDialog },
                 title = { Text("Delete Lure?") },
                 text = {
-                    Text(
-                        """Are you sure you want to delete '${item.name}'?
-
-This cannot be undone.
-
-If you delete this lure, it will be removed from all fish that were caught with it.
-
-It will also be removed from all tackle boxes that contain it.
-"""
-                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Are you sure you want to delete '${item.lure.name}'?")
+                        Text("This cannot be undone.")
+                        if ((item.fishCaught > 0) || (item.fishKept > 0)) {
+                            Text("You have fish associated with this lure. Deleting it will remove that association.")
+                        }
+                        Text("If you delete this lure, it will be removed from all tackle boxes that reference it.")
+                    }
                 },
                 confirmButton = {
                     Button(
                         onClick = {
-                            viewModel.deleteLure(item)
+                            viewModel.deleteLure(item.lure)
                             showDeleteDialog = !showDeleteDialog
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)

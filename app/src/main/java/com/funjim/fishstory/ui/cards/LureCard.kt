@@ -1,6 +1,7 @@
 package com.funjim.fishstory.ui.cards
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.LurePhoto
 import com.funjim.fishstory.model.LureWithColorsSummary
@@ -59,6 +61,7 @@ import kotlinx.coroutines.flow.Flow
 fun LureItem(
     item: LureWithColorsSummary,
     verbose: Boolean,
+    preserve: Boolean,
     thumbnailFlow: Flow<ByteArray?>,
     photosFlow: Flow<List<LurePhoto>>,
     index: Int = 0,
@@ -71,6 +74,8 @@ fun LureItem(
     onPhotoDeleted: (LurePhoto) -> Unit,
     onDelete: () -> Unit
 ) {
+    val context = LocalContext.current
+
     val thumbnail by thumbnailFlow.collectAsState(initial = null)
     val photos by photosFlow.collectAsState(initial = emptyList())
 
@@ -81,6 +86,8 @@ fun LureItem(
     val borderColor = getCardBorderColor(index, totalItems)
     val contentColor = getOnCardColor()
     val secondaryContentColor = getOnCardSecondaryColor()
+
+    val preventDelete = (item.fishCaught > 0 || item.fishKept > 0) && (preserve)
 
     OutlinedCard(
         modifier = Modifier
@@ -220,7 +227,14 @@ fun LureItem(
                             text = { Text("Delete") },
                             onClick = {
                                 menuExpanded = false
-                                onDelete()
+                                if (preventDelete) {
+                                    Toast.makeText(
+                                        context,
+                                        "Can't delete this lure. There are fish logged for it.",
+                                        Toast.LENGTH_SHORT).show()
+                                } else {
+                                    onDelete()
+                                }
                             },
                             leadingIcon = {
                                 Icon(

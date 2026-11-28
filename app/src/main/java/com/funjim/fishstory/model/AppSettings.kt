@@ -33,6 +33,7 @@ object PreferencesKeys {
     val MAX_LENGTH_TRIP_NAME = intPreferencesKey("max_length_trip_name")
     val MAX_LENGTH_WATER_CLARITY_NAME = intPreferencesKey("max_length_water_clarity_name")
 
+    val PRESERVE_FISH_ARTIFACTS = booleanPreferencesKey("preserve_fish_artifacts")
     val SHOW_FISH_BAIT = booleanPreferencesKey("show_fish_bait")
     val SHOW_FISH_HOLE_NUMBER = booleanPreferencesKey("show_fish_hole_number")
     val SHOW_FISH_KEPT = booleanPreferencesKey("show_fish_kept")
@@ -58,6 +59,7 @@ data class DisplaySettings(
 )
 
 data class FishSettings(
+    val preserveFishArtifacts: Boolean = true,
     val showBait: Boolean = true,
     val showHoleNumber: Boolean = true,
     val showKept: Boolean = true,

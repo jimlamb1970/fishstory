@@ -100,6 +100,8 @@ import androidx.core.net.toUri
 import com.funjim.fishstory.database.entity.TackleBoxStatus
 import com.funjim.fishstory.model.TripNote
 import com.funjim.fishstory.model.TripPhoto
+import com.funjim.fishstory.model.WaterSummary
+import com.funjim.fishstory.model.WeatherSummary
 import com.funjim.fishstory.ui.crud.NewTackleBox
 import com.funjim.fishstory.ui.dialogs.GeneralDialog
 import com.funjim.fishstory.ui.selection.LimitSelection
@@ -153,9 +155,9 @@ fun TripDetailsScreen(
     var showDeleteNoteDialog by remember { mutableStateOf(false) }
     var speciesToDelete by remember { mutableStateOf<Species?>(null) }
     var showDeleteSpeciesDialog by remember { mutableStateOf(false) }
-    var waterToDelete by remember { mutableStateOf<Water?>(null) }
+    var waterToDelete by remember { mutableStateOf<WaterSummary?>(null) }
     var showDeleteWaterDialog by remember { mutableStateOf(false) }
-    var weatherToDelete by remember { mutableStateOf<Weather?>(null) }
+    var weatherToDelete by remember { mutableStateOf<WeatherSummary?>(null) }
     var showDeleteWeatherDialog by remember { mutableStateOf(false) }
 
     var showEditLimitDialog by remember { mutableStateOf(false) }
@@ -1370,6 +1372,7 @@ Selecting them places those species at the top of the list when logging catches 
                                         WaterSummarySection(
                                             waterList = sortedWaterList,
                                             verbose = appSettings.display.verboseCards,
+                                            preserve = appSettings.fish.preserveFishArtifacts,
                                             showHelp = appSettings.display.showHelp,
                                             emptyText = "No water conditions specified.",
                                             helpText = "Adding water conditions will automatically apply them to any new catches logged for an event.",
@@ -1399,6 +1402,7 @@ Selecting them places those species at the top of the list when logging catches 
                                         WeatherSummarySection(
                                             list = sortedWeatherList,
                                             verbose = appSettings.display.verboseCards,
+                                            preserve = appSettings.fish.preserveFishArtifacts,
                                             showHelp = appSettings.display.showHelp,
                                             useImperial = appSettings.display.useImperialUnits,
                                             emptyText = "No weather conditions specified.",
@@ -1436,19 +1440,22 @@ Selecting them places those species at the top of the list when logging catches 
                 eventToDelete?.let { item ->
                     DeleteDialog(
                         title = "Delete Event",
-                        message =
-                            if (item.fishCaught > 0)
-                                """There ${if (item.fishCaught == 1) "is" else "are"} currently ${item.fishCaught} fish associated with this event.
+                        message = {
+                            Text(
+                                if (item.fishCaught > 0)
+                                    """There ${if (item.fishCaught == 1) "is" else "are"} currently ${item.fishCaught} fish associated with this event.
                                 |
                                 |Deleting this event will delete all fish associated with it. 
                                 |
                                 |Are you sure you want to proceed?
                             """.trimMargin()
-                            else
-                                """Are you sure you want to delete this event? 
+                                else
+                                    """Are you sure you want to delete this event? 
                                 |
                                 |No fish are currently associated with this event.
-                                """.trimMargin(),
+                                """.trimMargin()
+                            )
+                        },
                         onConfirm = {
                             viewModel.deleteEvent(item.event)
                             showDeleteEventDialog = !showDeleteEventDialog
@@ -1461,7 +1468,7 @@ Selecting them places those species at the top of the list when logging catches 
                 noteToDelete?.let { note ->
                     DeleteDialog(
                         title = "Delete Note",
-                        message = "Are you sure you want to delete this note?",
+                        message = { Text("Are you sure you want to delete this note?") },
                         onConfirm = {
                             viewModel.deleteNote(note.id)
                             showDeleteNoteDialog = !showDeleteNoteDialog
@@ -1472,67 +1479,58 @@ Selecting them places those species at the top of the list when logging catches 
             }
             if (showDeleteWaterDialog) {
                 waterToDelete?.let { water ->
-                    val summary = waterSummaries.find { it.water.id == water.id }
-                    summary?.fishCaught?.let { fishCaught ->
-                        DeleteDialog(
-                            title = "Delete Water Conditions",
-                            message =
-                                if (fishCaught > 0)
-                                    """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with these water conditions for this trip.
-                                    |
-                                    |Deleting these water conditions will remove its data from those fish.
-                                    |
-                                    |Are you sure you want to proceed?
-                                """.trimMargin()
-                                else
-                                    """Are you sure you want to delete these water conditions? 
-                                    |
-                                    |No fish are currently associated with these water conditions.
-                                """.trimMargin(),
-                            onConfirm = {
-                                viewModel.deleteWater(water.id)
-                                showDeleteWaterDialog = !showDeleteWaterDialog
-                            },
-                            onDismiss = { showDeleteWaterDialog = !showDeleteWaterDialog }
-                        )
-                    }
+                    DeleteDialog(
+                        title = "Delete Water Conditions",
+                        message = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Are you sure you want to delete these water conditions?")
+                                Text("This cannot be undone.")
+                                if ((summary.fishCaught > 0) || (summary.fishKept > 0)) {
+                                    Text("You have fish associated with these water conditions. Deleting it will remove that association.")
+                                } else {
+                                    Text("No fish are currently associated with these water conditions.")
+                                }
+                            }
+                        },
+                        onConfirm = {
+                            viewModel.deleteWater(water.water.id)
+                            showDeleteWaterDialog = !showDeleteWaterDialog
+                        },
+                        onDismiss = { showDeleteWaterDialog = !showDeleteWaterDialog }
+                    )
                 }
             }
             if (showDeleteWeatherDialog) {
                 weatherToDelete?.let { item ->
-                    val summary = weatherSummaries.find { it.weather.id == item.id }
-                    summary?.fishCaught?.let { fishCaught ->
-                        DeleteDialog(
-                            title = "Delete Weather Conditions",
-                            message =
-                                if (fishCaught > 0)
-                                    """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with these weather conditions for this trip.
-                                    |
-                                    |Deleting these weather conditions will remove its data from those fish.
-                                    |
-                                    |Are you sure you want to proceed?
-                                """.trimMargin()
-                                else
-                                    """Are you sure you want to delete these weather conditions? 
-                                    |
-                                    |No fish are currently associated with these weather conditions.
-                                """.trimMargin(),
-                            onConfirm = {
-                                viewModel.deleteWeather(item.id)
-                                showDeleteWeatherDialog = !showDeleteWeatherDialog
-                            },
-                            onDismiss = { showDeleteWeatherDialog = !showDeleteWeatherDialog }
-                        )
-                    }
+                    DeleteDialog(
+                        title = "Delete Weather Conditions",
+                        message = {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Are you sure you want to delete these weather conditions?")
+                                Text("This cannot be undone.")
+                                if ((summary.fishCaught > 0) || (summary.fishKept > 0)) {
+                                    Text("You have fish associated with these weather conditions. Deleting it will remove that association.")
+                                } else {
+                                    Text("No fish are currently associated with these weather conditions.")
+                                }
+                            }
+                        },
+                        onConfirm = {
+                            viewModel.deleteWeather(item.weather.id)
+                            showDeleteWeatherDialog = !showDeleteWeatherDialog
+                        },
+                        onDismiss = { showDeleteWeatherDialog = !showDeleteWeatherDialog }
+                    )
                 }
             }
 
             if (showDeleteTripDialog) {
                 DeleteDialog(
                     title = "Delete Trip",
-                    message =
-                        if ((summary.fishCaught > 0) || (summary.eventCount > 0))
-                            """There ${if (summary.fishCaught == 1) "is" else "are"} currently ${summary.fishCaught} fish associated with this trip.
+                    message = {
+                        Text(
+                            if ((summary.fishCaught > 0) || (summary.eventCount > 0))
+                                """There ${if (summary.fishCaught == 1) "is" else "are"} currently ${summary.fishCaught} fish associated with this trip.
                         |
                         |There ${if (summary.eventCount == 1) "is" else "are"} currently ${summary.eventCount} ${if (summary.eventCount == 1) "event" else "events"} associated with this trip
                         |
@@ -1540,11 +1538,13 @@ Selecting them places those species at the top of the list when logging catches 
                         |
                         |Are you sure you want to proceed?
                     """.trimMargin()
-                        else
-                            """Are you sure you want to delete this trip? 
+                            else
+                                """Are you sure you want to delete this trip? 
                         |
                         |No fish or events are currently associated with this trip.
-                        """.trimMargin(),
+                        """.trimMargin()
+                        )
+                    },
                     onConfirm = {
                         viewModel.deleteTrip()
                         showDeleteTripDialog = !showDeleteTripDialog
@@ -1857,19 +1857,22 @@ Selecting them places those species at the top of the list when logging catches 
                     summary?.fishCaught?.let { fishCaught ->
                         DeleteDialog(
                             title = "Remove Body of Water",
-                            message =
-                                if (fishCaught > 0)
-                                    """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this body of water for this trip.
+                            message = {
+                                Text(
+                                    if (fishCaught > 0)
+                                        """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this body of water for this trip.
                                     |
                                     |Removing this body of water will not affect those fish.  It will only affect entry of future catches.
                                     |
                                     |Are you sure you want to proceed?
                                 """.trimMargin()
-                                else
-                                    """Are you sure you want to remove this body of water? 
+                                    else
+                                        """Are you sure you want to remove this body of water? 
                                     |
                                     |No fish are currently associated with this body of water for this trip.
-                                """.trimMargin(),
+                                """.trimMargin()
+                                )
+                            },
                             confirmButtonText = "Remove",
                             onConfirm = {
                                 viewModel.removeTripBodyOfWater(
@@ -1889,19 +1892,22 @@ Selecting them places those species at the top of the list when logging catches 
                     summary?.fishCaught?.let { fishCaught ->
                         DeleteDialog(
                             title = "Remove Fisherman",
-                            message =
-                                if (fishCaught > 0)
-                                    """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this fisherman for this trip.
+                            message = {
+                                Text(
+                                    if (fishCaught > 0)
+                                        """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this fisherman for this trip.
                                     |
                                     |Removing this fisherman will not affect those fish.  It will only affect entry of future catches.
                                     |
                                     |Are you sure you want to proceed?
                                 """.trimMargin()
-                                else
-                                    """Are you sure you want to remove this fisherman? 
+                                    else
+                                        """Are you sure you want to remove this fisherman? 
                                     |
                                     |No fish are currently associated with this fisherman for this trip.
-                                """.trimMargin(),
+                                """.trimMargin()
+                                )
+                            },
                             confirmButtonText = "Remove",
                             onConfirm = {
                                 viewModel.removeTripFisherman(fisherman.id)
@@ -1916,7 +1922,7 @@ Selecting them places those species at the top of the list when logging catches 
                 limitToDelete?.let { limit ->
                     DeleteDialog(
                         title = "Remove Limit",
-                        message = "Are you sure you want to remove this limit?",
+                        message = { Text("Are you sure you want to remove this limit?") },
                         confirmButtonText = "Remove",
                         onConfirm = {
                             viewModel.removeLimitFromTrip(limit)
@@ -1932,19 +1938,22 @@ Selecting them places those species at the top of the list when logging catches 
                     summary?.fishCaught?.let { fishCaught ->
                         DeleteDialog(
                             title = "Remove Species",
-                            message =
-                                if (fishCaught > 0)
-                                    """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this species for this trip.
+                            message = {
+                                Text(
+                                    if (fishCaught > 0)
+                                        """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this species for this trip.
                                     |
                                     |Removing this species will not affect those fish.  It will only affect entry of future catches.
                                     |
                                     |Are you sure you want to proceed?
                                 """.trimMargin()
-                                else
-                                    """Are you sure you want to remove this species? 
+                                    else
+                                        """Are you sure you want to remove this species? 
                                     |
                                     |No fish are currently associated with this species for this trip.
-                                """.trimMargin(),
+                                """.trimMargin()
+                                )
+                            },
                             confirmButtonText = "Remove",
                             onConfirm = {
                                 viewModel.removeTripTargetSpecies(

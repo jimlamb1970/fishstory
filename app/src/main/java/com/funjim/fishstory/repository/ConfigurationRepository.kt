@@ -26,6 +26,7 @@ interface ConfigurationRepository {
     suspend fun updateUseImperialUnits(useImperial: Boolean)
     suspend fun updateVerboseCards(verbose: Boolean)
 
+    suspend fun preserveFishArtifacts(preserve: Boolean)
     suspend fun updateShowHole(show: Boolean)
 }
 
@@ -51,6 +52,7 @@ class ConfigurationRepositoryImpl(
                     verboseCards = preferences[PreferencesKeys.VERBOSE_CARDS] ?: true,
                 ),
                 fish = FishSettings(
+                    preserveFishArtifacts = preferences[PreferencesKeys.PRESERVE_FISH_ARTIFACTS] ?: true,
                     showBait = preferences[PreferencesKeys.SHOW_FISH_BAIT] ?: true,
                     showHoleNumber = preferences[PreferencesKeys.SHOW_FISH_HOLE_NUMBER] ?: true,
                     showKept = preferences[PreferencesKeys.SHOW_FISH_KEPT] ?: true,
@@ -119,6 +121,11 @@ class ConfigurationRepositoryImpl(
         }
     }
 
+    override suspend fun preserveFishArtifacts(preserve: Boolean) {
+        context.dataStore.edit { preferences ->
+            preferences[PreferencesKeys.PRESERVE_FISH_ARTIFACTS] = preserve
+        }
+    }
     override suspend fun updateShowHole(show: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[PreferencesKeys.SHOW_FISH_HOLE_NUMBER] = show

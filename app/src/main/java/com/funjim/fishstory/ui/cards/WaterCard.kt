@@ -1,5 +1,6 @@
 package com.funjim.fishstory.ui.cards
 
+import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -213,15 +215,18 @@ fun WaterCard(
 fun WaterSummaryCard(
     water: WaterSummary,
     verbose: Boolean,
+    preserve: Boolean,
     useImperial: Boolean,
     modifier: Modifier = Modifier,
     index: Int = 0,
     totalItems: Int = 0,
     onEdit: (Water) -> Unit,
     onFishClick: (Water, Boolean) -> Unit,
-    onDelete: (Water) -> Unit,
+    onDelete: (WaterSummary) -> Unit,
     onThumbnailLongClick: (() -> Unit)? = null
 ) {
+    val context = LocalContext.current
+
     var menuExpanded by remember { mutableStateOf(false) }
 
     val dateTimeFormatter = remember {
@@ -234,6 +239,8 @@ fun WaterSummaryCard(
     val borderColor = getCardBorderColor(index, totalItems)
     val contentColor = getOnCardColor()
     val secondaryContentColor = getOnCardSecondaryColor()
+
+    val preventDelete = (water.fishCaught > 0 || water.fishKept > 0) && (preserve)
 
     OutlinedCard(
         modifier = modifier
@@ -384,7 +391,14 @@ fun WaterSummaryCard(
                         },
                         onClick = {
                             menuExpanded = false
-                            onDelete(water.water)
+                            if (preventDelete) {
+                                Toast.makeText(
+                                    context,
+                                    "Can't delete this water condition. There are fish logged for it.",
+                                    Toast.LENGTH_SHORT).show()
+                            } else {
+                                onDelete(water)
+                            }
                         }
                     )
                 }

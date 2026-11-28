@@ -162,10 +162,11 @@ fun WeatherSummarySection(
     verbose: Boolean,
     showHelp: Boolean,
     useImperial: Boolean,
+    preserve: Boolean,
     emptyText: String = "No weather conditions are specified.",
     helpText: String = "You need help.",
     onAdd: (() -> Unit)? = null,
-    onDelete: (Weather) -> Unit,
+    onDelete: (WeatherSummary) -> Unit,
     onEdit: (Weather) -> Unit,
     onFishClick: (Weather, Boolean) -> Unit,
     onThumbnailLongClick: (() -> Unit)? = null,
@@ -267,6 +268,7 @@ fun WeatherSummarySection(
                 WeatherSummaryCard(
                     weather = list.first(),
                     verbose = verbose,
+                    preserve = preserve,
                     useImperial = useImperial,
                     index = 0,
                     totalItems = list.size,
@@ -285,6 +287,7 @@ fun WeatherSummarySection(
                             WeatherSummaryCard(
                                 weather = item,
                                 verbose = verbose,
+                                preserve = preserve,
                                 useImperial = useImperial,
                                 index = index,
                                 totalItems = list.size,

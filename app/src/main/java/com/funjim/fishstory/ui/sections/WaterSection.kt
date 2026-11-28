@@ -160,12 +160,13 @@ fun WaterSection(
 fun WaterSummarySection(
     waterList: List<WaterSummary>,
     verbose: Boolean,
+    preserve: Boolean,
     showHelp: Boolean,
     useImperial: Boolean,
     emptyText: String = "No water conditions are specified.",
     helpText: String = "You need help.",
     onAdd: (() -> Unit)? = null,
-    onDelete: (Water) -> Unit,
+    onDelete: (WaterSummary) -> Unit,
     onEdit: (Water) -> Unit,
     onFishClick: (Water, Boolean) -> Unit,
     onThumbnailLongClick: (() -> Unit)? = null,
@@ -267,6 +268,7 @@ fun WaterSummarySection(
                 WaterSummaryCard(
                     water = waterList.first(),
                     verbose = verbose,
+                    preserve = preserve,
                     useImperial = useImperial,
                     index = 0,
                     totalItems = waterList.size,
@@ -284,8 +286,9 @@ fun WaterSummarySection(
                         waterList.drop(1).forEachIndexed { index, water ->
                             WaterSummaryCard(
                                 water = water,
-                                useImperial = useImperial,
                                 verbose = verbose,
+                                preserve = preserve,
+                                useImperial = useImperial,
                                 index = index,
                                 totalItems = waterList.size,
                                 onEdit = onEdit,

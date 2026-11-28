@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 @Composable
 fun DeleteDialog(
     title: String,
-    message: String,
+    message: @Composable (() -> Unit)?,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
     confirmButtonText: String = "Delete",
@@ -20,7 +20,7 @@ fun DeleteDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = title) },
-        text = { Text(text = message) },
+        text = message,
         confirmButton = {
             Button(
                 onClick = onConfirm,
