@@ -386,7 +386,9 @@ fun WaterSummaryCard(
                             Icon(
                                 imageVector = Icons.Default.Delete,
                                 contentDescription = "Delete Water Conditions",
-                                tint = MaterialTheme.colorScheme.error
+                                tint =
+                                    if (!preventDelete) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
                             )
                         },
                         onClick = {
@@ -394,7 +396,7 @@ fun WaterSummaryCard(
                             if (preventDelete) {
                                 Toast.makeText(
                                     context,
-                                    "Can't delete this water condition. There are fish logged for it.",
+                                    "Unable to delete water conditions. There are fish associated with them.",
                                     Toast.LENGTH_SHORT).show()
                             } else {
                                 onDelete(water)

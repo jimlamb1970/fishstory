@@ -382,7 +382,7 @@ fun ManageBodiesOfWaterScreen(
                                             if (preventDelete) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Can't delete this body of water. There are fish logged for it.",
+                                                    "Unable to delete body of water. There are fish associated with it.",
                                                     Toast.LENGTH_SHORT).show()
                                             } else {
                                                 itemToDelete = item

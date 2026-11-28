@@ -230,7 +230,7 @@ fun LureItem(
                                 if (preventDelete) {
                                     Toast.makeText(
                                         context,
-                                        "Can't delete this lure. There are fish logged for it.",
+                                        "Unable to delete lure. There are fish associated with it.",
                                         Toast.LENGTH_SHORT).show()
                                 } else {
                                     onDelete()
@@ -240,7 +240,9 @@ fun LureItem(
                                 Icon(
                                     imageVector = Icons.Default.Delete,
                                     contentDescription = "Delete Lure",
-                                    tint = MaterialTheme.colorScheme.error
+                                    tint =
+                                        if (!preventDelete) MaterialTheme.colorScheme.error
+                                        else MaterialTheme.colorScheme.error.copy(alpha = 0.38f)
                                 )
                             }
                         )

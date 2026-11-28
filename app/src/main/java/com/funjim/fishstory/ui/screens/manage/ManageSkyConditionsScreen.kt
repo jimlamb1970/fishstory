@@ -376,7 +376,7 @@ fun ManageSkyConditionsScreen(
                                             if (preventDelete) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Can't delete this sky condition. There are fish logged for it.",
+                                                    "Unable to delete sky condition. There are fish associated with it.",
                                                     Toast.LENGTH_SHORT).show()
                                             } else {
                                                 itemToDelete = item
