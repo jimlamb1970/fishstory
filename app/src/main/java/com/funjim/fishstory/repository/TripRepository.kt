@@ -183,6 +183,28 @@ class TripRepository(
         )
     }
 
+    suspend fun addFishermanToEvent(
+        eventId: String,
+        fishermanId: String,
+        tackleBoxId: String? = null
+    ) {
+        fishermanDao.addFishermanToEvent(
+            eventId = eventId,
+            fishermanId = fishermanId,
+            tackleBoxId = tackleBoxId)
+    }
+
+    suspend fun addFishermanToTrip(
+        tripId: String,
+        fishermanId: String,
+        tackleBoxId: String? = null
+    ) {
+        fishermanDao.addFishermanToTrip(
+            tripId = tripId,
+            fishermanId = fishermanId,
+            tackleBoxId = tackleBoxId)
+    }
+
     suspend fun addFishermanToEventAndTrip(
         tripId: String,
         eventId: String,

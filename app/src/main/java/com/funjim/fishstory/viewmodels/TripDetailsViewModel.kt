@@ -87,9 +87,6 @@ class TripDetailsViewModel(
         private set
 
     // --- (UI State) ---
-    private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
-    val snackBarMessage = _snackBarMessage.asSharedFlow()
-
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
 
@@ -830,7 +827,7 @@ class TripDetailsViewModel(
 
                 val eventData = FishStoryTripData(
                     trip = trip,
-                    event = tripRepo.getAllEventsForTrip(tripId),
+                    events = tripRepo.getAllEventsForTrip(tripId),
                     baits = lureRepo.getAllBaitsForTrip(tripId),
                     bodiesOfWater = envRepo.getAllBodiesOfWaterForTrip(tripId),
                     fishermen = fishermanRepo.getAllFishermenForTrip(tripId),
@@ -874,7 +871,6 @@ class TripDetailsViewModel(
 
                 val jsonString = json.encodeToString(eventData)
                 context.contentResolver.openOutputStream(uri)?.use { it.write(jsonString.toByteArray()) }
-                _snackBarMessage.emit("Trip exported successfully!")
                 true
             } catch (e: Exception) {
                 e.printStackTrace()

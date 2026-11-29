@@ -19,7 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.ui.theme.themeMap
 import com.funjim.fishstory.ui.selection.ThemeSelectionField
-import com.funjim.fishstory.viewmodels.EventImportResolution
+import com.funjim.fishstory.viewmodels.ImportResolution
 import com.funjim.fishstory.viewmodels.ImportConflict
 import com.funjim.fishstory.viewmodels.ImportViewModel
 import com.funjim.fishstory.viewmodels.MainViewModel
@@ -83,6 +83,14 @@ fun SettingsScreen(
         }
     }
 
+    val pickTripFileLauncher: ActivityResultLauncher<Array<String>> = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            importViewModel.importTrip(context, uri)
+        }
+    }
+
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = hostState) },
         topBar = {
@@ -141,6 +149,16 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
             Button(
+                onClick = {
+                    pickTripFileLauncher.launch(arrayOf("application/json"))
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Import Trip")
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Button(
                 onClick = { navigateToManageColors() },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -187,13 +205,13 @@ fun SettingsScreen(
 
             val options = listOf(
                 "Do not import this event",
-                "Merge with the existing exist",
+                "Merge with the existing event",
                 "Replace the existing event"
             )
 
             AlertDialog(
                 onDismissRequest = {
-                    conflict.onResolve(EventImportResolution.SKIP)
+                    conflict.onResolve(ImportResolution.SKIP)
                 },
                 title = {
                     Text(
@@ -236,13 +254,13 @@ fun SettingsScreen(
                         onClick = {
                             when (selectedOption) {
                                 0 -> {
-                                    conflict.onResolve(EventImportResolution.SKIP)
+                                    conflict.onResolve(ImportResolution.SKIP)
                                 }
                                 1 -> {
-                                    conflict.onResolve(EventImportResolution.MERGE)
+                                    conflict.onResolve(ImportResolution.MERGE)
                                 }
                                 2 -> {
-                                    conflict.onResolve(EventImportResolution.REPLACE)
+                                    conflict.onResolve(ImportResolution.REPLACE)
                                 }
                             }
                         }
@@ -251,7 +269,83 @@ fun SettingsScreen(
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { conflict.onResolve(EventImportResolution.SKIP) }
+                    TextButton(onClick = { conflict.onResolve(ImportResolution.SKIP) }
+                    ) {
+                        Text("Cancel")
+                    }
+                }
+            )
+        }
+        is ImportConflict.ExistingTrip -> {
+            var selectedOption by remember { mutableIntStateOf(2) }
+
+            val options = listOf(
+                "Do not import this trip",
+                "Merge with the existing trip",
+                "Replace the existing trip"
+            )
+
+            AlertDialog(
+                onDismissRequest = {
+                    conflict.onResolve(ImportResolution.SKIP)
+                },
+                title = {
+                    Text(
+                        text = "Trip Already Exists",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            text = """The event '${conflict.tripName}' already exists.
+                            |
+                            |How would you like to proceed with the import?""".trimMargin(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        )
+
+                        options.forEachIndexed { index, optionText ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { selectedOption = index }
+                            ) {
+                                RadioButton(
+                                    selected = (selectedOption == index),
+                                    onClick = { selectedOption = index }
+                                )
+                                Spacer(modifier = Modifier.width(2.dp))
+                                Text(
+                                    text = optionText,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            when (selectedOption) {
+                                0 -> {
+                                    conflict.onResolve(ImportResolution.SKIP)
+                                }
+                                1 -> {
+                                    conflict.onResolve(ImportResolution.MERGE)
+                                }
+                                2 -> {
+                                    conflict.onResolve(ImportResolution.REPLACE)
+                                }
+                            }
+                        }
+                    ) {
+                        Text("OK")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { conflict.onResolve(ImportResolution.SKIP) }
                     ) {
                         Text("Cancel")
                     }

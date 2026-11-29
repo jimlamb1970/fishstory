@@ -146,4 +146,31 @@ class NoteRepository(
             }
         }
     }
+
+    suspend fun findOrCreateTripNote(item: TripNote): InsertResult<TripNote> {
+        // Check for existing ID and equality
+        val existingId = noteDao.getTripNoteById(item.id)
+        return if ((existingId != null) && (existingId.toDomain() == item)) {
+            InsertResult(item, false)
+        } else {
+            // Check for existing data and equality
+            val existingData = noteDao.getTripNoteByData(
+                content = item.content,
+                timestamp = item.timestamp
+            )
+            if ((existingData != null) && (existingData.toDomain() == item)) {
+                InsertResult(existingData.toDomain(), false)
+            } else {
+                // Determine if existing ID be used or if a new one needed
+                if (existingId != null) {
+                    val newObject = item.copy(id = UUID.randomUUID().toString())
+                    noteDao.upsertTripNote(newObject.toEntity())
+                    InsertResult(newObject, true)
+                } else {
+                    noteDao.upsertTripNote(item.toEntity())
+                    InsertResult(item, true)
+                }
+            }
+        }
+    }
 }

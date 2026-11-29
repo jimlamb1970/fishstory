@@ -71,7 +71,7 @@ import kotlinx.serialization.json.Json
 import kotlin.math.max
 import kotlin.math.min
 
-enum class EventImportResolution {
+enum class ImportResolution {
     SKIP,
     REPLACE,
     MERGE
@@ -79,8 +79,13 @@ enum class EventImportResolution {
 sealed interface ImportConflict {
     data class ExistingEvent(
         val eventName: String,
-        val onResolve: (resolution: EventImportResolution) -> Unit
-    ) : ImportConflict}
+        val onResolve: (resolution: ImportResolution) -> Unit
+    ) : ImportConflict
+    data class ExistingTrip(
+        val tripName: String,
+        val onResolve: (resolution: ImportResolution) -> Unit
+    ) : ImportConflict
+}
 
 @Serializable
 data class FishStoryEventData(
@@ -121,7 +126,7 @@ data class FishStoryTripData(
     val fileType: String = "FishStoryTripData",
     val schemaVersion: Int = 1,
     val trip: Trip,
-    val event: List<Event> = emptyList(),
+    val events: List<Event> = emptyList(),
     val baits: List<Bait> = emptyList(),
     val bodiesOfWater: List<BodyOfWater> = emptyList(),
     val fishermen: List<Fisherman> = emptyList(),
@@ -183,20 +188,20 @@ data class FishStoryData(
     val fishNotes: List<FishNote> = emptyList(),
     val tripNotes: List<TripNote> = emptyList(),
 
-    // Lure and Tackle Box Cross References (4) (21)
+    // Lure and Tackle Box Cross-References (4) (21)
     val lurePrimaryColors: List<LurePrimaryColor> = emptyList(),
     val lureSecondaryColors: List<LureSecondaryColor> = emptyList(),
     val lureGlowColors: List<LureGlowColor> = emptyList(),
     val tackleBoxLures: List<TackleBoxLure> = emptyList(),
-    // LLimit Cross References (1) (22)
+    // Limit Cross-References (1) (22)
     val limitSpecies: List<LimitSpecies> = emptyList(),
-    // Trip Cross References (5) (32)
+    // Trip Cross-References (5) (32)
     val tripBaits: List<TripBait> = emptyList(),
     val tripBodiesOfWater: List<TripBodyOfWater> = emptyList(),
     val tripFishermen: List<TripFisherman> = emptyList(),
     val tripLimits: List<TripLimit> = emptyList(),
     val tripTargetSpecies: List<TripTargetSpecies> = emptyList(),
-    // Event Cross References (5) (27)
+    // Event Cross-References (5) (27)
     val eventBaits: List<EventBait> = emptyList(),
     val eventBodiesOfWater: List<EventBodyOfWater> = emptyList(),
     val eventFishermen: List<EventFisherman> = emptyList(),
@@ -239,7 +244,7 @@ class ImportViewModel(
     var currentConflict by mutableStateOf<ImportConflict?>(value = null)
         private set
 
-    private suspend fun processImportData(exportData: FishStoryEventData): Boolean {
+    private suspend fun processEventImportData(exportData: FishStoryEventData): Boolean {
         val baitMap = mutableMapOf<String, String>()
         val bodyOfWaterMap = mutableMapOf<String, String>()
         val fishermanMap = mutableMapOf<String, String>()
@@ -272,12 +277,12 @@ class ImportViewModel(
             }
 
             when (resolution) {
-                EventImportResolution.SKIP -> return false
-                EventImportResolution.REPLACE -> {
+                ImportResolution.SKIP -> return false
+                ImportResolution.REPLACE -> {
                     // Delete the existing event before importing
                     tripRepo.deleteEventById(exportData.event.id)
                 }
-                EventImportResolution.MERGE -> {
+                ImportResolution.MERGE -> {
                     // Do not delete the existing event
                 }
             }
@@ -467,6 +472,285 @@ class ImportViewModel(
         return true
     }
 
+    private suspend fun processTripImportData(exportData: FishStoryTripData): Boolean {
+        val baitMap = mutableMapOf<String, String>()
+        val bodyOfWaterMap = mutableMapOf<String, String>()
+        val fishermanMap = mutableMapOf<String, String>()
+        val limitMap = mutableMapOf<String, String>()
+        val lureColorMap = mutableMapOf<String, String>()
+        val lureMap = mutableMapOf<String, String>()
+        val skyConditionMap = mutableMapOf<String, String>()
+        val speciesMap = mutableMapOf<String, String>()
+        val tackleBoxMap = mutableMapOf<String, String>()
+        val waterClarityMap = mutableMapOf<String, String>()
+        val waterMap = mutableMapOf<String, String>()
+        val weatherMap = mutableMapOf<String, String>()
+
+        val existingTrip = tripRepo.getTripById(exportData.trip.id)
+        if (existingTrip != null) {
+            val resolution = suspendCancellableCoroutine { continuation ->
+                currentConflict = ImportConflict.ExistingTrip(
+                    tripName = exportData.trip.name,
+                    onResolve = { selectedResolution ->
+                        currentConflict = null
+                        if (continuation.isActive) {
+                            continuation.resume(selectedResolution) { _, _, _ ->
+                            }
+                        }
+                    }
+                )
+                continuation.invokeOnCancellation {
+                    currentConflict = null
+                }
+            }
+
+            when (resolution) {
+                ImportResolution.SKIP -> return false
+                ImportResolution.REPLACE -> {
+                    // Delete the existing trip before importing
+                    tripRepo.deleteTripById(exportData.trip.id)
+                    tripRepo.upsertTrip(exportData.trip)
+                }
+                ImportResolution.MERGE -> {
+                    // Do not delete the existing trip
+                    val startTime = min(existingTrip.startDate, exportData.trip.startDate)
+                    val endTime = max(existingTrip.endDate, exportData.trip.endDate)
+                    tripRepo.upsertTrip(exportData.trip.copy(startDate = startTime, endDate = endTime))
+                }
+            }
+        } else {
+            tripRepo.upsertTrip(exportData.trip)
+        }
+
+        for (event in exportData.events) {
+            tripRepo.upsertEvent(event)
+        }
+
+        // Import and keep track of new/existing id
+        // When adding bait to events and trip, use the mapped id
+        for (bait in exportData.baits) {
+            val baitResult = lureRepo.findOrCreateBait(bait)
+            baitMap[bait.id] = baitResult.item.id
+        }
+        for (eventBait in exportData.eventBaits) {
+            val bait = baitMap[eventBait.baitId]
+            if (bait != null) {
+                lureRepo.addBaitToEvent(bait, eventBait.eventId)
+            }
+        }
+        for (tripBait in exportData.tripBaits) {
+            val bait = baitMap[tripBait.baitId]
+            if (bait != null) {
+                lureRepo.addBaitToTrip(bait, tripBait.tripId)
+            }
+        }
+
+        // Import and keep track of new/existing id
+        // When adding body of water to events and trip, use the mapped id
+        for (bodyOfWater in exportData.bodiesOfWater) {
+            val bodyOfWaterResult = envRepo.findOrCreateBodyOfWater(bodyOfWater)
+            bodyOfWaterMap[bodyOfWater.id] = bodyOfWaterResult.item.id
+        }
+        for (eventBodyOfWater in exportData.eventBodiesOfWater) {
+            val bodyOfWater = bodyOfWaterMap[eventBodyOfWater.bodyOfWaterId]
+            if (bodyOfWater != null) {
+                val newBodyOfWater = eventBodyOfWater.copy(bodyOfWaterId = bodyOfWater)
+                envRepo.insertBodyOfWaterForEvent(newBodyOfWater, false)
+            }
+        }
+        for (tripBodyOfWater in exportData.tripBodiesOfWater) {
+            val bodyOfWater = bodyOfWaterMap[tripBodyOfWater.bodyOfWaterId]
+            if (bodyOfWater != null) {
+                val newBodyOfWater = tripBodyOfWater.copy(bodyOfWaterId = bodyOfWater)
+                envRepo.insertBodyOfWaterForTrip(newBodyOfWater, false)
+            }
+        }
+
+        // When adding fisherman/tacklebox to events and trip, use the mapped ids
+        for (fisherman in exportData.fishermen) {
+            val fishermanResult = fishermanRepo.findOrCreateFisherman(fisherman)
+            fishermanMap[fisherman.id] = fishermanResult.item.id
+        }
+        for (tackleBox in exportData.tackleBoxes) {
+            val tackleBoxResult = fishermanRepo.findOrCreateTackleBox(tackleBox)
+            tackleBoxMap[tackleBox.id] = tackleBoxResult.item.id
+        }
+        for (eventFisherman in exportData.eventFishermen) {
+            val fishermanId = fishermanMap[eventFisherman.fishermanId]
+            val tackleBoxId = tackleBoxMap[eventFisherman.tackleBoxId]
+            if (fishermanId != null) {
+                tripRepo.addFishermanToEvent(
+                    eventId = eventFisherman.eventId,
+                    fishermanId = fishermanId,
+                    tackleBoxId = tackleBoxId
+                )
+            }
+        }
+        for (tripFisherman in exportData.tripFishermen) {
+            val fishermanId = fishermanMap[tripFisherman.fishermanId]
+            val tackleBoxId = tackleBoxMap[tripFisherman.tackleBoxId]
+            if (fishermanId != null) {
+                tripRepo.addFishermanToTrip(
+                    tripId = tripFisherman.tripId,
+                    fishermanId = fishermanId,
+                    tackleBoxId = tackleBoxId
+                )
+            }
+        }
+
+        // When adding target species to events and trip, use the mapped ids
+        for (species in exportData.species) {
+            val speciesResult = fishRepo.findOrCreateSpecies(species)
+            speciesMap[species.id] = speciesResult.item.id
+        }
+        for (targetSpecies in exportData.eventTargetSpecies) {
+            val speciesId = speciesMap[targetSpecies.speciesId]
+            if (speciesId != null) {
+                tripRepo.addTargetSpeciesToEvent(
+                    EventTargetSpecies(
+                        eventId = targetSpecies.eventId,
+                        speciesId = speciesId,
+                    ),
+                    cascade = false
+                )
+            }
+        }
+        for (targetSpecies in exportData.tripTargetSpecies) {
+            val speciesId = speciesMap[targetSpecies.speciesId]
+            if (speciesId != null) {
+                tripRepo.addTargetSpeciesToTrip(
+                    TripTargetSpecies(
+                        tripId = targetSpecies.tripId,
+                        speciesId = speciesId,
+                    ),
+                    cascade = false
+                )
+            }
+        }
+
+        // When adding limit to event, use the mapped ids
+        for (limit in exportData.limits) {
+            val species: List<String> = exportData.limitSpecies
+                .filter { it.limitId == limit.id }
+                .mapNotNull { limitSpecies ->
+                    speciesMap[limitSpecies.speciesId]
+                }
+            val limitResult = fishRepo.findOrCreateLimit(limit, species)
+            limitMap[limit.id] = limitResult.item.id
+        }
+        for (eventLimit in exportData.eventLimits) {
+            val limitId = limitMap[eventLimit.limitId]
+            if (limitId != null) {
+                fishRepo.addLimitToEvent(
+                    eventId = eventLimit.eventId,
+                    limitId = limitId
+                )
+            }
+        }
+        for (tripLimit in exportData.tripLimits) {
+            val limitId = limitMap[tripLimit.limitId]
+            if (limitId != null) {
+                fishRepo.addLimitToTrip(
+                    tripId = tripLimit.tripId,
+                    limitId = limitId
+                )
+            }
+        }
+
+        // When adding colors to lures, use the mapped ids
+        for (color in exportData.lureColors) {
+            val colorResult = lureRepo.findOrCreateLureColor(color)
+            lureColorMap[color.id] = colorResult.item.id
+        }
+        for (lure in exportData.lures) {
+            val primaryColors: List<String> = exportData.lurePrimaryColors
+                .filter { it.lureId == lure.id }
+                .mapNotNull { primaryColor ->
+                    lureColorMap[primaryColor.colorId]
+                }
+            val secondaryColors: List<String> = exportData.lureSecondaryColors
+                .filter { it.lureId == lure.id }
+                .mapNotNull { secondaryColor ->
+                    lureColorMap[secondaryColor.colorId]
+                }
+            val glowColors: List<String> = exportData.lureGlowColors
+                .filter { it.lureId == lure.id }
+                .mapNotNull { glowColor ->
+                    lureColorMap[glowColor.colorId]
+                }
+            val lureResult = lureRepo.findOrCreateLure(lure, primaryColors, secondaryColors, glowColors)
+            lureMap[lure.id] = lureResult.item.id
+        }
+        // When adding lures to tackle boxes, use the mapped ids
+        for (tackleBoxLure in exportData.tackleBoxLures) {
+            val lureId = lureMap[tackleBoxLure.lureId]
+            val tackleBoxId = tackleBoxMap[tackleBoxLure.tackleBoxId]
+            if (lureId != null && tackleBoxId != null) {
+                lureRepo.addLureToTackleBox(
+                    tackleBoxId = tackleBoxId,
+                    lureId = lureId
+                )
+            }
+        }
+
+        // When adding sky condition to weather, use the mapped ids
+        for (condition in exportData.skyConditions) {
+            val conditionResult = envRepo.findOrCreateSkyCondition(condition)
+            skyConditionMap[condition.id] = conditionResult.item.id
+        }
+        for (weather in exportData.weatherConditions) {
+            val skyCondition = skyConditionMap[weather.skyConditionId]
+            val newWeather = weather.copy(skyConditionId = skyCondition)
+            val weatherResult = envRepo.findOrCreateWeatherCondition(newWeather)
+            weatherMap[weather.id] = weatherResult.item.id
+        }
+
+        // When adding water clarity to water, use the mapped ids
+        for (clarity in exportData.waterClarities) {
+            val clarityResult = envRepo.findOrCreateWaterClarity(clarity)
+            waterClarityMap[clarity.id] = clarityResult.item.id
+        }
+        for (water in exportData.waterConditions) {
+            val clarity = waterClarityMap[water.clarityId]
+            val newWater = water.copy(clarityId = clarity)
+            val waterResult = envRepo.findOrCreateWaterCondition(newWater)
+            waterMap[water.id] = waterResult.item.id
+        }
+
+        for (fish in exportData.fish) {
+            val baitId = baitMap[fish.baitId]
+            val bodyOfWaterId = bodyOfWaterMap[fish.bodyOfWaterId]
+            val fishermanId = fishermanMap[fish.fishermanId]
+            val lureId = lureMap[fish.lureId]
+            val speciesId = speciesMap[fish.speciesId]
+            val waterId = waterMap[fish.waterId]
+            val weatherId = weatherMap[fish.weatherId]
+            if ((fishermanId != null) && (speciesId != null)) {
+                val newFish = fish.copy(
+                    baitId = baitId,
+                    bodyOfWaterId = bodyOfWaterId,
+                    fishermanId = fishermanId,
+                    lureId = lureId,
+                    speciesId = speciesId,
+                    waterId = waterId,
+                    weatherId = weatherId
+                )
+                fishRepo.upsertFish(newFish)
+            }
+        }
+
+        for (note in exportData.eventNotes) {
+            noteRepo.findOrCreateEventNote(note)
+        }
+        for (note in exportData.fishNotes) {
+            noteRepo.findOrCreateFishNote(note)
+        }
+        for (note in exportData.tripNotes) {
+            noteRepo.findOrCreateTripNote(note)
+        }
+        return true
+    }
+
     fun importEvent(
         context: Context,
         uri: Uri
@@ -479,13 +763,36 @@ class ImportViewModel(
             val exportData = jsonImport.decodeFromString<FishStoryEventData>(jsonString)
 
             if (exportData.fileType == "FishStoryEventData") {
-                if (processImportData(exportData)) {
+                if (processEventImportData(exportData)) {
                     _snackBarMessage.emit("Event successfully imported!")
                 } else {
-                    _snackBarMessage.emit("Event not imported.")
+                    _snackBarMessage.emit("Unable to import event.")
                 }
             } else {
                 _snackBarMessage.emit("Invalid event import data.")
+            }
+        }
+    }
+
+    fun importTrip(
+        context: Context,
+        uri: Uri
+    ) {
+        viewModelScope.launch {
+            val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
+                inputStream.bufferedReader().readText()
+            } ?: return@launch
+
+            val exportData = jsonImport.decodeFromString<FishStoryTripData>(jsonString)
+
+            if (exportData.fileType == "FishStoryTripData") {
+                if (processTripImportData(exportData)) {
+                    _snackBarMessage.emit("Trip successfully imported!")
+                } else {
+                    _snackBarMessage.emit("Unable to import trip.")
+                }
+            } else {
+                _snackBarMessage.emit("Invalid trip import data.")
             }
         }
     }

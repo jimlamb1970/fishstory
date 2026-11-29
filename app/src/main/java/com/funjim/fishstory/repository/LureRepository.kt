@@ -7,6 +7,7 @@ import com.funjim.fishstory.database.dao.LureDao
 import com.funjim.fishstory.database.dao.TackleBoxDao
 import com.funjim.fishstory.database.entity.EventBaitEntity
 import com.funjim.fishstory.database.entity.TackleBoxLureEntity
+import com.funjim.fishstory.database.entity.TripBaitEntity
 import com.funjim.fishstory.database.mapper.toBaitDomainList
 import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
@@ -303,6 +304,10 @@ class LureRepository(
     suspend fun addBaitToEvent(baitId: String, eventId: String) {
         baitDao.upsertEventBait(EventBaitEntity(eventId, baitId))
     }
+    suspend fun addBaitToTrip(baitId: String, tripId: String) {
+        baitDao.upsertTripBait(TripBaitEntity(tripId, baitId))
+    }
+
     suspend fun removeBaitFromEvent(baitId: String, eventId: String) {
         baitDao.deleteBaitForEvent(eventId, baitId)
     }
