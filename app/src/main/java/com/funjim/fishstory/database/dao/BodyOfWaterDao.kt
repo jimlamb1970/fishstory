@@ -17,7 +17,7 @@ interface BodyOfWaterDao {
     // CRUD operations
     @Delete
     suspend fun deleteBodyOfWater(bodyOfWater: BodyOfWaterEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.ABORT)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertBodyOfWater(bodyOfWater: BodyOfWaterEntity)
     @Update
     suspend fun updateBodyOfWater(bodyOfWater: BodyOfWaterEntity)
@@ -55,8 +55,13 @@ interface BodyOfWaterDao {
     // Multiple object queries
     @Query("SELECT * FROM body_of_water_table ORDER BY name ASC")
     fun getAllBodiesOfWater(): Flow<List<BodyOfWaterEntity>>
-    @Query("SELECT * FROM body_of_water_table ORDER BY name ASC")
-    suspend fun getAllBodiesOfWaterList(): List<BodyOfWaterEntity>
+    @Query("""
+        SELECT body_of_water_table.* FROM body_of_water_table
+        INNER JOIN event_body_of_water ON body_of_water_table.id = event_body_of_water.bodyOfWaterId
+        WHERE event_body_of_water.eventId = :eventId
+        ORDER BY name ASC
+        """)
+    fun getBodiesOfWaterForEvent(eventId: String): Flow<List<BodyOfWaterEntity>>
     @Query("""
         SELECT body_of_water_table.* FROM body_of_water_table
         INNER JOIN trip_body_of_water ON body_of_water_table.id = trip_body_of_water.bodyOfWaterId
@@ -65,6 +70,10 @@ interface BodyOfWaterDao {
         ORDER BY name ASC
         """)
     fun getBodiesOfWaterForTrip(tripId: String): Flow<List<BodyOfWaterEntity>>
+
+    // Multiple object queries used for import/export
+    @Query("SELECT * FROM body_of_water_table ORDER BY name ASC")
+    suspend fun getAllBodiesOfWaterList(): List<BodyOfWaterEntity>
     @Query("""
         SELECT body_of_water_table.* FROM body_of_water_table
         INNER JOIN event_body_of_water ON body_of_water_table.id = event_body_of_water.bodyOfWaterId
@@ -77,12 +86,21 @@ interface BodyOfWaterDao {
     """)
     suspend fun getAllBodiesOfWaterForEvent(eventId: String): List<BodyOfWaterEntity>
     @Query("""
-        SELECT body_of_water_table.* FROM body_of_water_table
-        INNER JOIN event_body_of_water ON body_of_water_table.id = event_body_of_water.bodyOfWaterId
-        WHERE event_body_of_water.eventId = :eventId
-        ORDER BY name ASC
-        """)
-    fun getBodiesOfWaterForEvent(eventId: String): Flow<List<BodyOfWaterEntity>>
+    SELECT body_of_water_table.* FROM body_of_water_table
+    INNER JOIN trip_body_of_water ON body_of_water_table.id = trip_body_of_water.bodyOfWaterId
+    WHERE trip_body_of_water.tripId = :tripId
+    UNION
+    SELECT body_of_water_table.* FROM body_of_water_table
+    INNER JOIN event_body_of_water ON body_of_water_table.id = event_body_of_water.bodyOfWaterId
+    INNER JOIN event_table ON event_body_of_water.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT body_of_water_table.* FROM body_of_water_table
+    INNER JOIN fish_table ON body_of_water_table.id = fish_table.bodyOfWaterId
+    WHERE fish_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllBodiesOfWaterForTrip(tripId: String): List<BodyOfWaterEntity>
 
     // Multiple object Trip Cross-References queries
     @Query("SELECT * FROM trip_body_of_water")

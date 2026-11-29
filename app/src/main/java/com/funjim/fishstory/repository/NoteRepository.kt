@@ -8,6 +8,7 @@ import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
 import com.funjim.fishstory.database.mapper.toEventNoteDomainList
 import com.funjim.fishstory.database.mapper.toFishNoteDomainList
+import com.funjim.fishstory.database.mapper.toTripNoteDomainList
 import com.funjim.fishstory.model.EventNote
 import com.funjim.fishstory.model.FishNote
 import com.funjim.fishstory.model.InsertResult
@@ -79,8 +80,17 @@ class NoteRepository(
     suspend fun getEventNotes(eventId: String): List<EventNote> {
         return noteDao.getEventNotes(eventId).toEventNoteDomainList()
     }
+    suspend fun getEventNotesForTrip(tripId: String): List<EventNote> {
+        return noteDao.getEventNotesForTrip(tripId).toEventNoteDomainList()
+    }
     suspend fun getFishNotesForEvent(eventId: String): List<FishNote> {
         return noteDao.getFishNotesForEvent(eventId).toFishNoteDomainList()
+    }
+    suspend fun getFishNotesForTrip(tripId: String): List<FishNote> {
+        return noteDao.getFishNotesForTrip(tripId).toFishNoteDomainList()
+    }
+    suspend fun getTripNotes(tripId: String): List<TripNote> {
+        return noteDao.getTripNotes(tripId).toTripNoteDomainList()
     }
 
     suspend fun findOrCreateEventNote(item: EventNote): InsertResult<EventNote> {

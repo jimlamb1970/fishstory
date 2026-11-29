@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 interface LureDao {
     @Delete
     suspend fun deleteLure(lure: LureEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLure(lure: LureEntity)
     @Upsert
     suspend fun upsertLure(lure: LureEntity)
@@ -31,7 +31,7 @@ interface LureDao {
 
     @Delete
     suspend fun deleteLureColor(color: LureColorEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.ABORT)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertLureColor(color: LureColorEntity)
     @Upsert
     suspend fun upsertLureColor(color: LureColorEntity)
@@ -106,8 +106,13 @@ interface LureDao {
 
     @Query("SELECT * FROM lure_table")
     fun getAllLures(): Flow<List<LureEntity>>
+    @Query("SELECT * FROM lure_color_table")
+    fun getAllLureColors(): Flow<List<LureColorEntity>>
+
     @Query("SELECT * FROM lure_table")
     suspend fun getAllLuresList(): List<LureEntity>
+    @Query("SELECT * FROM lure_color_table")
+    suspend fun getAllLureColorsList(): List<LureColorEntity>
     @Query("""
         SELECT lure_table.* FROM lure_table
         INNER JOIN tackle_box_lure ON lure_table.id = tackle_box_lure.lureId
@@ -119,11 +124,25 @@ interface LureDao {
         WHERE fish_table.eventId = :eventId
     """)
     suspend fun getAllLuresForEvent(eventId: String): List<LureEntity>
+    @Query("""
+    SELECT lure_table.* FROM lure_table
+    INNER JOIN tackle_box_lure ON lure_table.id = tackle_box_lure.lureId
+    INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+    WHERE trip_fisherman.tripId = :tripId
+    UNION
+    SELECT lure_table.* FROM lure_table
+    INNER JOIN tackle_box_lure ON lure_table.id = tackle_box_lure.lureId
+    INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+    INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT lure_table.* FROM lure_table 
+    INNER JOIN fish_table ON lure_table.id = fish_table.lureId  
+    WHERE fish_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllLuresForTrip(tripId: String): List<LureEntity>
 
-    @Query("SELECT * FROM lure_color_table")
-    fun getAllLureColors(): Flow<List<LureColorEntity>>
-    @Query("SELECT * FROM lure_color_table")
-    suspend fun getAllLureColorsList(): List<LureColorEntity>
     @Query(
         """
         WITH EventLures AS (
@@ -150,6 +169,41 @@ interface LureDao {
     """
     )
     suspend fun getAllLureColorsForEvent(eventId: String): List<LureColorEntity>
+    @Query(
+        """
+    WITH TripLures AS (
+        -- Lures available through participants' tackle boxes assigned directly to the trip
+        SELECT tackle_box_lure.lureId FROM tackle_box_lure
+        INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+        WHERE trip_fisherman.tripId = :tripId
+        
+        UNION
+        
+        -- Lures available through participants' tackle boxes across all events in this trip
+        SELECT tackle_box_lure.lureId FROM tackle_box_lure
+        INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+        INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+        
+        UNION
+        
+        -- Lures used on fish caught anywhere during this trip
+        SELECT fish_table.lureId FROM fish_table
+        WHERE fish_table.tripId = :tripId AND fish_table.lureId IS NOT NULL
+    ),
+    LureColors AS (
+        SELECT colorId FROM lure_primary_color WHERE lureId IN (SELECT lureId FROM TripLures)
+        UNION
+        SELECT colorId FROM lure_secondary_color WHERE lureId IN (SELECT lureId FROM TripLures)
+        UNION
+        SELECT colorId FROM lure_glow_color WHERE lureId IN (SELECT lureId FROM TripLures)
+    )
+    SELECT lure_color_table.* FROM lure_color_table
+    INNER JOIN LureColors ON lure_color_table.id = LureColors.colorId
+    ORDER BY name ASC
+"""
+    )
+    suspend fun getAllLureColorsForTrip(tripId: String): List<LureColorEntity>
 
     @Query("SELECT * FROM lure_primary_color")
     fun getAllLurePrimaryColors(): Flow<List<LurePrimaryColorEntity>>

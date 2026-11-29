@@ -1,5 +1,6 @@
 package com.funjim.fishstory.viewmodels
 
+import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
 import androidx.compose.runtime.getValue
@@ -41,6 +42,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 class TripDetailsViewModel(
     private val tripId: String,
@@ -812,6 +815,66 @@ class TripDetailsViewModel(
     fun toggleShowAllCategories() {
         viewModelScope.launch {
             configRepo.updateShowAllCategories(appSettings.value.display.showAllCategories.not())
+        }
+    }
+
+    private val json = Json { prettyPrint = true }
+
+    suspend fun exportDatabaseAsJson(context: Context, uri: Uri): Boolean {
+        return withContext(Dispatchers.IO) {
+            try {
+                val trip = tripRepo.getTripById(tripId) ?: return@withContext false
+
+                val eventData = FishStoryTripData(
+                    trip = trip,
+                    event = tripRepo.getAllEventsForTrip(tripId),
+                    baits = lureRepo.getAllBaitsForTrip(tripId),
+                    bodiesOfWater = envRepo.getAllBodiesOfWaterForTrip(tripId),
+                    fishermen = fishermanRepo.getAllFishermenForTrip(tripId),
+                    limits = fishRepo.getAllLimitsForTrip(tripId),
+                    lures = lureRepo.getAllLuresForTrip(tripId),
+                    lureColors = lureRepo.getAllLureColorsForTrip(tripId),
+                    eventNotes = noteRepo.getEventNotesForTrip(tripId),
+                    fishNotes = noteRepo.getFishNotesForTrip(tripId),
+                    tripNotes = noteRepo.getTripNotes(tripId),
+                    species = fishRepo.getAllSpeciesForTrip(tripId),
+                    skyConditions = envRepo.getAllSkyConditionsForTrip(tripId),
+                    tackleBoxes = fishermanRepo.getAllTackleBoxesForTrip(tripId),
+                    waterClarities = envRepo.getAllWaterClarityForTrip(tripId),
+                    waterConditions = envRepo.getAllWaterConditionsForTrip(tripId),
+                    weatherConditions = envRepo.getAllWeatherConditionsForTrip(tripId),
+                    fish = fishRepo.getAllFishForTrip(tripId),
+/*
+
+
+                    eventBaits = lureRepo.getEventBaitsForTrip(tripId),
+                    eventBodiesOfWater = envRepo.getEventBodiesOfWaterForTrip(tripId),
+                    eventFishermen = fishermanRepo.getEventFishermenForTrip(tripId),
+                    eventLimits = fishRepo.getEventLimitsForTrip(tripId),
+                    eventTargetSpecies = fishRepo.getEventTargetSpeciesForTrip(tripId),
+
+                    tripBaits = lureRepo.getTripBaitsForTrip(tripId),
+                    tripBodiesOfWater = envRepo.getTripBodiesOfWaterForTrip(tripId),
+                    tripFishermen = fishermanRepo.getTripFishermenForTrip(tripId),
+                    tripLimits = fishRepo.getTripLimitsForTrip(tripId),
+                    tripTargetSpecies = fishRepo.getTripTargetSpeciesForTrip(tripId),
+
+                    limitSpecies = fishRepo.getLimitSpeciesForTrip(tripId),
+                    lurePrimaryColors = lureRepo.getLurePrimaryColorsForTrip(tripId),
+                    lureSecondaryColors = lureRepo.getLureSecondaryColorsForTrip(tripId),
+                    lureGlowColors = lureRepo.getLureGlowColorsForTrip(tripId),
+                    tackleBoxLures = fishermanRepo.getTackleBoxLuresForTrip(tripId)
+
+ */
+                )
+
+                val jsonString = json.encodeToString(eventData)
+                context.contentResolver.openOutputStream(uri)?.use { it.write(jsonString.toByteArray()) }
+                true
+            } catch (e: Exception) {
+                e.printStackTrace()
+                false
+            }
         }
     }
 }

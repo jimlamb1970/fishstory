@@ -51,31 +51,6 @@ class LureRepository(
     val allBaits: Flow<List<Bait>> = baitDao.getAllBaits()
         .map { list -> list.toBaitDomainList() }
 
-    suspend fun getAllBaitsList(): List<Bait> {
-        return baitDao.getAllBaitsList().toBaitDomainList()
-    }
-    suspend fun getAllLureColorsList(): List<LureColor> {
-        return lureDao.getAllLureColorsList().toLureColorDomainList()
-    }
-    suspend fun getAllLuresList(): List<Lure> {
-        return lureDao.getAllLuresList().toLureDomainList()
-    }
-    suspend fun getAllLurePrimaryColorsList(): List<LurePrimaryColor> {
-        return lureDao.getAllLurePrimaryColorsList().toLurePrimaryColorDomainList()
-    }
-    suspend fun getAllLureSecondaryColorsList(): List<LureSecondaryColor> {
-        return lureDao.getAllLureSecondaryColorsList().toLureSecondaryColorDomainList()
-    }
-    suspend fun getAllLureGlowColorsList(): List<LureGlowColor> {
-        return lureDao.getAllLureGlowColorsList().toLureGlowColorDomainList()
-    }
-    suspend fun getAllTripBaitsList(): List<TripBait> {
-        return baitDao.getAllTripBaitsList().toTripBaitDomainList()
-    }
-    suspend fun getAllEventBaitsList(): List<EventBait> {
-        return baitDao.getAllEventBaitsList().toEventBaitDomainList()
-    }
-
     fun getAllLures(): Flow<List<LureWithColors>> {
         return lureDao.getAllLuresWithColors()
             .map { list -> list.toLureWithColorsDomainList() }
@@ -83,9 +58,16 @@ class LureRepository(
     suspend fun getAllLuresForEvent(eventId: String): List<Lure> {
         return lureDao.getAllLuresForEvent(eventId).toLureDomainList()
     }
+    suspend fun getAllLuresForTrip(tripId: String): List<Lure> {
+        return lureDao.getAllLuresForTrip(tripId).toLureDomainList()
+    }
     suspend fun getAllLureColorsForEvent(eventId: String): List<LureColor> {
         return lureDao.getAllLureColorsForEvent(eventId).toLureColorDomainList()
     }
+    suspend fun getAllLureColorsForTrip(tripId: String): List<LureColor> {
+        return lureDao.getAllLureColorsForTrip(tripId).toLureColorDomainList()
+    }
+
     suspend fun getLurePrimaryColorsForEvent(eventId: String): List<LurePrimaryColor> {
         return lureDao.getLurePrimaryColorsForEvent(eventId).toLurePrimaryColorDomainList()
     }
@@ -317,6 +299,9 @@ class LureRepository(
 
     suspend fun getAllBaitsForEvent(eventId: String): List<Bait> {
         return baitDao.getAllBaitsForEvent(eventId).toBaitDomainList()
+    }
+    suspend fun getAllBaitsForTrip(tripId: String): List<Bait> {
+        return baitDao.getAllBaitsForTrip(tripId).toBaitDomainList()
     }
     suspend fun getEventBaitsForEvent(eventId: String): List<EventBait> {
         return baitDao.getEventsBaitsForEvent(eventId).toEventBaitDomainList()

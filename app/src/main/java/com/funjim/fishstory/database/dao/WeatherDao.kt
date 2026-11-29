@@ -29,12 +29,19 @@ interface WeatherDao {
     fun getAllSkyConditions(): Flow<List<SkyConditionEntity>>
     @Query("SELECT * FROM sky_condition_table ORDER BY name ASC")
     suspend fun getAllSkyConditionsList(): List<SkyConditionEntity>
+
     @Query("""
         SELECT sky_condition_table.* FROM sky_condition_table 
         INNER JOIN weather_table ON sky_condition_table.id = weather_table.skyConditionId  
         WHERE weather_table.eventId = :eventId
     """)
     suspend fun getAllSkyConditionsForEvent(eventId: String): List<SkyConditionEntity>
+    @Query("""
+        SELECT sky_condition_table.* FROM sky_condition_table 
+        INNER JOIN weather_table ON sky_condition_table.id = weather_table.skyConditionId  
+        WHERE weather_table.tripId = :tripId
+    """)
+    suspend fun getAllSkyConditionsForTrip(tripId: String): List<SkyConditionEntity>
 
     @Query("SELECT * FROM sky_condition_table WHERE id = :id")
     fun getSkyCondition(id: String): Flow<SkyConditionEntity?>
@@ -64,6 +71,11 @@ interface WeatherDao {
         WHERE weather_table.eventId = :eventId
     """)
     suspend fun getAllWeatherConditionsForEvent(eventId: String): List<WeatherEntity>
+    @Query("""
+        SELECT weather_table.* FROM weather_table 
+        WHERE weather_table.tripId = :tripId
+    """)
+    suspend fun getAllWeatherConditionsForTrip(tripId: String): List<WeatherEntity>
 
     @Query("SELECT * FROM weather_table WHERE id = :id")
     fun getWeather(id: String): Flow<WeatherEntity?>

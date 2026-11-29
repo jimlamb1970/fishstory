@@ -11,19 +11,15 @@ import androidx.room.Upsert
 import com.funjim.fishstory.database.entity.BaitSummaryEntity
 import com.funjim.fishstory.database.entity.BodyOfWaterSummaryEntity
 import com.funjim.fishstory.database.entity.EventEntityWithCounts
-import com.funjim.fishstory.database.entity.EventTargetSpeciesEntity
 import com.funjim.fishstory.database.entity.FishCountsEntity
 import com.funjim.fishstory.database.entity.FishEntity
 import com.funjim.fishstory.database.entity.FishEntityWithDetails
 import com.funjim.fishstory.database.entity.FishEntityWithPhotos
 import com.funjim.fishstory.database.entity.FishermanEntityWithCounts
-import com.funjim.fishstory.database.entity.LimitSpeciesEntity
 import com.funjim.fishstory.database.entity.LureEntityWithCounts
-import com.funjim.fishstory.database.entity.SpeciesEntity
 import com.funjim.fishstory.database.entity.SpeciesEntityWithCounts
 import com.funjim.fishstory.database.entity.SpeciesSummaryEntity
 import com.funjim.fishstory.database.entity.TripEntityWithCounts
-import com.funjim.fishstory.database.entity.TripTargetSpeciesEntity
 import com.funjim.fishstory.database.entity.WaterSummaryEntity
 import com.funjim.fishstory.database.entity.WeatherSummaryEntity
 import kotlinx.coroutines.flow.Flow
@@ -32,7 +28,7 @@ import kotlinx.coroutines.flow.Flow
 interface FishDao {
     @Delete
     suspend fun deleteFish(fish: FishEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFish(fish: FishEntity)
     @Update
     suspend fun updateFish(fish: FishEntity)
@@ -46,8 +42,11 @@ interface FishDao {
     @Query("SELECT * FROM fish_table WHERE id = :id")
     suspend fun getFishById(id: String): FishEntity?
 
+    // Multiple object queries
     @Query("SELECT * FROM fish_table ORDER BY timestamp DESC")
     fun getAllFish(): Flow<List<FishEntity>>
+
+    // Multiple object queries used for import/export
     @Query("SELECT * FROM fish_table ORDER BY timestamp DESC")
     suspend fun getAllFishList(): List<FishEntity>
     @Query("""
@@ -55,6 +54,11 @@ interface FishDao {
         WHERE fish_table.eventId = :eventId
     """)
     suspend fun getAllFishForEvent(eventId: String): List<FishEntity>
+    @Query("""
+        SELECT fish_table.* FROM fish_table 
+        WHERE fish_table.tripId = :tripId
+    """)
+    suspend fun getAllFishForTrip(tripId: String): List<FishEntity>
 
     @Transaction
     @Query(
@@ -686,7 +690,7 @@ interface FishDao {
            SUM(fish_table.caughtCount) AS totalCaught,
            SUM(fish_table.keptCount) AS totalKept
     FROM trip_table
-    JOIN fish_table ON trip_table.id = fish_table.lureId
+    JOIN fish_table ON trip_table.id = fish_table.tripId
     WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
       AND (:eventId IS NULL OR fish_table.eventId = :eventId)
       AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)
@@ -711,7 +715,7 @@ interface FishDao {
            SUM(fish_table.caughtCount) AS totalCaught,
            SUM(fish_table.keptCount) AS totalKept
     FROM event_table
-    JOIN fish_table ON event_table.id = fish_table.lureId
+    JOIN fish_table ON event_table.id = fish_table.eventId
     WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
       AND (:eventId IS NULL OR fish_table.eventId = :eventId)
       AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)
@@ -736,7 +740,7 @@ interface FishDao {
            SUM(fish_table.caughtCount) AS totalCaught,
            SUM(fish_table.keptCount) AS totalKept
     FROM fisherman_table
-    JOIN fish_table ON fisherman_table.id = fish_table.lureId
+    JOIN fish_table ON fisherman_table.id = fish_table.fishermanId
     WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
       AND (:eventId IS NULL OR fish_table.eventId = :eventId)
       AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)
@@ -761,7 +765,7 @@ interface FishDao {
            SUM(fish_table.caughtCount) AS totalCaught,
            SUM(fish_table.keptCount) AS totalKept
     FROM species_table
-    JOIN fish_table ON species_table.id = fish_table.lureId
+    JOIN fish_table ON species_table.id = fish_table.speciesId
     WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
       AND (:eventId IS NULL OR fish_table.eventId = :eventId)
       AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)

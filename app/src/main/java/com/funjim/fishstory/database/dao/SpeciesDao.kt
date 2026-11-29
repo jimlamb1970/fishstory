@@ -65,6 +65,21 @@ interface SpeciesDao {
 
     @Query("SELECT * FROM species_table ORDER BY name ASC")
     fun getAllSpecies(): Flow<List<SpeciesEntity>>
+    @Query("""
+        SELECT species_table.* FROM species_table
+        INNER JOIN event_target_species ON species_table.id = event_target_species.speciesId
+        WHERE event_target_species.eventId = :eventId
+        GROUP BY species_table.id
+        """)
+    fun getEventTargetSpecies(eventId: String): Flow<List<SpeciesEntity>>
+    @Query("""
+        SELECT species_table.* FROM species_table
+        INNER JOIN trip_target_species ON species_table.id = trip_target_species.speciesId
+        WHERE trip_target_species.tripId = :tripId
+        GROUP BY species_table.id
+        """)
+    fun getTripTargetSpecies(tripId: String): Flow<List<SpeciesEntity>>
+
     @Query("SELECT * FROM species_table ORDER BY name ASC")
     suspend fun getAllSpeciesList(): List<SpeciesEntity>
     @Query("""
@@ -83,19 +98,32 @@ interface SpeciesDao {
     """)
     suspend fun getAllSpeciesForEvent(eventId: String): List<SpeciesEntity>
     @Query("""
-        SELECT species_table.* FROM species_table
-        INNER JOIN event_target_species ON species_table.id = event_target_species.speciesId
-        WHERE event_target_species.eventId = :eventId
-        GROUP BY species_table.id
-        """)
-    fun getEventTargetSpecies(eventId: String): Flow<List<SpeciesEntity>>
-    @Query("""
-        SELECT species_table.* FROM species_table
-        INNER JOIN trip_target_species ON species_table.id = trip_target_species.speciesId
-        WHERE trip_target_species.tripId = :tripId
-        GROUP BY species_table.id
-        """)
-    fun getTripTargetSpecies(tripId: String): Flow<List<SpeciesEntity>>
+    SELECT species_table.* FROM species_table
+    INNER JOIN trip_target_species ON species_table.id = trip_target_species.speciesId
+    WHERE trip_target_species.tripId = :tripId
+    UNION
+    SELECT species_table.* FROM species_table
+    INNER JOIN limit_species_table ON species_table.id = limit_species_table.speciesId
+    INNER JOIN trip_limit_table ON limit_species_table.limitId = trip_limit_table.limitId
+    WHERE trip_limit_table.tripId = :tripId
+    UNION
+    SELECT species_table.* FROM species_table
+    INNER JOIN event_target_species ON species_table.id = event_target_species.speciesId
+    INNER JOIN event_table ON event_target_species.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT species_table.* FROM species_table
+    INNER JOIN limit_species_table ON species_table.id = limit_species_table.speciesId
+    INNER JOIN event_limit_table ON limit_species_table.limitId = event_limit_table.limitId
+    INNER JOIN event_table ON event_limit_table.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT species_table.* FROM species_table 
+    INNER JOIN fish_table ON species_table.id = fish_table.speciesId  
+    WHERE fish_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllSpeciesForTrip(tripId: String): List<SpeciesEntity>
 
     // Get Operations for EventTargetSpecies
     @Query("SELECT * FROM event_target_species")

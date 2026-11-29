@@ -33,6 +33,12 @@ interface WaterDao {
         WHERE water_table.eventId = :eventId
     """)
     suspend fun getAllWaterClarityForEvent(eventId: String): List<WaterClarityEntity>
+    @Query("""
+        SELECT water_clarity_table.* FROM water_clarity_table 
+        INNER JOIN water_table ON water_clarity_table.id = water_table.clarityId  
+        WHERE water_table.tripId = :tripId
+    """)
+    suspend fun getAllWaterClarityForTrip(tripId: String): List<WaterClarityEntity>
 
     @Query("SELECT * FROM water_clarity_table WHERE id = :id")
     fun getWaterClarity(id: String): Flow<WaterClarityEntity?>
@@ -62,6 +68,11 @@ interface WaterDao {
         WHERE water_table.eventId = :eventId
     """)
     suspend fun getAllWaterConditionsForEvent(eventId: String): List<WaterEntity>
+    @Query("""
+        SELECT water_table.* FROM water_table 
+        WHERE water_table.tripId = :tripId
+    """)
+    suspend fun getAllWaterConditionsForTrip(tripId: String): List<WaterEntity>
 
     @Query("SELECT * FROM water_table WHERE id = :id")
     fun getWater(id: String): Flow<WaterEntity?>

@@ -81,6 +81,13 @@ interface NoteDao {
         timestamp: Long
     ): TripNoteEntity?
 
+    @Query("""
+        SELECT n.* FROM fish_note_table n
+        WHERE parentId = :fishId
+        ORDER BY n.timestamp DESC
+    """)
+    fun getFishNotes(fishId: String): Flow<List<FishNoteEntity>>
+
     @Query("SELECT * FROM event_note_table")
     suspend fun getAllEventNotesList(): List<EventNoteEntity>
     @Query("SELECT * FROM fish_note_table")
@@ -95,17 +102,30 @@ interface NoteDao {
     """)
     suspend fun getEventNotes(eventId: String): List<EventNoteEntity>
     @Query("""
+    SELECT event_note_table.* FROM event_note_table
+    INNER JOIN event_table ON event_note_table.parentId = event_table.id
+    WHERE event_table.tripId = :tripId
+    ORDER BY event_note_table.timestamp DESC
+""")
+    suspend fun getEventNotesForTrip(tripId: String): List<EventNoteEntity>
+    @Query("""
         SELECT fish_note_table.* FROM fish_note_table 
         INNER JOIN fish_table ON fish_note_table.parentId = fish_table.id  
         WHERE fish_table.eventId = :eventId
         ORDER BY fish_note_table.timestamp DESC
     """)
     suspend fun getFishNotesForEvent(eventId: String): List<FishNoteEntity>
-
     @Query("""
-        SELECT n.* FROM fish_note_table n
-        WHERE parentId = :fishId
-        ORDER BY n.timestamp DESC
+    SELECT fish_note_table.* FROM fish_note_table 
+    INNER JOIN fish_table ON fish_note_table.parentId = fish_table.id  
+    WHERE fish_table.tripId = :tripId
+    ORDER BY fish_note_table.timestamp DESC
+""")
+    suspend fun getFishNotesForTrip(tripId: String): List<FishNoteEntity>
+    @Query("""
+        SELECT trip_note_table.* FROM trip_note_table
+        WHERE parentId = :tripId
+        ORDER BY trip_note_table.timestamp DESC
     """)
-    fun getFishNotes(fishId: String): Flow<List<FishNoteEntity>>
+    suspend fun getTripNotes(tripId: String): List<TripNoteEntity>
 }

@@ -16,7 +16,7 @@ interface BaitDao {
     // CRUD operations
     @Delete
     suspend fun deleteBait(bait: BaitEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.ABORT)
+    @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insertBait(bait: BaitEntity)
     @Upsert
     suspend fun upsertBait(bait: BaitEntity)
@@ -54,8 +54,13 @@ interface BaitDao {
     // Multiple object queries
     @Query("SELECT * FROM bait_table ORDER BY name ASC")
     fun getAllBaits(): Flow<List<BaitEntity>>
-    @Query("SELECT * FROM bait_table ORDER BY name ASC")
-    suspend fun getAllBaitsList(): List<BaitEntity>
+    @Query("""
+        SELECT bait_table.* FROM bait_table
+        INNER JOIN event_bait ON bait_table.id = event_bait.baitId
+        WHERE event_bait.eventId = :eventId
+        ORDER BY name ASC
+        """)
+    fun getBaitsForEvent(eventId: String): Flow<List<BaitEntity>>
     @Query("""
         SELECT bait_table.* FROM bait_table
         INNER JOIN trip_bait ON bait_table.id = trip_bait.baitId
@@ -64,6 +69,10 @@ interface BaitDao {
         ORDER BY name ASC
         """)
     fun getBaitsForTrip(tripId: String): Flow<List<BaitEntity>>
+
+    // Multiple object queries used for import/export
+    @Query("SELECT * FROM bait_table ORDER BY name ASC")
+    suspend fun getAllBaitsList(): List<BaitEntity>
     @Query("""
         SELECT bait_table.* FROM bait_table
         INNER JOIN event_bait ON bait_table.id = event_bait.baitId
@@ -76,12 +85,21 @@ interface BaitDao {
     """)
     suspend fun getAllBaitsForEvent(eventId: String): List<BaitEntity>
     @Query("""
-        SELECT bait_table.* FROM bait_table
-        INNER JOIN event_bait ON bait_table.id = event_bait.baitId
-        WHERE event_bait.eventId = :eventId
-        ORDER BY name ASC
-        """)
-    fun getBaitsForEvent(eventId: String): Flow<List<BaitEntity>>
+    SELECT bait_table.* FROM bait_table
+    INNER JOIN trip_bait ON bait_table.id = trip_bait.baitId
+    WHERE trip_bait.tripId = :tripId
+    UNION
+    SELECT bait_table.* FROM bait_table
+    INNER JOIN event_bait ON bait_table.id = event_bait.baitId
+    INNER JOIN event_table ON event_bait.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT bait_table.* FROM bait_table
+    INNER JOIN fish_table ON bait_table.id = fish_table.baitId
+    WHERE fish_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllBaitsForTrip(tripId: String): List<BaitEntity>
 
     // Multiple object Trip Cross-References queries
     @Query("SELECT * FROM trip_bait")

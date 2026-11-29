@@ -38,20 +38,11 @@ interface LimitDao {
     @Query("SELECT * FROM limit_table WHERE id = :id")
     fun getLimit(id: String): Flow<LimitEntity?>
     @Query("SELECT * FROM limit_table WHERE id = :id")
-    suspend fun geLimitById(id: String): LimitEntity?
+    suspend fun getLimitById(id: String): LimitEntity?
 
-    // Lure queries
+    // Multiple object queries
     @Query("SELECT * FROM limit_table")
     fun getAllLimits(): Flow<List<LimitEntity>>
-    @Query("SELECT * FROM limit_table")
-    suspend fun getAllLimitsList(): List<LimitEntity>
-
-    @Query("SELECT * FROM event_limit_table")
-    suspend fun getAllEventLimitsList(): List<EventLimitEntity>
-
-    @Query("SELECT * FROM trip_limit_table")
-    suspend fun getAllTripLimitsList(): List<TripLimitEntity>
-
 
     @Query("""
         SELECT * FROM limit_table AS l
@@ -79,12 +70,32 @@ interface LimitDao {
         sortedSpeciesIds: String
     ): LimitEntity?
 
+    @Query("SELECT * FROM limit_table")
+    suspend fun getAllLimitsList(): List<LimitEntity>
+    @Query("SELECT * FROM event_limit_table")
+    suspend fun getAllEventLimitsList(): List<EventLimitEntity>
+    @Query("SELECT * FROM trip_limit_table")
+    suspend fun getAllTripLimitsList(): List<TripLimitEntity>
+
     @Query("""
         SELECT limit_table.* FROM limit_table
         INNER JOIN event_limit_table ON limit_table.id = event_limit_table.limitId
         WHERE event_limit_table.eventId = :eventId
     """)
     suspend fun getAllLimitsForEvent(eventId: String): List<LimitEntity>
+    @Query("""
+    SELECT limit_table.* FROM limit_table
+    INNER JOIN trip_limit_table ON limit_table.id = trip_limit_table.limitId
+    WHERE trip_limit_table.tripId = :tripId
+    UNION
+    SELECT limit_table.* FROM limit_table
+    INNER JOIN event_limit_table ON limit_table.id = event_limit_table.limitId
+    INNER JOIN event_table ON event_limit_table.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllLimitsForTrip(tripId: String): List<LimitEntity>
+
     @Query("""
         SELECT event_limit_table.* FROM event_limit_table
         WHERE event_limit_table.eventId = :eventId

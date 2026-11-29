@@ -3,7 +3,6 @@ package com.funjim.fishstory.database.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
-import androidx.room.MapColumn
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
@@ -32,7 +31,7 @@ interface EventDao {
     suspend fun deleteEvent(event: EventEntity)
     @Query("DELETE FROM event_table WHERE id = :id")
     suspend fun deleteEventById(id: String)
-    @Insert(onConflict = OnConflictStrategy.Companion.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertEvent(event: EventEntity)
     @Upsert
     suspend fun upsertEvent(event: EventEntity)
@@ -58,6 +57,9 @@ interface EventDao {
 
     @Query(" SELECT tripId FROM event_table WHERE id = :eventId")
     suspend fun getTripIdForEvent(eventId: String): String
+
+    @Query("SELECT * FROM event_table WHERE tripId = :tripId")
+    suspend fun getAllEventsForTrip(tripId: String): List<EventEntity>
 
     @Transaction
     @Query(

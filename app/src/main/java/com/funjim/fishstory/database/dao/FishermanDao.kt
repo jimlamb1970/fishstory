@@ -181,15 +181,6 @@ interface FishermanDao {
     // Multiple object queries
     @Query("SELECT * FROM fisherman_table")
     fun getAllFishermen(): Flow<List<FishermanEntity>>
-    @Query("SELECT * FROM fisherman_table")
-    suspend fun getAllFishermenList(): List<FishermanEntity>
-    @Query("""
-        SELECT f.* FROM fisherman_table AS f
-        JOIN trip_fisherman AS tref ON f.id = tref.fishermanId
-        WHERE tref.tripId = :tripId 
-        ORDER BY f.firstName, f.nickname, f.lastName ASC
-    """)
-    fun getFishermenForTrip(tripId: String): Flow<List<FishermanEntity>>
     @Query("""
         SELECT f.* FROM fisherman_table AS f
         JOIN event_fisherman AS sref ON f.id = sref.fishermanId
@@ -197,6 +188,17 @@ interface FishermanDao {
         ORDER BY f.firstName, f.nickname, f.lastName ASC
     """)
     fun getFishermenForEvent(eventId: String): Flow<List<FishermanEntity>>
+    @Query("""
+        SELECT f.* FROM fisherman_table AS f
+        JOIN trip_fisherman AS tref ON f.id = tref.fishermanId
+        WHERE tref.tripId = :tripId 
+        ORDER BY f.firstName, f.nickname, f.lastName ASC
+    """)
+    fun getFishermenForTrip(tripId: String): Flow<List<FishermanEntity>>
+
+    // Multiple object queries used for import/export
+    @Query("SELECT * FROM fisherman_table")
+    suspend fun getAllFishermenList(): List<FishermanEntity>
     @Query("""
         SELECT f.* FROM fisherman_table AS f
         INNER JOIN event_fisherman ON f.id = event_fisherman.fishermanId
@@ -208,6 +210,22 @@ interface FishermanDao {
         ORDER BY f.firstName, f.nickname, f.lastName ASC
     """)
     suspend fun getAllFishermenForEvent(eventId: String): List<FishermanEntity>
+    @Query("""
+    SELECT f.* FROM fisherman_table AS f
+    INNER JOIN trip_fisherman ON f.id = trip_fisherman.fishermanId
+    WHERE trip_fisherman.tripId = :tripId
+    UNION
+    SELECT f.* FROM fisherman_table AS f
+    INNER JOIN event_fisherman ON f.id = event_fisherman.fishermanId
+    INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    UNION
+    SELECT f.* FROM fisherman_table AS f
+    INNER JOIN fish_table ON f.id = fish_table.fishermanId
+    WHERE fish_table.tripId = :tripId
+    ORDER BY firstName, nickname, lastName ASC
+""")
+    suspend fun getAllFishermenForTrip(tripId: String): List<FishermanEntity>
 
     @Query("SELECT * FROM trip_fisherman")
     fun getAllTripFishermen(): Flow<List<TripFishermanEntity>>

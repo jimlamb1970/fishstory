@@ -51,6 +51,9 @@ interface TackleBoxDao {
     // Multiple object queries
     @Query("SELECT * FROM tackle_box_table")
     fun getAllTackleBoxes(): Flow<List<TackleBoxEntity>>
+    @Query("SELECT * FROM tackle_box_lure")
+    fun getAllTackleBoxLures(): Flow<List<TackleBoxLureEntity>>
+
     @Query("SELECT * FROM tackle_box_table")
     suspend fun getAllTackleBoxesList(): List<TackleBoxEntity>
     @Query("""
@@ -59,9 +62,19 @@ interface TackleBoxDao {
         WHERE event_fisherman.eventId = :eventId
     """)
     suspend fun getAllTackleBoxesForEvent(eventId: String): List<TackleBoxEntity>
+    @Query("""
+    SELECT tackle_box_table.* FROM tackle_box_table
+    INNER JOIN trip_fisherman ON tackle_box_table.id = trip_fisherman.tackleBoxId
+    WHERE trip_fisherman.tripId = :tripId
+    UNION
+    SELECT tackle_box_table.* FROM tackle_box_table
+    INNER JOIN event_fisherman ON tackle_box_table.id = event_fisherman.tackleBoxId
+    INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+    WHERE event_table.tripId = :tripId
+    ORDER BY name ASC
+""")
+    suspend fun getAllTackleBoxesForTrip(tripId: String): List<TackleBoxEntity>
 
-    @Query("SELECT * FROM tackle_box_lure")
-    fun getAllTackleBoxLures(): Flow<List<TackleBoxLureEntity>>
     @Query("SELECT * FROM tackle_box_lure")
     suspend fun getAllTackleBoxLuresList(): List<TackleBoxLureEntity>
     @Query("""

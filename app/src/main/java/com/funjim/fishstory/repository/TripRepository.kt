@@ -8,12 +8,15 @@ import com.funjim.fishstory.database.dao.FishermanDao
 import com.funjim.fishstory.database.dao.SpeciesDao
 import com.funjim.fishstory.database.dao.TripDao
 import com.funjim.fishstory.database.entity.TackleBoxStatus
+import com.funjim.fishstory.database.mapper.toBaitDomainList
 import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
+import com.funjim.fishstory.database.mapper.toEventDomainList
 import com.funjim.fishstory.database.mapper.toEventSummaryDomainList
 import com.funjim.fishstory.database.mapper.toFishermanDomainList
 import com.funjim.fishstory.database.mapper.toTripDomainList
 import com.funjim.fishstory.database.mapper.toTripSummaryDomainList
+import com.funjim.fishstory.model.Bait
 import com.funjim.fishstory.model.Event
 import com.funjim.fishstory.model.EventDetailedSummary
 import com.funjim.fishstory.model.EventFisherman
@@ -44,13 +47,16 @@ class TripRepository(
     private val speciesDao: SpeciesDao,
     private val tripDao: TripDao
 ) {
+    suspend fun getTripById(tripId: String): Trip? {
+        return tripDao.getTripById(tripId)?.toDomain()
+    }
+    suspend fun getAllEventsForTrip(tripId: String): List<Event> {
+        return eventDao.getAllEventsForTrip(tripId).toEventDomainList()
+    }
     // Trip Streams
     val allTripSummaries: Flow<List<TripSummary>> = tripDao.getTripSummaries()
         .map { list -> list.toTripSummaryDomainList() }
 
-    suspend fun getTripById(tripId: String): Trip? {
-        return tripDao.getTripById(tripId)?.toDomain()
-    }
     fun getTripDetailedSummary(tripId: String): Flow<TripDetailedSummary?> {
         return tripDao.getTripDetailedSummary(tripId)
             .map { it?.toDomain() }

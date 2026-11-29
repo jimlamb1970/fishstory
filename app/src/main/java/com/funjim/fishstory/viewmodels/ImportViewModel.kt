@@ -117,6 +117,48 @@ data class FishStoryEventData(
 )
 
 @Serializable
+data class FishStoryTripData(
+    val fileType: String = "FishStoryTripData",
+    val schemaVersion: Int = 1,
+    val trip: Trip,
+    val event: List<Event> = emptyList(),
+    val baits: List<Bait> = emptyList(),
+    val bodiesOfWater: List<BodyOfWater> = emptyList(),
+    val fishermen: List<Fisherman> = emptyList(),
+    val limits: List<Limit> = emptyList(),
+    val lures: List<Lure> = emptyList(),
+    val lureColors: List<LureColor> = emptyList(),
+    val eventNotes: List<EventNote> = emptyList(),
+    val fishNotes: List<FishNote> = emptyList(),
+    val tripNotes: List<TripNote> = emptyList(),
+    val species: List<Species> = emptyList(),
+    val skyConditions: List<SkyCondition> = emptyList(),
+    val tackleBoxes: List<TackleBox> = emptyList(),
+    val waterClarities: List<WaterClarity> = emptyList(),
+    val waterConditions: List<Water> = emptyList(),
+    val weatherConditions: List<Weather> = emptyList(),
+    val fish: List<Fish> = emptyList(),
+
+    val eventBaits: List<EventBait> = emptyList(),
+    val eventBodiesOfWater: List<EventBodyOfWater> = emptyList(),
+    val eventFishermen: List<EventFisherman> = emptyList(),
+    val eventLimits: List<EventLimit> = emptyList(),
+    val eventTargetSpecies: List<EventTargetSpecies> = emptyList(),
+
+    val tripBaits: List<TripBait> = emptyList(),
+    val tripBodiesOfWater: List<TripBodyOfWater> = emptyList(),
+    val tripFishermen: List<TripFisherman> = emptyList(),
+    val tripLimits: List<TripLimit> = emptyList(),
+    val tripTargetSpecies: List<TripTargetSpecies> = emptyList(),
+
+    val limitSpecies: List<LimitSpecies> = emptyList(),
+    val lurePrimaryColors: List<LurePrimaryColor> = emptyList(),
+    val lureSecondaryColors: List<LureSecondaryColor> = emptyList(),
+    val lureGlowColors: List<LureGlowColor> = emptyList(),
+    val tackleBoxLures: List<TackleBoxLure> = emptyList(),
+)
+
+@Serializable
 data class FishStoryData(
     val fileType: String = "FishStoryData",
     val schemaVersion: Int = 1,

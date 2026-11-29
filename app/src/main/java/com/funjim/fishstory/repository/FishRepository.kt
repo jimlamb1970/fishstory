@@ -91,9 +91,17 @@ class FishRepository(
     suspend fun getAllFishForEvent(eventId: String): List<Fish> {
         return fishDao.getAllFishForEvent(eventId).toFishDomainList()
     }
+    suspend fun getAllFishForTrip(tripId: String): List<Fish> {
+        return fishDao.getAllFishForTrip(tripId).toFishDomainList()
+    }
+
     suspend fun getAllSpeciesForEvent(eventId: String): List<Species> {
         return speciesDao.getAllSpeciesForEvent(eventId).toSpeciesDomainList()
     }
+    suspend fun getAllSpeciesForTrip(tripId: String): List<Species> {
+        return speciesDao.getAllSpeciesForTrip(tripId).toSpeciesDomainList()
+    }
+
     suspend fun getEventTargetSpeciesForEvent(eventId: String): List<EventTargetSpecies> {
         return speciesDao.getEventTargetSpeciesForEvent(eventId).toEventTargetSpeciesDomainList()
     }
@@ -436,6 +444,9 @@ class FishRepository(
 
     suspend fun getAllLimitsForEvent(eventId: String): List<Limit> {
         return limitDao.getAllLimitsForEvent(eventId).toLimitDomainList()
+    }
+    suspend fun getAllLimitsForTrip(tripId: String): List<Limit> {
+        return limitDao.getAllLimitsForTrip(tripId).toLimitDomainList()
     }
     suspend fun getEventLimitsForEvent(eventId: String): List<EventLimit> {
         return limitDao.getEventLimitsForEvent(eventId).toEventLimitDomainList()

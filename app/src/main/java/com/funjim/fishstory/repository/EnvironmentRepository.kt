@@ -70,14 +70,29 @@ class EnvironmentRepository(
     suspend fun getAllSkyConditionsForEvent(eventId: String): List<SkyCondition> {
         return weatherDao.getAllSkyConditionsForEvent(eventId).toDomainList()
     }
+    suspend fun getAllSkyConditionsForTrip(tripId: String): List<SkyCondition> {
+        return weatherDao.getAllSkyConditionsForTrip(tripId).toDomainList()
+    }
+
     suspend fun getAllWaterClarityForEvent(eventId: String): List<WaterClarity> {
         return waterDao.getAllWaterClarityForEvent(eventId).toDomainList()
     }
+    suspend fun getAllWaterClarityForTrip(tripId: String): List<WaterClarity> {
+        return waterDao.getAllWaterClarityForTrip(tripId).toDomainList()
+    }
+
     suspend fun getAllWaterConditionsForEvent(eventId: String): List<Water> {
         return waterDao.getAllWaterConditionsForEvent(eventId).toWaterDomainList()
     }
+    suspend fun getAllWaterConditionsForTrip(tripId: String): List<Water> {
+        return waterDao.getAllWaterConditionsForTrip(tripId).toWaterDomainList()
+    }
+
     suspend fun getAllWeatherConditionsForEvent(eventId: String): List<Weather> {
         return weatherDao.getAllWeatherConditionsForEvent(eventId).toWeatherDomainList()
+    }
+    suspend fun getAllWeatherConditionsForTrip(tripId: String): List<Weather> {
+        return weatherDao.getAllWeatherConditionsForTrip(tripId).toWeatherDomainList()
     }
 
     suspend fun addBodyOfWater(bodyOfWater: BodyOfWater) {
@@ -130,12 +145,17 @@ class EnvironmentRepository(
     }
     suspend fun deleteBodyOfWaterForEvent(eventId: String, bodyOfWaterId: String) =
         bodyOfWaterDao.deleteBodyOfWaterForEvent(eventId, bodyOfWaterId)
+
     suspend fun getAllBodiesOfWaterForEvent(eventId: String): List<BodyOfWater> {
         return bodyOfWaterDao.getAllBodiesOfWaterForEvent(eventId).toBodyOfWaterDomainList()
+    }
+    suspend fun getAllBodiesOfWaterForTrip(tripId: String): List<BodyOfWater> {
+        return bodyOfWaterDao.getAllBodiesOfWaterForTrip(tripId).toBodyOfWaterDomainList()
     }
     suspend fun getEventBodiesOfWaterForEvent(eventId: String): List<EventBodyOfWater> {
         return bodyOfWaterDao.getEventBodiesOfWaterForEvent(eventId).toEventBodyOfWaterDomainList()
     }
+
     suspend fun findOrCreateBodyOfWater(item: BodyOfWater): InsertResult<BodyOfWater> {
         // Check for existing ID and equality
         val existingId = bodyOfWaterDao.getBodyOfWaterById(item.id)

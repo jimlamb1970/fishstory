@@ -56,12 +56,21 @@ class FishermanRepository(
     suspend fun getAllTackleBoxLuresList(): List<TackleBoxLure> {
         return tackleBoxDao.getAllTackleBoxLuresList().toTackleBoxLureDomainList()
     }
+
     suspend fun getAllFishermenForEvent(eventId: String): List<Fisherman> {
         return fishermanDao.getAllFishermenForEvent(eventId).toFishermanDomainList()
     }
+    suspend fun getAllFishermenForTrip(tripId: String): List<Fisherman> {
+        return fishermanDao.getAllFishermenForTrip(tripId).toFishermanDomainList()
+    }
+
     suspend fun getAllTackleBoxesForEvent(eventId: String): List<TackleBox> {
         return tackleBoxDao.getAllTackleBoxesForEvent(eventId).toTackleBoxDomainList()
     }
+    suspend fun getAllTackleBoxesForTrip(tripId: String): List<TackleBox> {
+        return tackleBoxDao.getAllTackleBoxesForTrip(tripId).toTackleBoxDomainList()
+    }
+
     suspend fun getEventFishermenForEvent(eventId: String): List<EventFisherman> {
         return fishermanDao.getEventFishermenForEvent(eventId).toEventFishermanDomainList()
     }
