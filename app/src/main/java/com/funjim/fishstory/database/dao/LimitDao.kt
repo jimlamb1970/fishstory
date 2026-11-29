@@ -101,6 +101,19 @@ interface LimitDao {
         WHERE event_limit_table.eventId = :eventId
     """)
     suspend fun getEventLimitsForEvent(eventId: String): List<EventLimitEntity>
+    @Query("""
+        SELECT event_limit_table.* FROM event_limit_table 
+        INNER JOIN event_table ON event_limit_table.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getEventLimitsForTrip(tripId: String): List<EventLimitEntity>
+
+    @Query("""
+        SELECT trip_limit_table.* FROM trip_limit_table
+        WHERE trip_limit_table.tripId = :tripId
+    """)
+    suspend fun getTripLimitsForTrip(tripId: String): List<TripLimitEntity>
+
 
     @Transaction
     suspend fun removeLimitFromTrip(limit: String, tripId: String) {

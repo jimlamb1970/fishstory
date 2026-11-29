@@ -207,6 +207,7 @@ interface LureDao {
 
     @Query("SELECT * FROM lure_primary_color")
     fun getAllLurePrimaryColors(): Flow<List<LurePrimaryColorEntity>>
+
     @Query("SELECT * FROM lure_primary_color")
     suspend fun getAllLurePrimaryColorsList(): List<LurePrimaryColorEntity>
     @Query(
@@ -225,6 +226,28 @@ interface LureDao {
     """
     )
     suspend fun getLurePrimaryColorsForEvent(eventId: String): List<LurePrimaryColorEntity>
+    @Query(
+        """
+        WITH TripLures AS (
+            -- Lures available through participants' tackle boxes assigned directly to the trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+            WHERE trip_fisherman.tripId = :tripId
+            UNION
+            -- Lures available through participants' tackle boxes across all events in this trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+            INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+            WHERE event_table.tripId = :tripId
+            UNION
+            -- Lures used on fish caught during this trip
+            SELECT fish_table.lureId FROM fish_table
+            WHERE fish_table.tripId = :tripId AND fish_table.lureId IS NOT NULL
+        )
+        SELECT * FROM lure_primary_color WHERE lureId IN (SELECT lureId FROM TripLures)
+    """
+    )
+    suspend fun getLurePrimaryColorsForTrip(tripId: String): List<LurePrimaryColorEntity>
 
     @Query("SELECT * FROM lure_secondary_color")
     fun getAllLureSecondaryColors(): Flow<List<LureSecondaryColorEntity>>
@@ -246,6 +269,28 @@ interface LureDao {
     """
     )
     suspend fun getLureSecondaryColorsForEvent(eventId: String): List<LureSecondaryColorEntity>
+    @Query(
+        """
+        WITH TripLures AS (
+            -- Lures available through participants' tackle boxes assigned directly to the trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+            WHERE trip_fisherman.tripId = :tripId
+            UNION
+            -- Lures available through participants' tackle boxes across all events in this trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+            INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+            WHERE event_table.tripId = :tripId
+            UNION
+            -- Lures used on fish caught during this trip
+            SELECT fish_table.lureId FROM fish_table
+            WHERE fish_table.tripId = :tripId AND fish_table.lureId IS NOT NULL
+        )
+        SELECT * FROM lure_secondary_color WHERE lureId IN (SELECT lureId FROM TripLures)
+    """
+    )
+    suspend fun getLureSecondaryColorsForTrip(tripId: String): List<LureSecondaryColorEntity>
 
     @Query("SELECT * FROM lure_glow_color")
     fun getAllLureGlowColors(): Flow<List<LureGlowColorEntity>>
@@ -267,6 +312,28 @@ interface LureDao {
     """
     )
     suspend fun getLureGlowColorsForEvent(eventId: String): List<LureGlowColorEntity>
+    @Query(
+        """
+        WITH TripLures AS (
+            -- Lures available through participants' tackle boxes assigned directly to the trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+            WHERE trip_fisherman.tripId = :tripId
+            UNION
+            -- Lures available through participants' tackle boxes across all events in this trip
+            SELECT tackle_box_lure.lureId FROM tackle_box_lure
+            INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+            INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+            WHERE event_table.tripId = :tripId
+            UNION
+            -- Lures used on fish caught during this trip
+            SELECT fish_table.lureId FROM fish_table
+            WHERE fish_table.tripId = :tripId AND fish_table.lureId IS NOT NULL
+        )
+        SELECT * FROM lure_glow_color WHERE lureId IN (SELECT lureId FROM TripLures)
+    """
+    )
+    suspend fun getLureGlowColorsForTrip(tripId: String): List<LureGlowColorEntity>
 
     @Transaction
     @Query("SELECT * FROM lure_table WHERE id = :lureId")

@@ -155,6 +155,12 @@ class EnvironmentRepository(
     suspend fun getEventBodiesOfWaterForEvent(eventId: String): List<EventBodyOfWater> {
         return bodyOfWaterDao.getEventBodiesOfWaterForEvent(eventId).toEventBodyOfWaterDomainList()
     }
+    suspend fun getEventBodiesOfWaterForTrip(tripId: String): List<EventBodyOfWater> {
+        return bodyOfWaterDao.getEventBodiesOfWaterForTrip(tripId).toEventBodyOfWaterDomainList()
+    }
+    suspend fun getTripBodiesOfWaterForTrip(tripId: String): List<TripBodyOfWater> {
+        return bodyOfWaterDao.getTripBodiesOfWaterForTrip(tripId).toTripBodyOfWaterDomainList()
+    }
 
     suspend fun findOrCreateBodyOfWater(item: BodyOfWater): InsertResult<BodyOfWater> {
         // Check for existing ID and equality

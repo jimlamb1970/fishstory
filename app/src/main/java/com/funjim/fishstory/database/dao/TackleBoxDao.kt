@@ -83,6 +83,17 @@ interface TackleBoxDao {
         WHERE event_fisherman.eventId = :eventId
     """)
     suspend fun getTackleBoxLuresForEvent(eventId: String): List<TackleBoxLureEntity>
+    @Query("""
+        SELECT tackle_box_lure.* FROM tackle_box_lure
+        INNER JOIN trip_fisherman ON tackle_box_lure.tackleBoxId = trip_fisherman.tackleBoxId
+        WHERE trip_fisherman.tripId = :tripId
+        UNION
+        SELECT tackle_box_lure.* FROM tackle_box_lure
+        INNER JOIN event_fisherman ON tackle_box_lure.tackleBoxId = event_fisherman.tackleBoxId
+        INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getTackleBoxLuresForTrip(tripId: String): List<TackleBoxLureEntity>
 
     // Special Queries
     @Query("SELECT * FROM tackle_box_table WHERE fishermanId = :fishermanId LIMIT 1")

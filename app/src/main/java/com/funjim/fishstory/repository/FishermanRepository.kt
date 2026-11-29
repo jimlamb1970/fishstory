@@ -74,9 +74,20 @@ class FishermanRepository(
     suspend fun getEventFishermenForEvent(eventId: String): List<EventFisherman> {
         return fishermanDao.getEventFishermenForEvent(eventId).toEventFishermanDomainList()
     }
+    suspend fun getEventFishermenForTrip(tripId: String): List<EventFisherman> {
+        return fishermanDao.getEventFishermenForTrip(tripId).toEventFishermanDomainList()
+    }
+    suspend fun getTripFishermenForTrip(tripId: String): List<TripFisherman> {
+        return fishermanDao.getTripFishermenForTrip(tripId).toTripFishermanDomainList()
+    }
+
     suspend fun getTackleBoxLuresForEvent(eventId: String): List<TackleBoxLure> {
         return tackleBoxDao.getTackleBoxLuresForEvent(eventId).toTackleBoxLureDomainList()
     }
+    suspend fun getTackleBoxLuresForTrip(tripId: String): List<TackleBoxLure> {
+        return tackleBoxDao.getTackleBoxLuresForTrip(tripId).toTackleBoxLureDomainList()
+    }
+
     suspend fun findOrCreateFisherman(item: Fisherman): InsertResult<Fisherman> {
         // Check for existing ID and equality
         val existingId = fishermanDao.getFishermanById(item.id)

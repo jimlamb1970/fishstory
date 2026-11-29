@@ -844,28 +844,29 @@ class TripDetailsViewModel(
                     waterConditions = envRepo.getAllWaterConditionsForTrip(tripId),
                     weatherConditions = envRepo.getAllWeatherConditionsForTrip(tripId),
                     fish = fishRepo.getAllFishForTrip(tripId),
-/*
-
 
                     eventBaits = lureRepo.getEventBaitsForTrip(tripId),
-                    eventBodiesOfWater = envRepo.getEventBodiesOfWaterForTrip(tripId),
-                    eventFishermen = fishermanRepo.getEventFishermenForTrip(tripId),
-                    eventLimits = fishRepo.getEventLimitsForTrip(tripId),
-                    eventTargetSpecies = fishRepo.getEventTargetSpeciesForTrip(tripId),
-
                     tripBaits = lureRepo.getTripBaitsForTrip(tripId),
+
+                    eventBodiesOfWater = envRepo.getEventBodiesOfWaterForTrip(tripId),
                     tripBodiesOfWater = envRepo.getTripBodiesOfWaterForTrip(tripId),
+
+                    eventFishermen = fishermanRepo.getEventFishermenForTrip(tripId),
                     tripFishermen = fishermanRepo.getTripFishermenForTrip(tripId),
+
+                    eventLimits = fishRepo.getEventLimitsForTrip(tripId),
                     tripLimits = fishRepo.getTripLimitsForTrip(tripId),
+
+                    eventTargetSpecies = fishRepo.getEventTargetSpeciesForTrip(tripId),
                     tripTargetSpecies = fishRepo.getTripTargetSpeciesForTrip(tripId),
 
                     limitSpecies = fishRepo.getLimitSpeciesForTrip(tripId),
+
                     lurePrimaryColors = lureRepo.getLurePrimaryColorsForTrip(tripId),
                     lureSecondaryColors = lureRepo.getLureSecondaryColorsForTrip(tripId),
                     lureGlowColors = lureRepo.getLureGlowColorsForTrip(tripId),
-                    tackleBoxLures = fishermanRepo.getTackleBoxLuresForTrip(tripId)
 
- */
+                    tackleBoxLures = fishermanRepo.getTackleBoxLuresForTrip(tripId)
                 )
 
                 val jsonString = json.encodeToString(eventData)

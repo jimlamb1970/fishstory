@@ -71,12 +71,22 @@ class LureRepository(
     suspend fun getLurePrimaryColorsForEvent(eventId: String): List<LurePrimaryColor> {
         return lureDao.getLurePrimaryColorsForEvent(eventId).toLurePrimaryColorDomainList()
     }
+    suspend fun getLurePrimaryColorsForTrip(tripId: String): List<LurePrimaryColor> {
+        return lureDao.getLurePrimaryColorsForTrip(tripId).toLurePrimaryColorDomainList()
+    }
     suspend fun getLureSecondaryColorsForEvent(eventId: String): List<LureSecondaryColor> {
         return lureDao.getLureSecondaryColorsForEvent(eventId).toLureSecondaryColorDomainList()
+    }
+    suspend fun getLureSecondaryColorsForTrip(tripId: String): List<LureSecondaryColor> {
+        return lureDao.getLureSecondaryColorsForTrip(tripId).toLureSecondaryColorDomainList()
     }
     suspend fun getLureGlowColorsForEvent(eventId: String): List<LureGlowColor> {
         return lureDao.getLureGlowColorsForEvent(eventId).toLureGlowColorDomainList()
     }
+    suspend fun getLureGlowColorsForTrip(tripId: String): List<LureGlowColor> {
+        return lureDao.getLureGlowColorsForTrip(tripId).toLureGlowColorDomainList()
+    }
+
     suspend fun findOrCreateLureColor(item: LureColor): InsertResult<LureColor> {
         // Check for existing ID and equality
         val existingId = lureDao.getLureColorById(item.id)
@@ -304,7 +314,13 @@ class LureRepository(
         return baitDao.getAllBaitsForTrip(tripId).toBaitDomainList()
     }
     suspend fun getEventBaitsForEvent(eventId: String): List<EventBait> {
-        return baitDao.getEventsBaitsForEvent(eventId).toEventBaitDomainList()
+        return baitDao.getEventBaitsForEvent(eventId).toEventBaitDomainList()
+    }
+    suspend fun getEventBaitsForTrip(tripId: String): List<EventBait> {
+        return baitDao.getEventBaitsForTrip(tripId).toEventBaitDomainList()
+    }
+    suspend fun getTripBaitsForTrip(tripId: String): List<TripBait> {
+        return baitDao.getTripBaitsForTrip(tripId).toTripBaitDomainList()
     }
 
     suspend fun findOrCreateBait(item: Bait): InsertResult<Bait> {

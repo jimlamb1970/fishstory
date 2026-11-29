@@ -70,6 +70,14 @@ interface BaitDao {
         """)
     fun getBaitsForTrip(tripId: String): Flow<List<BaitEntity>>
 
+    // Multiple object Trip Cross-References queries
+    @Query("SELECT * FROM trip_bait")
+    fun getAllTripBaits(): Flow<List<TripBaitEntity>>
+
+    // Multiple object Event Cross-References queries
+    @Query("SELECT * FROM event_bait")
+    fun getAllEventBaits(): Flow<List<EventBaitEntity>>
+
     // Multiple object queries used for import/export
     @Query("SELECT * FROM bait_table ORDER BY name ASC")
     suspend fun getAllBaitsList(): List<BaitEntity>
@@ -101,21 +109,27 @@ interface BaitDao {
 """)
     suspend fun getAllBaitsForTrip(tripId: String): List<BaitEntity>
 
-    // Multiple object Trip Cross-References queries
-    @Query("SELECT * FROM trip_bait")
-    fun getAllTripBaits(): Flow<List<TripBaitEntity>>
+    // Multiple object Trip Cross-References queries for import/export
     @Query("SELECT * FROM trip_bait")
     suspend fun getAllTripBaitsList(): List<TripBaitEntity>
+    @Query("""
+        SELECT trip_bait.* FROM trip_bait WHERE tripId = :tripId
+    """)
+    suspend fun getTripBaitsForTrip(tripId: String): List<TripBaitEntity>
 
-    // Multiple object Event Cross-References queries
-    @Query("SELECT * FROM event_bait")
-    fun getAllEventBaits(): Flow<List<EventBaitEntity>>
+    // Multiple object Event Cross-References queries for import/export
     @Query("SELECT * FROM event_bait")
     suspend fun getAllEventBaitsList(): List<EventBaitEntity>
     @Query("""
         SELECT event_bait.* FROM event_bait WHERE eventId = :eventId
     """)
-    suspend fun getEventsBaitsForEvent(eventId: String): List<EventBaitEntity>
+    suspend fun getEventBaitsForEvent(eventId: String): List<EventBaitEntity>
+    @Query("""
+        SELECT event_bait.* FROM event_bait 
+        INNER JOIN event_table ON event_bait.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getEventBaitsForTrip(tripId: String): List<EventBaitEntity>
 
     // Specialized queries
     @Query("""

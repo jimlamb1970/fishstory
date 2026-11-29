@@ -33,6 +33,8 @@ import com.funjim.fishstory.database.mapper.toLimitWithSpeciesDomainList
 import com.funjim.fishstory.database.mapper.toLureWithColorsDomainList
 import com.funjim.fishstory.database.mapper.toSpeciesSummaryDomainList
 import com.funjim.fishstory.database.mapper.toTripDomainList
+import com.funjim.fishstory.database.mapper.toTripLimitDomainList
+import com.funjim.fishstory.database.mapper.toTripTargetSpeciesDomainList
 import com.funjim.fishstory.database.mapper.toWaterSummaryDomainList
 import com.funjim.fishstory.database.mapper.toWeatherSummaryDomainList
 import com.funjim.fishstory.model.BaitSummary
@@ -59,6 +61,8 @@ import com.funjim.fishstory.model.Species
 import com.funjim.fishstory.model.SpeciesSummary
 import com.funjim.fishstory.model.SpeciesWithCounts
 import com.funjim.fishstory.model.Trip
+import com.funjim.fishstory.model.TripLimit
+import com.funjim.fishstory.model.TripTargetSpecies
 import com.funjim.fishstory.model.TripWithCounts
 import com.funjim.fishstory.model.WaterSummary
 import com.funjim.fishstory.model.WeatherSummary
@@ -105,9 +109,20 @@ class FishRepository(
     suspend fun getEventTargetSpeciesForEvent(eventId: String): List<EventTargetSpecies> {
         return speciesDao.getEventTargetSpeciesForEvent(eventId).toEventTargetSpeciesDomainList()
     }
+    suspend fun getEventTargetSpeciesForTrip(tripId: String): List<EventTargetSpecies> {
+        return speciesDao.getEventTargetSpeciesForTrip(tripId).toEventTargetSpeciesDomainList()
+    }
+    suspend fun getTripTargetSpeciesForTrip(tripId: String): List<TripTargetSpecies> {
+        return speciesDao.getTripTargetSpeciesForTrip(tripId).toTripTargetSpeciesDomainList()
+    }
+
     suspend fun getLimitSpeciesForEvent(eventId: String): List<LimitSpecies> {
         return speciesDao.getLimitSpeciesForEvent(eventId).toLimitSpeciesDomainList()
     }
+    suspend fun getLimitSpeciesForTrip(tripId: String): List<LimitSpecies> {
+        return speciesDao.getLimitSpeciesForTrip(tripId).toLimitSpeciesDomainList()
+    }
+
     suspend fun limitExists(item: LimitWithSpecies): Boolean {
         val sortedSpecies = item.species
             .map { it.id }
@@ -450,6 +465,12 @@ class FishRepository(
     }
     suspend fun getEventLimitsForEvent(eventId: String): List<EventLimit> {
         return limitDao.getEventLimitsForEvent(eventId).toEventLimitDomainList()
+    }
+    suspend fun getEventLimitsForTrip(tripId: String): List<EventLimit> {
+        return limitDao.getEventLimitsForTrip(tripId).toEventLimitDomainList()
+    }
+    suspend fun getTripLimitsForTrip(tripId: String): List<TripLimit> {
+        return limitDao.getTripLimitsForTrip(tripId).toTripLimitDomainList()
     }
 
     fun getLimitsForEvent(eventId: String): Flow<List<LimitWithSpecies>> {

@@ -128,6 +128,7 @@ interface SpeciesDao {
     // Get Operations for EventTargetSpecies
     @Query("SELECT * FROM event_target_species")
     fun getAllEventTargetSpecies(): Flow<List<EventTargetSpeciesEntity>>
+
     @Query("SELECT * FROM event_target_species")
     suspend fun getAllEventTargetSpeciesList(): List<EventTargetSpeciesEntity>
     @Query("""
@@ -135,6 +136,12 @@ interface SpeciesDao {
         WHERE event_target_species.eventId = :eventId
     """)
     suspend fun getEventTargetSpeciesForEvent(eventId: String): List<EventTargetSpeciesEntity>
+    @Query("""
+        SELECT event_target_species.* FROM event_target_species 
+        INNER JOIN event_table ON event_target_species.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getEventTargetSpeciesForTrip(tripId: String): List<EventTargetSpeciesEntity>
 
     // Get Operations for LimitSpecies
     @Query("SELECT * FROM limit_species_table")
@@ -145,12 +152,29 @@ interface SpeciesDao {
         WHERE event_limit_table.eventId = :eventId
     """)
     suspend fun getLimitSpeciesForEvent(eventId: String): List<LimitSpeciesEntity>
+    @Query("""
+        SELECT limit_species_table.* FROM limit_species_table
+        INNER JOIN trip_limit_table ON limit_species_table.limitId = trip_limit_table.limitId
+        WHERE trip_limit_table.tripId = :tripId
+        UNION
+        SELECT limit_species_table.* FROM limit_species_table
+        INNER JOIN event_limit_table ON limit_species_table.limitId = event_limit_table.limitId
+        INNER JOIN event_table ON event_limit_table.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getLimitSpeciesForTrip(tripId: String): List<LimitSpeciesEntity>
 
     // Get Operation for TripTargetSpecies
     @Query("SELECT * FROM trip_target_species")
     fun getAllTripTargetSpecies(): Flow<List<TripTargetSpeciesEntity>>
+
     @Query("SELECT * FROM trip_target_species")
     suspend fun getAllTripTargetSpeciesList(): List<TripTargetSpeciesEntity>
+    @Query("""
+        SELECT trip_target_species.* FROM trip_target_species
+        WHERE trip_target_species.tripId = :tripId
+    """)
+    suspend fun getTripTargetSpeciesForTrip(tripId: String): List<TripTargetSpeciesEntity>
 
     // Special queries for Species
     @Transaction

@@ -71,6 +71,15 @@ interface BodyOfWaterDao {
         """)
     fun getBodiesOfWaterForTrip(tripId: String): Flow<List<BodyOfWaterEntity>>
 
+    // Multiple object Trip Cross-References queries
+    @Query("SELECT * FROM trip_body_of_water")
+    fun getAllTripBodiesOfWater(): Flow<List<TripBodyOfWaterEntity>>
+
+    // Multiple object Event Cross-References queries
+    @Query("SELECT * FROM event_body_of_water")
+    fun getAllEventBodiesOfWater(): Flow<List<EventBodyOfWaterEntity>>
+
+
     // Multiple object queries used for import/export
     @Query("SELECT * FROM body_of_water_table ORDER BY name ASC")
     suspend fun getAllBodiesOfWaterList(): List<BodyOfWaterEntity>
@@ -102,21 +111,27 @@ interface BodyOfWaterDao {
 """)
     suspend fun getAllBodiesOfWaterForTrip(tripId: String): List<BodyOfWaterEntity>
 
-    // Multiple object Trip Cross-References queries
-    @Query("SELECT * FROM trip_body_of_water")
-    fun getAllTripBodiesOfWater(): Flow<List<TripBodyOfWaterEntity>>
+    // Multiple object Trip Cross-References queries for import/export
     @Query("SELECT * FROM trip_body_of_water")
     suspend fun getAllTripBodiesOfWaterList(): List<TripBodyOfWaterEntity>
+    @Query("""
+        SELECT trip_body_of_water.* FROM trip_body_of_water WHERE tripId = :tripId
+    """)
+    suspend fun getTripBodiesOfWaterForTrip(tripId: String): List<TripBodyOfWaterEntity>
 
-    // Multiple object Event Cross-References queries
-    @Query("SELECT * FROM event_body_of_water")
-    fun getAllEventBodiesOfWater(): Flow<List<EventBodyOfWaterEntity>>
+    // Multiple object Event Cross-References queries for import/export
     @Query("SELECT * FROM event_body_of_water")
     suspend fun getAllEventBodiesOfWaterList(): List<EventBodyOfWaterEntity>
     @Query("""
         SELECT event_body_of_water.* FROM event_body_of_water WHERE eventId = :eventId
     """)
     suspend fun getEventBodiesOfWaterForEvent(eventId: String): List<EventBodyOfWaterEntity>
+    @Query("""
+        SELECT event_body_of_water.* FROM event_body_of_water 
+        INNER JOIN event_table ON event_body_of_water.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getEventBodiesOfWaterForTrip(tripId: String): List<EventBodyOfWaterEntity>
 
     // Specialized queries
     @Query("""

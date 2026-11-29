@@ -229,16 +229,18 @@ interface FishermanDao {
 
     @Query("SELECT * FROM trip_fisherman")
     fun getAllTripFishermen(): Flow<List<TripFishermanEntity>>
+
     @Query("SELECT * FROM trip_fisherman")
     suspend fun getAllTripFishermenList(): List<TripFishermanEntity>
     @Query("""
         SELECT * FROM trip_fisherman 
         WHERE tripId = :tripId
     """)
-    fun getTripFishermenForTrip(tripId: String): Flow<List<TripFishermanEntity>>
+    suspend fun getTripFishermenForTrip(tripId: String): List<TripFishermanEntity>
 
     @Query("SELECT * FROM event_fisherman")
     fun getAllEventFishermen(): Flow<List<EventFishermanEntity>>
+
     @Query("SELECT * FROM event_fisherman")
     suspend fun getAllEventFishermenList(): List<EventFishermanEntity>
     @Query("""
@@ -246,6 +248,12 @@ interface FishermanDao {
         WHERE event_fisherman.eventId = :eventId
     """)
     suspend fun getEventFishermenForEvent(eventId: String): List<EventFishermanEntity>
+    @Query("""
+        SELECT event_fisherman.* FROM event_fisherman 
+        INNER JOIN event_table ON event_fisherman.eventId = event_table.id
+        WHERE event_table.tripId = :tripId
+    """)
+    suspend fun getEventFishermenForTrip(tripId: String): List<EventFishermanEntity>
 
     @Query("SELECT COUNT(*) FROM trip_fisherman WHERE tripId = :tripId AND tackleBoxId IS NOT NULL")
     suspend fun getTackleBoxCountForTrip(tripId: String): Int
