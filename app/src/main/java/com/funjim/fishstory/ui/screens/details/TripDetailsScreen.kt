@@ -123,7 +123,7 @@ fun TripDetailsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val snackBarHostState = rememberCoroutineScope().let { remember { SnackbarHostState() } }
+    val snackBarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
@@ -236,7 +236,7 @@ fun TripDetailsScreen(
         if (uri != null) {
             scope.launch {
                 viewModel.exportDatabaseAsJson(context, uri).let { success ->
-                    val message = if (success) "Event exported as JSON successfully!" else "Database export failed."
+                    val message = if (success) "Trip exported successfully!" else "Unable to export trip."
                     snackBarHostState.showSnackbar(message)
                 }
             }
@@ -787,7 +787,8 @@ fun TripDetailsScreen(
                             }
                         }
                     )
-                }
+                },
+                snackbarHost = { SnackbarHost(snackBarHostState) }
             ) { padding ->
                 Column(
                     modifier = Modifier.padding(padding).fillMaxSize(),

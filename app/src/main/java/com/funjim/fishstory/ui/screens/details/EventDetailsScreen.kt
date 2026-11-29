@@ -117,7 +117,7 @@ fun EventDetailsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val snackBarHostState = rememberCoroutineScope().let { remember { SnackbarHostState() } }
+    val snackBarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
@@ -217,7 +217,7 @@ fun EventDetailsScreen(
         if (uri != null) {
             scope.launch {
                 viewModel.exportDatabaseAsJson(context, uri).let { success ->
-                    val message = if (success) "Event exported as JSON successfully!" else "Database export failed."
+                    val message = if (success) "Event exported successfully!" else "Unable to export event!"
                     snackBarHostState.showSnackbar(message)
                 }
             }

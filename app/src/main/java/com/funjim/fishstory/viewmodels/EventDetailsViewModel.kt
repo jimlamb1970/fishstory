@@ -83,6 +83,9 @@ class EventDetailsViewModel(
     var pendingWaterClarityId: String? by mutableStateOf(null)
         private set
 
+    private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
+    val snackBarMessage = _snackBarMessage.asSharedFlow()
+
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
 
@@ -738,6 +741,7 @@ class EventDetailsViewModel(
 
                 val jsonString = json.encodeToString(eventData)
                 context.contentResolver.openOutputStream(uri)?.use { it.write(jsonString.toByteArray()) }
+                _snackBarMessage.emit("Event exported successfully!")
                 true
             } catch (e: Exception) {
                 e.printStackTrace()
