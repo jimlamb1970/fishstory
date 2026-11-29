@@ -488,22 +488,18 @@ fun DashboardScreen(
         tripToDelete?.let { item ->
             DeleteDialog(
                 title = "Delete Trip",
-                message = { Text(
-                    if ((item.fishCaught > 0) || (item.eventCount > 0))
-                        """There ${if (item.fishCaught == 1) "is" else "are"} currently ${item.fishCaught} fish associated with this trip.
-                        |
-                        |There ${if (item.eventCount == 1) "is" else "are"} currently ${item.eventCount} ${if (item.eventCount == 1) "event" else "events"} associated with this trip
-                        |
-                        |Deleting this trip will delete all fish and events associated with it. 
-                        |
-                        |Are you sure you want to proceed?
-                    """.trimMargin()
-                    else
-                        """Are you sure you want to delete this trip? 
-                        |
-                        |No fish or events are currently associated with this trip.
-                        """.trimMargin()
-                    )
+                message = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if ((item.fishCaught > 0) || (item.eventCount > 0)) {
+                            Text("There ${if (item.fishCaught == 1) "is" else "are"} currently ${item.fishCaught} fish associated with this trip.")
+                            Text("There ${if (item.eventCount == 1) "is" else "are"} currently ${item.eventCount} ${if (item.eventCount == 1) "event" else "events"} associated with this trip")
+                            Text("Deleting this trip will delete all fish and events associated with it.")
+                            Text("Are you sure you want to proceed?")
+                        } else {
+                            Text("Are you sure you want to delete this trip?")
+                            Text("No fish or events are currently associated with this trip.")
+                        }
+                    }
                 },
                 onConfirm = {
                     viewModel.deleteTrip(item.trip)

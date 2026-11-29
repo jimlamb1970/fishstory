@@ -1278,18 +1278,17 @@ Selecting them places those species at the top of the list when logging catches 
                 DeleteDialog(
                     title = "Delete Event",
                     message = {
-                        Text(
-                            if (eventSummary.fishCaught > 0)
-                                """There ${if (eventSummary.fishCaught == 1) "is" else "are"} currently ${eventSummary.fishCaught} fish associated with this event.
-                                    |
-                                    |Deleting this event will delete all fish associated with it. 
-                                    |
-                                    |Are you sure you want to proceed?""".trimMargin()
-                            else
-                                """Are you sure you want to delete this event? 
-                                    |
-                                    |No fish are currently associated with this event.""".trimMargin()
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (eventSummary.fishCaught > 0) {
+                                Text("There ${if (eventSummary.fishCaught == 1) "is" else "are"} currently ${eventSummary.fishCaught} fish associated with this event.")
+                                Text("Deleting this event will delete all fish associated with it.")
+                                Text("Are you sure you want to proceed?")
+                            } else {
+                                Text("Are you sure you want to delete this event?")
+                                Text("No fish are currently associated with this event.")
+                            }
+
+                        }
                     },
                     onConfirm = {
                         viewModel.deleteEvent()
@@ -1864,20 +1863,16 @@ Selecting them places those species at the top of the list when logging catches 
                 DeleteDialog(
                     title = "Remove Body of Water",
                     message = {
-                        Text(
-                            if (fishCaught > 0)
-                                """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this body of water for this event.
-                                    |
-                                    |Removing this body of water will not affect those fish.  It will only affect entry of future catches.
-                                    |
-                                    |Are you sure you want to proceed?
-                                """.trimMargin()
-                            else
-                                """Are you sure you want to remove this body of water? 
-                                    |
-                                    |No fish are currently associated with this body of water for this event.
-                                """.trimMargin()
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (fishCaught > 0) {
+                                Text("There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this body of water for this event.")
+                                Text("Removing this body of water will not affect those fish. It will only affect entry of future catches.")
+                                Text("Are you sure you want to proceed?")
+                            } else {
+                                Text("Are you sure you want to remove this body of water?")
+                                Text("No fish are currently associated with this body of water for this event.")
+                            }
+                        }
                     },
                     confirmButtonText = "Remove",
                     onConfirm = {
@@ -1896,20 +1891,16 @@ Selecting them places those species at the top of the list when logging catches 
                 DeleteDialog(
                     title = "Remove Fisherman",
                     message = {
-                        Text(
-                            if (fishCaught > 0)
-                                """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this fisherman for this event.
-                                    |
-                                    |Removing this fisherman will not affect those fish.  It will only affect entry of future catches.
-                                    |
-                                    |Are you sure you want to proceed?
-                                """.trimMargin()
-                            else
-                                """Are you sure you want to remove this fisherman? 
-                                    |
-                                    |No fish are currently associated with this fisherman for this event.
-                                """.trimMargin()
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (fishCaught > 0) {
+                                Text("There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this fisherman for this event.")
+                                Text("Removing this fisherman will not affect those fish. It will only affect entry of future catches.")
+                                Text("Are you sure you want to proceed?")
+                            } else {
+                                Text("Are you sure you want to remove this fisherman?")
+                                Text("No fish are currently associated with this fisherman for this event.")
+                            }
+                        }
                     },
                     confirmButtonText = "Remove",
                     onConfirm = {
@@ -1942,20 +1933,16 @@ Selecting them places those species at the top of the list when logging catches 
                 DeleteDialog(
                     title = "Remove Species",
                     message = {
-                        Text(
-                            if (fishCaught > 0)
-                                """There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this species for this event.
-                                    |
-                                    |Removing this species will not affect those fish.  It will only affect entry of future catches.
-                                    |
-                                    |Are you sure you want to proceed?
-                                """.trimMargin()
-                            else
-                                """Are you sure you want to remove this species? 
-                                    |
-                                    |No fish are currently associated with this species for this event.
-                                """.trimMargin()
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (fishCaught > 0) {
+                                Text("There ${if (fishCaught == 1) "is" else "are"} currently $fishCaught fish associated with this species for this event.")
+                                Text("Removing this species will not affect those fish. It will only affect entry of future catches.")
+                                Text("Are you sure you want to proceed?")
+                            } else {
+                                Text("Are you sure you want to remove this species?")
+                                Text("No fish are currently associated with this species for this event.")
+                            }
+                        }
                     },
                     confirmButtonText = "Remove",
                     onConfirm = {
