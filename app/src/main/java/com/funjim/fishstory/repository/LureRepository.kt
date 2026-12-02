@@ -224,7 +224,7 @@ class LureRepository(
     fun getLureSummariesWithColors(
         tripId: String? = null,
         eventId: String? = null,
-        fishermanId: String? = null
+        fishermanId: String
     ): Flow<List<LureWithColorsSummary>> {
         return lureDao.getLureSummariesWithColors(
             tripId = tripId,
@@ -232,6 +232,12 @@ class LureRepository(
             fishermanId = fishermanId
         ).map { list -> list.toLureWithColorsSummaryDomainList() }
     }
+
+    fun getLureSummariesWithColors(): Flow<List<LureWithColorsSummary>> {
+        return lureDao.getLureSummariesWithColors()
+            .map { list -> list.toLureWithColorsSummaryDomainList() }
+    }
+
     fun getLureWithColors(id: String): Flow<LureWithColors?> {
         return lureDao.getLureWithColors(id)
             .map { entity -> entity?.toDomain() }

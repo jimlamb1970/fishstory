@@ -490,7 +490,7 @@ class TripDetailsViewModel(
     }
 
     fun getLuresInTackleBox(
-        fishermanId: String?,
+        fishermanId: String,
         tackleBoxId: String?
     ): Flow<List<LureWithColorsSummary>> {
         return if (tackleBoxId == null) {

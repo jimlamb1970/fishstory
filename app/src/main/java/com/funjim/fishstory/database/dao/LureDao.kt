@@ -357,41 +357,45 @@ interface LureDao {
     @Query("""
     SELECT 
         l.*, 
-        SUM(f.caughtCount) AS fishCaught,
-        SUM(f.keptCount) AS fishKept,
+        COALESCE(SUM(f.caughtCount), 0) AS fishCaught,
+        COALESCE(SUM(f.keptCount), 0) AS fishKept,
 
-        (
-            SELECT COALESCE(SUM(
-                CASE 
-                    WHEN target.eventId IS NOT NULL THEN ft_sub.caughtCount 
-                    ELSE 0 
-                END
-            ), 0)
-            FROM fish_table AS ft_sub
-            LEFT JOIN event_target_species AS target 
-                ON ft_sub.eventId = target.eventId 
-                AND ft_sub.speciesId = target.speciesId
-            WHERE ft_sub.lureId = l.id
-              AND (:fishermanId IS NULL OR ft_sub.fishermanId = :fishermanId)
-              AND (:eventId IS NULL OR ft_sub.eventId = :eventId)
-              AND (:tripId IS NULL OR ft_sub.tripId = :tripId)
+        COALESCE(
+            (
+                SELECT SUM(
+                    CASE 
+                        WHEN target.eventId IS NOT NULL THEN ft_sub.caughtCount 
+                        ELSE 0 
+                    END
+                )
+                FROM fish_table AS ft_sub
+                LEFT JOIN event_target_species AS target 
+                    ON ft_sub.eventId = target.eventId 
+                    AND ft_sub.speciesId = target.speciesId
+                WHERE ft_sub.lureId = l.id
+                  AND (:fishermanId IS NULL OR ft_sub.fishermanId = :fishermanId)
+                  AND (:eventId IS NULL OR ft_sub.eventId = :eventId)
+                  AND (:tripId IS NULL OR ft_sub.tripId = :tripId)
+            ), 0
         ) as targetFishCaught,
 
-        (
-            SELECT COALESCE(SUM(
-                CASE 
-                    WHEN target.eventId IS NOT NULL THEN ft_sub.keptCount 
-                    ELSE 0 
-                END
-            ), 0)
-            FROM fish_table AS ft_sub
-            LEFT JOIN event_target_species AS target 
-                ON ft_sub.eventId = target.eventId 
-                AND ft_sub.speciesId = target.speciesId
-            WHERE ft_sub.lureId = l.id
-              AND (:fishermanId IS NULL OR ft_sub.fishermanId = :fishermanId)
-              AND (:eventId IS NULL OR ft_sub.eventId = :eventId)
-              AND (:tripId IS NULL OR ft_sub.tripId = :tripId)
+        COALESCE(
+            (
+                SELECT SUM(
+                    CASE 
+                        WHEN target.eventId IS NOT NULL THEN ft_sub.keptCount 
+                        ELSE 0 
+                    END
+                )
+                FROM fish_table AS ft_sub
+                LEFT JOIN event_target_species AS target 
+                    ON ft_sub.eventId = target.eventId 
+                    AND ft_sub.speciesId = target.speciesId
+                WHERE ft_sub.lureId = l.id
+                  AND (:fishermanId IS NULL OR ft_sub.fishermanId = :fishermanId)
+                  AND (:eventId IS NULL OR ft_sub.eventId = :eventId)
+                  AND (:tripId IS NULL OR ft_sub.tripId = :tripId)
+            ), 0
         ) as targetFishKept,
 
         MAX(f.length) AS largestFish,
@@ -409,8 +413,56 @@ interface LureDao {
     fun getLureSummariesWithColors(
         tripId: String? = null,
         eventId: String? = null,
-        fishermanId: String? = null
+        fishermanId: String
     ): Flow<List<LureEntityWithColorsSummary>>
+
+
+    @Transaction
+    @Query("""
+        SELECT 
+            l.*, 
+            SUM(f.caughtCount) AS fishCaught,
+            SUM(f.keptCount) AS fishKept,
+
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CASE 
+                            WHEN target.eventId IS NOT NULL THEN ft_sub.caughtCount 
+                            ELSE 0 
+                        END
+                    )
+                    FROM fish_table AS ft_sub
+                    LEFT JOIN event_target_species AS target 
+                        ON ft_sub.eventId = target.eventId 
+                        AND ft_sub.speciesId = target.speciesId
+                    WHERE ft_sub.lureId = l.id
+                ), 0
+            ) as targetFishCaught,
+
+            COALESCE(
+                (
+                    SELECT SUM(
+                        CASE 
+                            WHEN target.eventId IS NOT NULL THEN ft_sub.keptCount 
+                            ELSE 0 
+                        END
+                    )
+                    FROM fish_table AS ft_sub
+                    LEFT JOIN event_target_species AS target 
+                        ON ft_sub.eventId = target.eventId 
+                        AND ft_sub.speciesId = target.speciesId
+                    WHERE ft_sub.lureId = l.id
+                ), 0
+            ) as targetFishKept,
+
+            MAX(f.length) AS largestFish,
+            MIN(f.length) AS smallestFish
+        FROM lure_table AS l
+        LEFT JOIN fish_table AS f ON l.id = f.lureId
+        GROUP BY l.id
+    """)
+    fun getLureSummariesWithColors(): Flow<List<LureEntityWithColorsSummary>>
 
     @Transaction
     @Query("""
