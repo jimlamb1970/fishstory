@@ -327,29 +327,43 @@ fun AddFishScreen(
                             .padding(8.dp)
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        BodyOfWaterSelectionField(
-                            items = bodiesOfWaterSorted,
-                            selectedItem = selectedBodyOfWater,
-                            onSelected = { bodyOfWater -> viewModel.updateBodyOfWater(bodyOfWater) },
-                            onAdd = { showAddBodyOfWaterDialog = true },
+                        // When was the fish caught
+                        // Date & Time Buttons
+                        Row(
                             modifier = Modifier.fillMaxWidth(),
-                            thumbnailProvider = { bodyOfWater ->
-                                val thumbnailFlow = remember(bodyOfWater.id) {
-                                    viewModel.bodyOfWaterThumbnail(bodyOfWater.id)
-                                }
-
-                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
-
-                                ThumbnailBox(
-                                    thumbnail = thumbnail,
-                                    imageVector = AppIcons.Default.BodyOfWater,
-                                    modifier = Modifier.size(48.dp)
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = { showDatePicker = true },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.CalendarMonth, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    SimpleDateFormat(
+                                        "MMM dd",
+                                        LocalLocale.current.platformLocale
+                                    ).format(Date(timestamp))
                                 )
                             }
-                        )
+                            OutlinedButton(
+                                onClick = { showTimePicker = true },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Icon(Icons.Default.Schedule, contentDescription = null)
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    SimpleDateFormat(
+                                        "hh:mm a",
+                                        LocalLocale.current.platformLocale
+                                    ).format(Date(timestamp))
+                                )
+                            }
+                        }
 
+                        // What are the characteristics of the fish
                         SpeciesSelection(
                             items = speciesList,
                             selectedItem = selectedSpecies,
@@ -371,85 +385,6 @@ fun AddFishScreen(
                                 )
                             }
                         )
-
-                        FishermanSelectionField(
-                            items = eventFishermen,
-                            selectedItem = selectedFisherman,
-                            defaultText = "Select Fisherman",
-                            onSelected = { fisherman ->
-                                viewModel.updateFisherman(fisherman)
-                                viewModel.updateLure(null)
-                                viewModel.selectFisherman(fisherman.id)
-                                viewModel.selectTackleBox(tackleBoxMap[fisherman.id])
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            thumbnailProvider = { fisherman ->
-                                val thumbnailFlow = remember(fisherman.id) {
-                                    viewModel.fishermanThumbnail(fisherman.id)
-                                }
-
-                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
-
-                                ThumbnailBox(
-                                    thumbnail = thumbnail,
-                                    imageVector = AppIcons.Default.Fisherman,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            }
-                        )
-
-                        selectedFisherman?.let { fisherman ->
-                            val tackleBoxId = tackleBoxMap[fisherman.id]
-                            LureSelectionField(
-                                items = luresSorted,
-                                selectedItem = selectedLure,
-                                onSelected = { lure -> viewModel.updateLure(lure) },
-                                onAdd =
-                                    if (tackleBoxId != null) {
-                                        { navigateToSelectLures(fisherman.id, tackleBoxId) }
-                                    }
-                                    else
-                                        null,
-                                onClear = { viewModel.updateLure(null) },
-                                modifier = Modifier.fillMaxWidth(),
-                                thumbnailProvider = { lure ->
-                                    val thumbnailFlow = remember(lure.lure.id) {
-                                        viewModel.lureThumbnail(lure.lure.id)
-                                    }
-
-                                    val thumbnail by thumbnailFlow.collectAsState(initial = null)
-
-                                    ThumbnailBox(
-                                        thumbnail = thumbnail,
-                                        imageVector = AppIcons.Default.Lure,
-                                        modifier = Modifier.size(48.dp)
-                                    )
-                                }
-                            )
-                        }
-
-                        BaitSelectionField(
-                            items = baitsSorted,
-                            selectedItem = selectedBait,
-                            onSelected = { bait -> viewModel.updateBait(bait) },
-                            onAdd = { showAddBaitDialog = true },
-                            modifier = Modifier.fillMaxWidth(),
-                            thumbnailProvider = { bait ->
-                                val thumbnailFlow = remember(bait.id) {
-                                    viewModel.baitThumbnail(bait.id)
-                                }
-
-                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
-
-                                ThumbnailBox(
-                                    thumbnail = thumbnail,
-                                    imageVector = AppIcons.Default.Worm,
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            }
-                        )
-
-                        // Length
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -503,6 +438,88 @@ fun AddFishScreen(
 
                             }
                         }
+                        CheckBoxWithText(
+                            label = "Kept",
+                            checked = (fish.keptCount > 0),
+                            onCheckedChange = { kept -> viewModel.updateKeptCount(if (kept) 1 else 0) },
+                            enabled = true,
+                        )
+
+                        // Who caught the fish and with what
+                        FishermanSelectionField(
+                            items = eventFishermen,
+                            selectedItem = selectedFisherman,
+                            defaultText = "Select Fisherman",
+                            onSelected = { fisherman ->
+                                viewModel.updateFisherman(fisherman)
+                                viewModel.updateLure(null)
+                                viewModel.selectFisherman(fisherman.id)
+                                viewModel.selectTackleBox(tackleBoxMap[fisherman.id])
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            thumbnailProvider = { fisherman ->
+                                val thumbnailFlow = remember(fisherman.id) {
+                                    viewModel.fishermanThumbnail(fisherman.id)
+                                }
+
+                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
+
+                                ThumbnailBox(
+                                    thumbnail = thumbnail,
+                                    imageVector = AppIcons.Default.Fisherman,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
+                        )
+                        selectedFisherman?.let { fisherman ->
+                            val tackleBoxId = tackleBoxMap[fisherman.id]
+                            LureSelectionField(
+                                items = luresSorted,
+                                selectedItem = selectedLure,
+                                onSelected = { lure -> viewModel.updateLure(lure) },
+                                onAdd =
+                                    if (tackleBoxId != null) {
+                                        { navigateToSelectLures(fisherman.id, tackleBoxId) }
+                                    }
+                                    else
+                                        null,
+                                onClear = { viewModel.updateLure(null) },
+                                modifier = Modifier.fillMaxWidth(),
+                                thumbnailProvider = { lure ->
+                                    val thumbnailFlow = remember(lure.lure.id) {
+                                        viewModel.lureThumbnail(lure.lure.id)
+                                    }
+
+                                    val thumbnail by thumbnailFlow.collectAsState(initial = null)
+
+                                    ThumbnailBox(
+                                        thumbnail = thumbnail,
+                                        imageVector = AppIcons.Default.Lure,
+                                        modifier = Modifier.size(48.dp)
+                                    )
+                                }
+                            )
+                        }
+                        BaitSelectionField(
+                            items = baitsSorted,
+                            selectedItem = selectedBait,
+                            onSelected = { bait -> viewModel.updateBait(bait) },
+                            onAdd = { showAddBaitDialog = true },
+                            modifier = Modifier.fillMaxWidth(),
+                            thumbnailProvider = { bait ->
+                                val thumbnailFlow = remember(bait.id) {
+                                    viewModel.baitThumbnail(bait.id)
+                                }
+
+                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
+
+                                ThumbnailBox(
+                                    thumbnail = thumbnail,
+                                    imageVector = AppIcons.Default.Worm,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
+                        )
 
                         // Hole Number
                         if (appSettings.fish.showHoleNumber) {
@@ -534,40 +551,27 @@ fun AddFishScreen(
                             }
                         }
 
-                        // Date & Time Buttons
-                        // The Date & Time Buttons do not participate in focus switching with volume keys
-                        Row(
+                        // Where was it caught
+                        BodyOfWaterSelectionField(
+                            items = bodiesOfWaterSorted,
+                            selectedItem = selectedBodyOfWater,
+                            onSelected = { bodyOfWater -> viewModel.updateBodyOfWater(bodyOfWater) },
+                            onAdd = { showAddBodyOfWaterDialog = true },
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { showDatePicker = true },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Default.CalendarMonth, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    SimpleDateFormat(
-                                        "MMM dd",
-                                        LocalLocale.current.platformLocale
-                                    ).format(Date(timestamp))
-                                )
-                            }
-                            OutlinedButton(
-                                onClick = { showTimePicker = true },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Icon(Icons.Default.Schedule, contentDescription = null)
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    SimpleDateFormat(
-                                        "hh:mm a",
-                                        LocalLocale.current.platformLocale
-                                    ).format(Date(timestamp))
-                                )
-                            }
-                        }
+                            thumbnailProvider = { bodyOfWater ->
+                                val thumbnailFlow = remember(bodyOfWater.id) {
+                                    viewModel.bodyOfWaterThumbnail(bodyOfWater.id)
+                                }
 
+                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
+
+                                ThumbnailBox(
+                                    thumbnail = thumbnail,
+                                    imageVector = AppIcons.Default.BodyOfWater,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
+                        )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically
@@ -608,13 +612,6 @@ fun AddFishScreen(
                                 Text("Use Current Location")
                             }
                         }
-
-                        CheckBoxWithText(
-                            label = "Kept",
-                            checked = (fish.keptCount > 0),
-                            onCheckedChange = { kept -> viewModel.updateKeptCount(if (kept) 1 else 0) },
-                            enabled = true,
-                        )
 
                         PhotoPickerRow(
                             photos = photos,
