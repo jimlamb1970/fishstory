@@ -455,7 +455,11 @@ private fun FishDetailContent(
 
             IconButton(
                 onClick = {
-                    val lengthStr = fish.fish.length?.toLengthDisplayString(useImperial = useImperial, useFractions = true) ?: ""
+                    val lengthStr = if ((fish.fish.length != null) && (fish.fish.length > 0))
+                        " - " + fish.fish.length.toLengthDisplayString(
+                            useImperial = useImperial,
+                            useFractions = true)
+                    else ""
                     val bodyOfWater = fish.bodyOfWater?.name ?: ""
                     val dateStr = dateFormatter.format(Date(fish.fish.timestamp))
                     val timeStr = timeFormatter.format(Date(fish.fish.timestamp))
@@ -543,7 +547,7 @@ private fun FishDetailContent(
                         }
                     }
 
-                    if (fish.fish.length != null) {
+                    if ((fish.fish.length != null) && (fish.fish.length > 0)) {
                         DetailRow(
                             label = "Length",
                             value = fish.fish.length.toLengthDisplayString(

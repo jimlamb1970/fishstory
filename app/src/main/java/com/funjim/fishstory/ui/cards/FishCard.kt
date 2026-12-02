@@ -134,7 +134,7 @@ fun FishCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val lengthStr = if (fish.fish.length != null)
+                    val lengthStr = if ((fish.fish.length != null) && (fish.fish.length > 0))
                         " - " + fish.fish.length.toLengthDisplayString(
                             useImperial = useImperial,
                             useFractions = true)
