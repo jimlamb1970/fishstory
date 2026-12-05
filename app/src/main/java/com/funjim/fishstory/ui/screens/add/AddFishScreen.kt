@@ -546,6 +546,7 @@ fun AddFishScreen(
                                             )
                                         }
                                     },
+                                    buttonSize = 32.dp,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -838,19 +839,27 @@ fun FractionalLengthField(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            // Whole Inches Input Box (Blocks negative inputs)
-            OutlinedTextField(
+            StepperField(
                 value = wholeValue,
                 onValueChange = { input ->
                     val cleanInput = input.filter { it.isDigit() }
                     val wholeInt = cleanInput.toIntOrNull() ?: 0
                     onLengthChanged(wholeInt.coerceAtLeast(0), fractionValue)
                 },
+                onIncrement = {
+                    val wholeInt = wholeValue.toIntOrNull() ?: 0
+                    onLengthChanged(wholeInt + 1, fractionValue)
+                },
+                onDecrement = {
+                    val wholeInt = wholeValue.toIntOrNull() ?: 0
+                    if (wholeInt > 0) {
+                        onLengthChanged(wholeInt - 1, fractionValue)
+                    }
+                },
                 modifier = Modifier.weight(safeWholeWeight),
-                textStyle = TextStyle(textAlign = TextAlign.Center),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true,
-                placeholder = { Text("0", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) }
+                minValue = 0,
+                buttonSize = 32.dp,
+                labelAlignment = TextAlign.Center
             )
 
             // Fraction Item Selection Dropdown Trigger Box
@@ -859,7 +868,7 @@ fun FractionalLengthField(
                     value = currentFractionLabel,
                     onValueChange = {},
                     readOnly = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().height(48.dp),
                     textStyle = TextStyle(textAlign = TextAlign.Right),
                     singleLine = true,
                     trailingIcon = {

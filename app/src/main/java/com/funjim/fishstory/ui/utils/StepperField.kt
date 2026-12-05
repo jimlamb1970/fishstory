@@ -1,6 +1,5 @@
 package com.funjim.fishstory.ui.utils
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,15 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DateRangePickerState
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -33,12 +28,12 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun StepperField(
-    label: String,
+    modifier: Modifier = Modifier,
+    label: String? = null,
     value: String,
     onValueChange: (String) -> Unit,
     onIncrement: () -> Unit,
     onDecrement: () -> Unit,
-    modifier: Modifier = Modifier,
     buttonSize: Dp = 48.dp,
     labelAlignment: TextAlign = TextAlign.Start,
     minValue: Int? = null,
@@ -50,12 +45,14 @@ fun StepperField(
     val canIncrement = currentIntValue == null || maxValue == null || currentIntValue < maxValue
 
     Column(modifier = modifier) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium,
-            textAlign = labelAlignment,
-            modifier = Modifier.fillMaxWidth()
-        )
+        if (label != null) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = labelAlignment,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
