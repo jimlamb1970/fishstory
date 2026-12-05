@@ -48,7 +48,7 @@ fun StepperField(
         if (label != null) {
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.bodySmall,
                 textAlign = labelAlignment,
                 modifier = Modifier.fillMaxWidth()
             )

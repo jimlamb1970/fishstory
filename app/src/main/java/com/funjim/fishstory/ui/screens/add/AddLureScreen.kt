@@ -24,6 +24,7 @@ import com.funjim.fishstory.ui.utils.PhotoPickerRow
 import com.funjim.fishstory.ui.crud.NewColorDialog
 import com.funjim.fishstory.ui.selection.LureColorSelectionField
 import com.funjim.fishstory.ui.utils.AdvancedColorPickerDialog
+import com.funjim.fishstory.ui.utils.StepperField
 import com.funjim.fishstory.viewmodels.LureViewModel
 import kotlinx.coroutines.launch
 
@@ -218,6 +219,27 @@ fun AddLureScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                StepperField(
+                    label = "Hook(s)",
+                    value = hookCount.toString(),
+                    onValueChange = { count ->
+                        hookCount = count.toIntOrNull() ?: 0
+                    },
+                    onIncrement = {
+                        hookCount += 1
+                    },
+                    onDecrement = {
+                        if (hookCount > 1) {
+                            hookCount -= 1
+                        }
+                    },
+                    minValue = 1,
+                    buttonSize = 32.dp,
+                    modifier = Modifier.width(120.dp)
+                )
+            }
+
             LureColorSelectionField(
                 items = sortedColors,
                 selectedItems = selectedPrimaryColors,
@@ -263,20 +285,6 @@ fun AddLureScreen(
                 LureColorComposition(
                     secondary = selectedSecondaryColors
                 )
-            }
-
-            // TODO -- change this to an Int field
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(
-                    checked = (hookCount == 1),
-                    onCheckedChange = {
-                        hookCount = if (it) {
-                            1
-                        } else {
-                            3
-                        }
-                    })
-                Text("Single Hook")
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
