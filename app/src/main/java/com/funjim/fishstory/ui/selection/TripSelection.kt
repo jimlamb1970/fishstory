@@ -54,6 +54,9 @@ import com.funjim.fishstory.ui.utils.ModalResetButton
 import com.funjim.fishstory.ui.utils.getCardColor
 import com.funjim.fishstory.ui.utils.getGridCardColor
 import com.funjim.fishstory.ui.utils.getOnCardColor
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -184,7 +187,6 @@ fun TripSelectionField(
                                 headlineContent = {
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
-                                        verticalArrangement = Arrangement.spacedBy(6.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(vertical = 4.dp, horizontal = 4.dp)
@@ -212,12 +214,27 @@ fun TripSelectionField(
                                         ) {
                                             Text(
                                                 text = item.name,
-                                                style = MaterialTheme.typography.bodySmall,
+                                                style = MaterialTheme.typography.labelMedium,
                                                 fontWeight =
                                                     if (isSelected) FontWeight.Bold
                                                     else FontWeight.Normal,
                                                 maxLines = 2,
                                                 textAlign = TextAlign.Center
+                                            )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.Center,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            val dateTimeFormatter = remember {
+                                                SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                                            }
+                                            val startString = dateTimeFormatter.format(Date(item.startDate))
+                                            Text(
+                                                "$startString",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = getOnCardColor()
                                             )
                                         }
                                     }
@@ -269,19 +286,36 @@ fun TripSelectionField(
                                     },
                                 leadingContent = { thumbnailProvider(item) },
                                 headlineContent = {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Start,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = item.name,
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight =
-                                                if (isSelected) FontWeight.Bold
-                                                else FontWeight.Normal,
-                                            color = getOnCardColor()
-                                        )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.Start,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text(
+                                                text = item.name,
+                                                style = MaterialTheme.typography.titleMedium,
+                                                fontWeight =
+                                                    if (isSelected) FontWeight.Bold
+                                                    else FontWeight.Normal,
+                                                color = getOnCardColor()
+                                            )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.Start,
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            val dateTimeFormatter = remember {
+                                                SimpleDateFormat("MMM dd, yyyy", Locale.getDefault())
+                                            }
+                                            val startString = dateTimeFormatter.format(Date(item.startDate))
+                                            Text(
+                                                "$startString",
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = getOnCardColor()
+                                            )
+                                        }
                                     }
                                 },
                                 trailingContent = {
