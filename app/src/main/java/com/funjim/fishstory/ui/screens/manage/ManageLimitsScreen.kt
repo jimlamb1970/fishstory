@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.LimitWithSpecies
+import com.funjim.fishstory.model.Species
 import com.funjim.fishstory.ui.cards.LimitCard
 import com.funjim.fishstory.ui.theme.AppIcons
 import com.funjim.fishstory.ui.utils.BadgeCount
@@ -210,6 +211,7 @@ fun ManageLimitsScreen(
     if (showAddDialog) {
         LimitDialog(
             maxLength = appSettings.length.maxLimitNameLength,
+            maxSpeciesLength = appSettings.length.maxSpeciesNameLength,
             useImperial = appSettings.display.useImperialUnits,
             species = allSpecies,
             speciesThumbnailProvider = { species, size ->
@@ -224,6 +226,9 @@ fun ManageLimitsScreen(
                     imageVector = AppIcons.Default.LeapingFishWithFins,
                     modifier = Modifier.size(size)
                 )
+            },
+            onAddSpecies = { name ->
+                viewModel.addSpecies(Species(name = name)) {}
             },
             onDismiss = { showAddDialog = !showAddDialog },
             onConfirm = { limit ->
@@ -273,6 +278,7 @@ This cannot be undone."""
             LimitDialog(
                 limitToEdit = item,
                 maxLength = appSettings.length.maxLimitNameLength,
+                maxSpeciesLength = appSettings.length.maxSpeciesNameLength,
                 useImperial = appSettings.display.useImperialUnits,
                 species = allSpecies,
                 speciesThumbnailProvider = { species, size ->
@@ -287,6 +293,9 @@ This cannot be undone."""
                         imageVector = AppIcons.Default.LeapingFishWithFins,
                         modifier = Modifier.size(size)
                     )
+                },
+                onAddSpecies = { name ->
+                    viewModel.addSpecies(Species(name = name)) {}
                 },
                 onConfirm = { limit ->
                     viewModel.addLimit(limit) { success ->

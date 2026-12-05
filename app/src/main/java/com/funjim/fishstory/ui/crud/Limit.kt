@@ -49,9 +49,11 @@ import kotlin.math.floor
 fun LimitDialog(
     limitToEdit: LimitWithSpecies? = null,
     maxLength: Int,
+    maxSpeciesLength: Int,
     useImperial: Boolean,
     species: List<Species>,
     speciesThumbnailProvider: @Composable (Species, Dp) -> Unit,
+    onAddSpecies: (String) -> Unit,
     onConfirm: (LimitWithSpecies) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -71,6 +73,8 @@ fun LimitDialog(
     var selectedSpecies by remember(limitToEdit) {
         mutableStateOf(limitToEdit?.species ?: emptyList())
     }
+
+    var showAddSpeciesDialog by remember { mutableStateOf(false) }
     var showSpeciesSelection by remember { mutableStateOf(false) }
 
     var countText by remember(limitToEdit) {
@@ -374,6 +378,19 @@ fun LimitDialog(
         }
     )
 
+    if (showAddSpeciesDialog) {
+        NewSpeciesDialog(
+            maxLength = maxSpeciesLength,
+            onDismiss = {
+                showAddSpeciesDialog = !showAddSpeciesDialog
+            },
+            onConfirm = { name ->
+                showAddSpeciesDialog = !showAddSpeciesDialog
+                onAddSpecies(name)
+            }
+        )
+    }
+
     if (showSpeciesSelection) {
         SpeciesSelection(
             items = species,
@@ -384,7 +401,7 @@ fun LimitDialog(
             onUnselected = { unselected ->
                 selectedSpecies = selectedSpecies - unselected
             },
-            onAdd = null,
+            onAdd = { showAddSpeciesDialog = true },
             onDone = { showSpeciesSelection = !showSpeciesSelection },
             thumbnailProvider = { species ->
                 speciesThumbnailProvider(species, 48.dp)

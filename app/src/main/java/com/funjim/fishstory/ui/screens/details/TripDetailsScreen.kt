@@ -1581,6 +1581,7 @@ Selecting them places those species at the top of the list when logging catches 
                     LimitDialog(
                         limitToEdit = limit,
                         maxLength = appSettings.length.maxLimitNameLength,
+                        maxSpeciesLength = appSettings.length.maxSpeciesNameLength,
                         useImperial = appSettings.display.useImperialUnits,
                         species = allSpecies,
                         speciesThumbnailProvider = { species, size ->
@@ -1595,6 +1596,9 @@ Selecting them places those species at the top of the list when logging catches 
                                 imageVector = AppIcons.Default.LeapingFishWithFins,
                                 modifier = Modifier.size(size)
                             )
+                        },
+                        onAddSpecies = { name ->
+                            viewModel.addSpecies(Species(name = name)) {}
                         },
                         onConfirm = { limit ->
                             viewModel.addLimit(limit) { success ->
@@ -2040,6 +2044,7 @@ Selecting them places those species at the top of the list when logging catches 
     if (showAddLimitDialog) {
         LimitDialog(
             maxLength = appSettings.length.maxLimitNameLength,
+            maxSpeciesLength = appSettings.length.maxSpeciesNameLength,
             useImperial = appSettings.display.useImperialUnits,
             species = allSpecies,
             speciesThumbnailProvider = { species, size ->
@@ -2055,14 +2060,17 @@ Selecting them places those species at the top of the list when logging catches 
                     modifier = Modifier.size(size)
                 )
             },
-            onDismiss = { showAddLimitDialog = !showAddLimitDialog },
+            onAddSpecies = { name ->
+                viewModel.addSpecies(Species(name = name)) {}
+            },
             onConfirm = { limit ->
                 viewModel.addLimit(limit)  { success ->
                     if (success) {
                         showAddLimitDialog = !showAddLimitDialog
                     }
                 }
-            }
+            },
+            onDismiss = { showAddLimitDialog = !showAddLimitDialog }
         )
     }
     if (showAddNoteDialog) {
