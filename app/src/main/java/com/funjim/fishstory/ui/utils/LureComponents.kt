@@ -204,7 +204,7 @@ fun LureColorComposition(
         verticalArrangement = Arrangement.spacedBy(3.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        primary.forEach { color ->
+        primary.sortedBy { it.name }.forEach { color ->
             ProcessColor(
                 color = color,
                 contentColor = contentColor,
@@ -220,7 +220,7 @@ fun LureColorComposition(
                     modifier = Modifier.align(Alignment.CenterVertically)
                 )
             }
-            secondary.forEach { color ->
+            secondary.sortedBy { it.name }.forEach { color ->
                 ProcessColor(
                     color = color,
                     contentColor = contentColor,
@@ -243,7 +243,7 @@ fun LureColorComposition(
                 color = contentColor,
                 modifier = Modifier.align(Alignment.CenterVertically)
             )
-            glow.forEach { color ->
+            glow.sortedBy { it.name }.forEach { color ->
                 ProcessColor(
                     color = color,
                     glows = true,
