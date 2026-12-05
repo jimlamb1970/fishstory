@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.LimitWithSpecies
@@ -154,7 +155,11 @@ fun ManageLimitsScreen(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it.trimStart() },
+                onValueChange = { queryString ->
+                    if (queryString.trimStart().length <= appSettings.length.maxLimitNameLength) {
+                        searchQuery = queryString.trimStart()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 placeholder = { Text("Search or add new limit ...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -171,6 +176,13 @@ fun ManageLimitsScreen(
                     }
                 },
                 singleLine = true,
+                supportingText = {
+                    Text(
+                        text = "${searchQuery.length} / ${appSettings.length.maxLimitNameLength}",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
                 shape = RoundedCornerShape(12.dp)
             )
 

@@ -61,6 +61,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.Species
@@ -188,7 +189,11 @@ fun ManageSpeciesScreen(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it.trimStart() },
+                onValueChange = { queryString ->
+                    if (queryString.trimStart().length <= appSettings.length.maxSpeciesNameLength) {
+                        searchQuery = queryString.trimStart()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 placeholder = { Text("Search or add new species ...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -208,6 +213,13 @@ fun ManageSpeciesScreen(
                     }
                 },
                 singleLine = true,
+                supportingText = {
+                    Text(
+                        text = "${searchQuery.length} / ${appSettings.length.maxSpeciesNameLength}",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
                 shape = RoundedCornerShape(12.dp)
             )
 

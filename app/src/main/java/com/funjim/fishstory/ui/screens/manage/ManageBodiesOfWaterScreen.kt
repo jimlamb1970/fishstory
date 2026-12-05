@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.funjim.fishstory.model.BodyOfWater
@@ -180,7 +181,11 @@ fun ManageBodiesOfWaterScreen(
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             OutlinedTextField(
                 value = searchQuery,
-                onValueChange = { searchQuery = it.trimStart() },
+                onValueChange = { queryString ->
+                    if (queryString.trimStart().length <= appSettings.length.maxBodyOfWaterNameLength) {
+                        searchQuery = queryString.trimStart()
+                    }
+                },
                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                 placeholder = { Text("Search or add new body of water ...") },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -200,6 +205,13 @@ fun ManageBodiesOfWaterScreen(
                     }
                 },
                 singleLine = true,
+                supportingText = {
+                    Text(
+                        text = "${searchQuery.length} / ${appSettings.length.maxBodyOfWaterNameLength}",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.End
+                    )
+                },
                 shape = RoundedCornerShape(12.dp)
             )
 
