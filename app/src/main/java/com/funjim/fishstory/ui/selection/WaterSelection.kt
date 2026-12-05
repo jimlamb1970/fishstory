@@ -175,7 +175,15 @@ fun WaterClaritySelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            if (onClear != null) {
+                                                onClear()
+                                            } else {
+                                                onSelected(item)
+                                            }
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },
@@ -272,7 +280,15 @@ fun WaterClaritySelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            if (onClear != null) {
+                                                onClear()
+                                            } else {
+                                                onSelected(item)
+                                            }
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },

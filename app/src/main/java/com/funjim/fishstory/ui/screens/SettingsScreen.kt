@@ -192,7 +192,7 @@ fun SettingsScreen(
                     viewModel.updateTheme(theme)
                 },
                 onClear = {
-                    onThemeChange("")
+                    onThemeChange("App Default")
                     viewModel.updateTheme("App Default")
                 }
             )

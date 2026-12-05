@@ -173,7 +173,11 @@ fun EventSelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            onClear()
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },
@@ -255,7 +259,11 @@ fun EventSelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            onClear()
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },

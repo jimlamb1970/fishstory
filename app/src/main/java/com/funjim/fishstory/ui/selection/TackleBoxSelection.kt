@@ -33,7 +33,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -57,45 +56,6 @@ import com.funjim.fishstory.ui.utils.ThumbnailBox
 import com.funjim.fishstory.ui.utils.getCardColor
 import com.funjim.fishstory.ui.utils.getGridCardColor
 import com.funjim.fishstory.ui.utils.getOnCardColor
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TackleBoxSelectionField(
-    items: List<TackleBox>,
-    selectedItem: TackleBox?,
-    onSelected: (TackleBox) -> Unit,
-    onAdd: (() -> Unit)?,
-    onClear: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var showSheet by remember { mutableStateOf(false) }
-
-    OutlinedTextField(
-        value = selectedItem?.name ?: "Select Tackle Box",
-        onValueChange = {},
-        readOnly = true,
-        modifier = modifier.clickable { showSheet = true },
-        enabled = false,
-        colors = OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.outline,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        label = { Text("Tackle Box") },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
-    )
-
-    if (showSheet) {
-        TackleBoxBottomSheet(
-            items = items,
-            selectedItem = selectedItem,
-            onSelected = onSelected,
-            onAdd = onAdd,
-            onClear = onClear,
-            onDismissRequest = { showSheet = !showSheet }
-        )
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -199,7 +159,11 @@ fun TackleBoxBottomSheet(
                                 )
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    onSelected(item)
+                                    if (item == selectedItem) {
+                                        onClear()
+                                    } else {
+                                        onSelected(item)
+                                    }
                                     onDismissRequest()
                                     searchQuery = ""
                                 },
@@ -296,7 +260,11 @@ fun TackleBoxBottomSheet(
                                 )
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    onSelected(item)
+                                    if (item == selectedItem) {
+                                        onClear()
+                                    } else {
+                                        onSelected(item)
+                                    }
                                     onDismissRequest()
                                     searchQuery = ""
                                 },

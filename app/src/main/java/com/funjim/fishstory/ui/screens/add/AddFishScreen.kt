@@ -452,9 +452,15 @@ fun AddFishScreen(
                             defaultText = "Select Fisherman",
                             onSelected = { fisherman ->
                                 viewModel.updateFisherman(fisherman)
-                                viewModel.updateLure(null)
+                                viewModel.clearLure()
                                 viewModel.selectFisherman(fisherman.id)
                                 viewModel.selectTackleBox(tackleBoxMap[fisherman.id])
+                            },
+                            onClear = {
+                                viewModel.clearFisherman()
+                                viewModel.clearLure()
+                                viewModel.selectFisherman(null)
+                                viewModel.selectTackleBox(null)
                             },
                             modifier = Modifier.fillMaxWidth(),
                             thumbnailProvider = { fisherman ->
@@ -483,7 +489,7 @@ fun AddFishScreen(
                                     }
                                     else
                                         null,
-                                onClear = { viewModel.updateLure(null) },
+                                onClear = { viewModel.clearLure() },
                                 modifier = Modifier.fillMaxWidth(),
                                 thumbnailProvider = { lure ->
                                     val thumbnailFlow = remember(lure.lure.id) {
@@ -504,8 +510,9 @@ fun AddFishScreen(
                             items = baitsSorted,
                             selectedItem = selectedBait,
                             onSelected = { bait -> viewModel.updateBait(bait) },
-                            onAdd = { showAddBaitDialog = true },
                             modifier = Modifier.fillMaxWidth(),
+                            onAdd = { showAddBaitDialog = true },
+                            onClear = { viewModel.clearBait() },
                             thumbnailProvider = { bait ->
                                 val thumbnailFlow = remember(bait.id) {
                                     viewModel.baitThumbnail(bait.id)
@@ -558,6 +565,7 @@ fun AddFishScreen(
                             selectedItem = selectedBodyOfWater,
                             onSelected = { bodyOfWater -> viewModel.updateBodyOfWater(bodyOfWater) },
                             onAdd = { showAddBodyOfWaterDialog = true },
+                            onClear = { viewModel.clearBodyOfWater() },
                             modifier = Modifier.fillMaxWidth(),
                             thumbnailProvider = { bodyOfWater ->
                                 val thumbnailFlow = remember(bodyOfWater.id) {

@@ -363,6 +363,11 @@ class AddFishViewModel(
             onSuccess(added)
         }
     }
+    fun clearBait() {
+        _draftFish.update { current ->
+            current?.copy(baitId = null)
+        }
+    }
     fun updateBait(bait: Bait) {
         _draftFish.update { current ->
             current?.copy(baitId = bait.id)
@@ -394,12 +399,22 @@ class AddFishViewModel(
             onSuccess(added)
         }
     }
+    fun clearBodyOfWater() {
+        _draftFish.update { current ->
+            current?.copy(bodyOfWaterId = null)
+        }
+    }
     fun updateBodyOfWater(bodyOfWater: BodyOfWater) {
         _draftFish.update { current ->
             current?.copy(bodyOfWaterId = bodyOfWater.id)
         }
     }
 
+    fun clearFisherman() {
+        _draftFish.update { current ->
+            current?.copy(fishermanId = "")
+        }
+    }
     fun updateFisherman(fisherman: Fisherman) {
         _draftFish.update { current ->
             current?.copy(fishermanId = fisherman.id)
@@ -423,9 +438,14 @@ class AddFishViewModel(
         }
     }
 
-    fun updateLure(lure: LureWithColors?) {
+    fun clearLure() {
         _draftFish.update { current ->
-            current?.copy(lureId = lure?.lure?.id)
+            current?.copy(lureId = null)
+        }
+    }
+    fun updateLure(lure: LureWithColors) {
+        _draftFish.update { current ->
+            current?.copy(lureId = lure.lure.id)
         }
     }
 

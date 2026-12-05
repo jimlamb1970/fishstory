@@ -134,7 +134,11 @@ fun ThemeSelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item.key)
+                                        if (item.key == selectedItem) {
+                                            onClear()
+                                        } else {
+                                            onSelected(item.key)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },

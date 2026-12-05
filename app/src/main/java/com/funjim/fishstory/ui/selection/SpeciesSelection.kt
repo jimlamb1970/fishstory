@@ -178,7 +178,15 @@ fun SpeciesSelection(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            if (onClear != null) {
+                                                onClear()
+                                            } else {
+                                                onSelected(item)
+                                            }
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },
@@ -273,7 +281,15 @@ fun SpeciesSelection(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        onSelected(item)
+                                        if (item == selectedItem) {
+                                            if (onClear != null) {
+                                                onClear()
+                                            } else {
+                                                onSelected(item)
+                                            }
+                                        } else {
+                                            onSelected(item)
+                                        }
                                         showSheet = !showSheet
                                         searchQuery = ""
                                     },
@@ -587,7 +603,7 @@ fun SpeciesSelection(
                                     thumbnailProvider(item)
                                 },
                                 headlineContent = {
-                                    Column() {
+                                    Column {
                                         Text(
                                             item.name,
                                             fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal
