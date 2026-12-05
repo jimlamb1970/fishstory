@@ -6,5 +6,6 @@ enum class LureSortOrder {
     SECONDARY_COLOR,
     GLOW_COLOR,
     GLOW,
-    HOOKS
+    HOOKS,
+    FISH_CAUGHT
 }

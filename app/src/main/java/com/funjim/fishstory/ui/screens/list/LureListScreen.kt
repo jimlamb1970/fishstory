@@ -211,6 +211,13 @@ fun LureListScreen(
                             viewModel.setSortOrder(LureSortOrder.HOOKS)
                         }
                     )
+                    SortChip(
+                        "Fish Caught",
+                        currentOrder == LureSortOrder.FISH_CAUGHT,
+                        onClick = {
+                            viewModel.setSortOrder(LureSortOrder.FISH_CAUGHT)
+                        }
+                    )
                 }
 
                 Spacer(Modifier.width(4.dp))

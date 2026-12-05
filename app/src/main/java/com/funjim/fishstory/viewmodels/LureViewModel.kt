@@ -78,6 +78,7 @@ class LureViewModel(
             LureSortOrder.GLOW_COLOR -> sortLures(list, order)
             LureSortOrder.GLOW -> list.sortedBy { it.lure.glows }
             LureSortOrder.HOOKS -> list.sortedBy { it.lure.hookCount }
+            LureSortOrder.FISH_CAUGHT -> list.sortedByDescending { it.fishCaught }
         }
     }
 
