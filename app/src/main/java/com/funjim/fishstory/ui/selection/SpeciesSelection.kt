@@ -51,7 +51,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.Species
+import com.funjim.fishstory.ui.theme.AppIcons
 import com.funjim.fishstory.ui.utils.BadgeSelected
+import com.funjim.fishstory.ui.utils.CardItemWithValue
 import com.funjim.fishstory.ui.utils.ModalAddButton
 import com.funjim.fishstory.ui.utils.ModalResetButton
 import com.funjim.fishstory.ui.utils.getCardColor
@@ -491,7 +493,7 @@ fun SpeciesSelection(
                                     Column(
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                         modifier = Modifier
-                                            .fillMaxWidth() // Forces the column to span the whole grid cell width
+                                            .fillMaxWidth()
                                             .padding(vertical = 8.dp, horizontal = 4.dp)
                                     ) {
                                         Box(
@@ -526,12 +528,13 @@ fun SpeciesSelection(
                                         }
                                         if (isChecked && maxUsage != null && maxUsage > 0) {
                                             val usage = usageMap?.get(item.id) ?: 0
-                                            Text(
-                                                "($usage / $maxUsage)",
+                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                            CardItemWithValue(
+                                                icon = AppIcons.Default.CanoeEmpty,
+                                                value = usageMsg,
+                                                description = if (maxUsage > 1) "Events" else "Event",
                                                 style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier.fillMaxWidth()
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
@@ -610,11 +613,14 @@ fun SpeciesSelection(
                                         )
                                         if (isChecked && maxUsage != null && maxUsage > 0) {
                                             val usage = usageMap?.get(item.id) ?: 0
-                                            Text(
-                                                "($usage / $maxUsage)",
+                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                            CardItemWithValue(
+                                                icon = AppIcons.Default.CanoeEmpty,
+                                                value = usageMsg,
+                                                description = if (maxUsage > 1) "Events" else "Event",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.fillMaxWidth()
+                                                contentColor = getOnCardColor()
                                             )
                                         }
                                     }

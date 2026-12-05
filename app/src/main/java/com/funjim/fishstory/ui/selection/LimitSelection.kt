@@ -205,10 +205,13 @@ fun LimitSelection(
                                     }
                                     if (isChecked && maxUsage != null && maxUsage > 0) {
                                         val usage = usageMap?.get(item.id) ?: 0
+                                        val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
                                         CardItemWithValue(
                                             icon = AppIcons.Default.CanoeEmpty,
-                                            value = "$usage",
-                                            description = "Events",
+                                            value = usageMsg,
+                                            description = if (maxUsage > 1) "Events" else "Event",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
                                             contentColor = getOnCardColor()
                                         )
                                     }

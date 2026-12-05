@@ -51,7 +51,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.model.Fisherman
+import com.funjim.fishstory.ui.theme.AppIcons
 import com.funjim.fishstory.ui.utils.BadgeSelected
+import com.funjim.fishstory.ui.utils.CardItemWithValue
 import com.funjim.fishstory.ui.utils.ModalAddButton
 import com.funjim.fishstory.ui.utils.ModalResetButton
 import com.funjim.fishstory.ui.utils.getCardColor
@@ -499,12 +501,14 @@ fun FishermanSelection(
                                         }
                                         if (isChecked && maxUsage != null && maxUsage > 0) {
                                             val usage = usageMap?.get(item.id) ?: 0
-                                            Text(
-                                                "($usage / $maxUsage)",
+                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                            CardItemWithValue(
+                                                icon = AppIcons.Default.CanoeEmpty,
+                                                value = usageMsg,
+                                                description = if (maxUsage > 1) "Events" else "Event",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Bold,
-                                                textAlign = TextAlign.Center,
-                                                modifier = Modifier.fillMaxWidth()
+                                                contentColor = getOnCardColor()
                                             )
                                         }
                                     }
@@ -583,11 +587,14 @@ fun FishermanSelection(
                                         )
                                         if (isChecked && maxUsage != null && maxUsage > 0) {
                                             val usage = usageMap?.get(item.id) ?: 0
-                                            Text(
-                                                "($usage / $maxUsage)",
+                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                            CardItemWithValue(
+                                                icon = AppIcons.Default.CanoeEmpty,
+                                                value = usageMsg,
+                                                description = if (maxUsage > 1) "Events" else "Event",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.Bold,
-                                                modifier = Modifier.fillMaxWidth()
+                                                contentColor = getOnCardColor()
                                             )
                                         }
                                     }

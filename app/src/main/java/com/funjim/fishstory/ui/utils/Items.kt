@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -81,7 +82,9 @@ fun CardItemWithValue(
     value: String,
     description: String? = null,
     onClick: (() -> Unit)? = null,
-    contentColor: Color = MaterialTheme.colorScheme.onSurface
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    style: TextStyle = MaterialTheme.typography.bodyMedium,
+    fontWeight: FontWeight? = null
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -103,8 +106,9 @@ fun CardItemWithValue(
         )
         Text(
             text = value + (if (description != null) " $description" else ""),
-            style = MaterialTheme.typography.bodyMedium,
+            style = style,
             color = contentColor,
+            fontWeight = fontWeight
         )
     }
 }
