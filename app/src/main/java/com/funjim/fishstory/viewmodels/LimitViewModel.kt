@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class LimitViewModel(
-    private val configRepo: ConfigurationRepository,
+    configRepo: ConfigurationRepository,
     private val fishRepo: FishRepository,
     private val photoRepo: PhotoRepository,
     savedStateHandle: SavedStateHandle

@@ -36,6 +36,23 @@ class TripListViewModel(
             initialValue = AppSettings()
         )
 
+    private val _isReversed = MutableStateFlow(false)
+    val isReversed = _isReversed.asStateFlow()
+
+    private val _sortOrder = MutableStateFlow(TripSortOrder.DATE)
+    val sortOrder = _sortOrder.asStateFlow()
+
+    fun toggleReverse() { _isReversed.value = !_isReversed.value }
+    fun setSortOrder(order: TripSortOrder) { _sortOrder.value = order }
+
+    private fun applySorting(list: List<TripSummary>, order: TripSortOrder): List<TripSummary> {
+        return when (order) {
+            TripSortOrder.NAME -> list.sortedBy { it.trip.name }
+            TripSortOrder.DATE -> list.sortedByDescending { it.trip.startDate }
+            TripSortOrder.FISH_CAUGHT -> list.sortedByDescending { it.fishCaught }
+        }
+    }
+
     private val _tripFilter = MutableStateFlow(TripListFilter.COMPLETED)
     val tripFilter = _tripFilter.asStateFlow()
     fun updateTripFilter(filter: TripListFilter) { _tripFilter.value = filter }
@@ -43,12 +60,17 @@ class TripListViewModel(
     val uiState: StateFlow<TripListUiState> = combine(
         tripRepo.getUpcomingTripSummaries(),
         tripRepo.getActiveTripSummaries(),
-        tripRepo.getPreviousTripSummaries()
-    ) { upcoming, active, previous ->
+        tripRepo.getPreviousTripSummaries(),
+        _sortOrder,
+        _isReversed
+    ) { upcoming, active, previous, sortOrder, isReversed ->
+        val sortedCompleted = applySorting(previous, sortOrder).let { sorted ->
+            if (isReversed) sorted.reversed() else sorted
+        }
         TripListUiState(
             upcomingTrips = upcoming,
             liveTrips = active,
-            completedTrips = previous,
+            completedTrips = sortedCompleted,
             isLoading = false
         )
     }.stateIn(
@@ -56,15 +78,6 @@ class TripListViewModel(
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = TripListUiState(isLoading = true)
     )
-
-    // --- Data Streams ---
-    private val allTripSummaries = tripRepo.allTripSummaries
-    val tripSummaries: StateFlow<List<TripSummary>> = allTripSummaries
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
 
     // --- Actions ---
     fun saveTrip(trip: Trip) {

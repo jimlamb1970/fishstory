@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
@@ -17,9 +18,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDownward
+import androidx.compose.material.icons.filled.ArrowUpward
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -44,6 +48,8 @@ import com.funjim.fishstory.viewmodels.TripListFilter
 import com.funjim.fishstory.viewmodels.TripListViewModel
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.funjim.fishstory.ui.utils.getChipColor
+import com.funjim.fishstory.viewmodels.TripSortOrder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +65,9 @@ fun TripListScreen(
     val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val currentOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
+    val reversed by viewModel.isReversed.collectAsStateWithLifecycle()
 
     var showDeleteDialog by remember { mutableStateOf(false) }
     var tripToDelete by remember { mutableStateOf<TripSummary?>(null) }
@@ -317,6 +326,66 @@ fun TripListScreen(
                     contentDescription = "Filter Trips",
                     tint = getOnChipColor()
                 )
+            }
+
+            if (filter == TripListFilter.COMPLETED) {
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 8.dp, end = 8.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .weight(1f)
+                                .horizontalScroll(rememberScrollState())
+                        ) {
+                            SortChip(
+                                "Name",
+                                currentOrder == TripSortOrder.NAME,
+                                onClick = {
+                                    viewModel.setSortOrder(TripSortOrder.NAME)
+                                }
+                            )
+                            SortChip(
+                                "Date",
+                                currentOrder == TripSortOrder.DATE,
+                                onClick = {
+                                    viewModel.setSortOrder(TripSortOrder.DATE)
+                                }
+                            )
+                            SortChip(
+                                "Fish Caught",
+                                currentOrder == TripSortOrder.FISH_CAUGHT,
+                                onClick = {
+                                    viewModel.setSortOrder(TripSortOrder.FISH_CAUGHT)
+                                }
+                            )
+                        }
+
+                        Spacer(Modifier.width(4.dp))
+
+                        IconButton(
+                            onClick = { viewModel.toggleReverse() },
+                            modifier = Modifier
+                                .border(
+                                    width = 1.dp,
+                                    color = getChipColor(),
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .size(34.dp)
+                        ) {
+                            Icon(
+                                imageVector =
+                                    if (reversed) Icons.Default.ArrowUpward
+                                    else Icons.Default.ArrowDownward,
+                                contentDescription = "Reverse Sort",
+                                tint = getOnChipColor(),
+                            )
+                        }
+                    }
+                }
             }
 
             val listState = rememberLazyListState()
