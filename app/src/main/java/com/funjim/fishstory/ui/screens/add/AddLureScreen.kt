@@ -202,7 +202,7 @@ fun AddLureScreen(
             OutlinedTextField(
                 value = name,
                 onValueChange = { newName ->
-                    if (newName.trimStart().length < appSettings.length.maxLureNameLength) {
+                    if (newName.trimStart().length <= appSettings.length.maxLureNameLength) {
                         name = newName.trimStart()
                     }
                 },

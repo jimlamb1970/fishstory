@@ -459,7 +459,7 @@ fun AddTripScreen(
                 OutlinedTextField(
                     value = tripDraft.name,
                     onValueChange = { newName ->
-                        if (newName.trimStart().length < appSettings.length.maxTripNameLength) {
+                        if (newName.trimStart().length <= appSettings.length.maxTripNameLength) {
                             viewModel.updateTripDraft {
                                 tripDraft.copy(name = newName.trimStart())
                             }

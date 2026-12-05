@@ -508,7 +508,7 @@ fun AddEventScreen(
                         OutlinedTextField(
                             value = eventDraft.name,
                             onValueChange = { newName ->
-                                if (newName.trimStart().length < appSettings.length.maxEventNameLength) {
+                                if (newName.trimStart().length <= appSettings.length.maxEventNameLength) {
                                     viewModel.updateEventDraft {
                                         eventDraft.copy(name = newName.trimStart())
                                     }
