@@ -2,6 +2,7 @@ package com.funjim.fishstory.ui.screens
 
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,7 +24,6 @@ import com.funjim.fishstory.viewmodels.ImportResolution
 import com.funjim.fishstory.viewmodels.ImportConflict
 import com.funjim.fishstory.viewmodels.ImportViewModel
 import com.funjim.fishstory.viewmodels.MainViewModel
-import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,12 +37,17 @@ fun SettingsScreen(
     navigateBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val hostState = remember { SnackbarHostState() }
 
     val appSettings by viewModel.appSettings.collectAsStateWithLifecycle()
 
     val conflict = importViewModel.currentConflict
+
+    val isExporting = importViewModel.isExporting
+    val isImporting = importViewModel.isImporting
+
+    var includePhotos by remember { mutableStateOf(true) }
+    var showExportDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         importViewModel.snackBarMessage.collect { message ->
@@ -56,22 +61,22 @@ fun SettingsScreen(
         }
     }
 
+    BackHandler(enabled = (isExporting || isImporting)) {
+        // Do nothing when back is pressed, preventing navigation away
+    }
+
     val backupFileLauncher: ActivityResultLauncher<String> = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
         if (uri != null) {
-            coroutineScope.launch {
-                importViewModel.exportFullDatabase(context, uri).let { }
-            }
+            importViewModel.exportFullDatabase(context, uri, includePhotos)
         }
     }
     val restoreFileLauncher: ActivityResultLauncher<Array<String>> = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            coroutineScope.launch {
-                importViewModel.importFullDatabase(context, uri).let { }
-            }
+            importViewModel.importFullDatabase(context, uri)
         }
     }
 
@@ -120,7 +125,7 @@ fun SettingsScreen(
         ) {
             Button(
                 onClick = {
-                    backupFileLauncher.launch("fishstory-export-v1.json")
+                    showExportDialog = true
                 },
                 modifier = Modifier.fillMaxWidth()
             ) {
@@ -196,6 +201,36 @@ fun SettingsScreen(
                     viewModel.updateTheme("App Default")
                 }
             )
+        }
+
+        if (isExporting || isImporting) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(enabled = false) {},
+                color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+            ) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Card(
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(24.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                            if (isImporting)
+                                Text("Importing database, please wait...")
+                            else
+                                Text("Exporting database, please wait...")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -353,5 +388,64 @@ fun SettingsScreen(
             )
         }
         else -> { /* No-op or handle other conflicts */ }
+    }
+
+    if (showExportDialog) {
+        AlertDialog(
+            onDismissRequest = {
+                showExportDialog = !showExportDialog
+            },
+            title = { Text("Backup Options") },
+            text = {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Would you like to include photo thumbnails in this backup file?",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { includePhotos = !includePhotos }
+                    ) {
+                        Checkbox(
+                            checked = includePhotos,
+                            onCheckedChange = { includePhotos = it }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Include photo thumbnails",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showExportDialog = !showExportDialog
+                        // Step 3: User confirmed options, NOW launch the system file picker
+                        backupFileLauncher.launch("fishstory-export-v1.json")
+                    }
+                ) {
+                    Text("Backup")
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showExportDialog = !showExportDialog
+                    }
+                ) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }

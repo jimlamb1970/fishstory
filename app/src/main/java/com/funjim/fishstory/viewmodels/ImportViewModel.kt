@@ -231,6 +231,10 @@ class ImportViewModel(
     private val tripRepo: TripRepository,
 ) : ViewModel() {
     var isImporting by mutableStateOf(false)
+        private set
+
+    var isExporting by mutableStateOf(false)
+        private set
 
     private val _toastMessage = MutableSharedFlow<String>(replay = 1)
     val toastMessage = _toastMessage.asSharedFlow()
@@ -797,10 +801,15 @@ class ImportViewModel(
         }
     }
 
-    suspend fun exportFullDatabase(context: Context, uri: Uri): Boolean {
-        return withContext(Dispatchers.IO) {
+    fun exportFullDatabase(
+        context: Context,
+        uri: Uri,
+        includeMedia: Boolean = true
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isExporting = true
             try {
-                val allData = repository.exportAllData()
+                val allData = repository.exportAllData(includeMedia)
                 val jsonString = json.encodeToString(allData)
 
                 context.contentResolver.openOutputStream(uri)?.use {
@@ -808,13 +817,15 @@ class ImportViewModel(
                 }
 
                 _snackBarMessage.emit("Database backed up successfully!")
-                true
             } catch (e: Exception) {
                 Log.e("ImportViewModel", "Failed to backup database", e)
-                false
+                _snackBarMessage.emit("An error occurred during export.")
+            } finally {
+                isExporting = false
             }
         }
     }
+
     fun importFullDatabase(context: Context, uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             isImporting = true
@@ -832,7 +843,7 @@ class ImportViewModel(
                     _snackBarMessage.emit("Invalid backup file type.")
                 }
             } catch (e: Exception) {
-                Log.e("ImportViewModel", "Failed to wipe and import database", e)
+                Log.e("ImportViewModel", "Failed to restore database", e)
                 _snackBarMessage.emit("An error occurred during import.")
             } finally {
                 isImporting = false

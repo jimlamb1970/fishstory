@@ -78,7 +78,7 @@ class FishStoryRepository(
     private val waterDao: WaterDao,
     private val weatherDao: WeatherDao
 ) {
-    suspend fun exportAllData(): FishStoryData = db.withTransaction {
+    suspend fun exportAllData(includeMedia: Boolean): FishStoryData = db.withTransaction {
         FishStoryData(
             // Main Databases (17)
             baits = baitDao.getAllBaitsList().toBaitDomainList(),
@@ -115,16 +115,17 @@ class FishStoryRepository(
             eventFishermen = fishermanDao.getAllEventFishermenList().toEventFishermanDomainList(),
             eventLimits = limitDao.getAllEventLimitsList().toEventLimitDomainList(),
             eventTargetSpecies = speciesDao.getAllEventTargetSpeciesList().toEventTargetSpeciesDomainList(),
-            baitPhotos = photoDao.getAllBaitPhotosList().toBaitPhotoDomainList(),
-            bodyOfWaterPhotos = photoDao.getAllBodyOfWaterPhotosList().toBodyOfWaterPhotoDomainList(),
-            eventPhotos = photoDao.getAllEventPhotosList().toEventPhotoDomainList(),
-            fishPhotos = photoDao.getAllFishPhotosList().toFishPhotoDomainList(),
-            fishermanPhotos = photoDao.getAllFishermanPhotosList().toFishermanPhotoDomainList(),
-            lurePhotos = photoDao.getAllLurePhotosList().toLurePhotoDomainList(),
-            skyConditionPhotos = photoDao.getAllSkyConditionPhotosList().toSkyConditionPhotoDomainList(),
-            speciesPhotos = photoDao.getAllSpeciesPhotosList().toSpeciesPhotoDomainList(),
-            tripPhotos = photoDao.getAllTripPhotosList().toTripPhotoDomainList(),
-            waterClarityPhotos = photoDao.getAllWaterClarityPhotosList().toWaterClarityPhotoDomainList()
+
+            baitPhotos = if (includeMedia) photoDao.getAllBaitPhotosList().toBaitPhotoDomainList() else emptyList(),
+            bodyOfWaterPhotos = if (includeMedia) photoDao.getAllBodyOfWaterPhotosList().toBodyOfWaterPhotoDomainList() else emptyList(),
+            eventPhotos = if (includeMedia) photoDao.getAllEventPhotosList().toEventPhotoDomainList() else emptyList(),
+            fishPhotos = if (includeMedia) photoDao.getAllFishPhotosList().toFishPhotoDomainList() else emptyList(),
+            fishermanPhotos = if (includeMedia) photoDao.getAllFishermanPhotosList().toFishermanPhotoDomainList() else emptyList(),
+            lurePhotos = if (includeMedia) photoDao.getAllLurePhotosList().toLurePhotoDomainList() else emptyList(),
+            skyConditionPhotos = if (includeMedia) photoDao.getAllSkyConditionPhotosList().toSkyConditionPhotoDomainList() else emptyList(),
+            speciesPhotos = if (includeMedia) photoDao.getAllSpeciesPhotosList().toSpeciesPhotoDomainList() else emptyList(),
+            tripPhotos = if (includeMedia) photoDao.getAllTripPhotosList().toTripPhotoDomainList() else emptyList(),
+            waterClarityPhotos = if (includeMedia) photoDao.getAllWaterClarityPhotosList().toWaterClarityPhotoDomainList() else emptyList()
         )
     }
 
