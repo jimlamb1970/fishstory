@@ -387,6 +387,66 @@ fun SettingsScreen(
                 }
             )
         }
+        is ImportConflict.RestorePhotos -> {
+            var includePhotos by remember { mutableStateOf(true) }
+
+            AlertDialog(
+                onDismissRequest = {
+                    conflict.onResolve(true)
+                },
+                title = {
+                    Text(
+                        text = "Restore Photo Thumbnails",
+                        style = MaterialTheme.typography.titleLarge
+                    )
+                },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "This backup file contains ${conflict.photoCount} photo thumbnails. Would you like to include them in the restore?",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
+                        Spacer(modifier = Modifier.height(4.dp))
+
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { includePhotos = !includePhotos }
+                        ) {
+                            Checkbox(
+                                checked = includePhotos,
+                                onCheckedChange = { includePhotos = it }
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "Include photo thumbnails in restore",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        onClick = {
+                            conflict.onResolve(includePhotos)
+                        }
+                    ) {
+                        Text("Continue")
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = {
+                            conflict.onResolve(false)
+                        }
+                    ) {
+                        Text("Skip Photos")
+                    }
+                }
+            )
+        }
         else -> { /* No-op or handle other conflicts */ }
     }
 

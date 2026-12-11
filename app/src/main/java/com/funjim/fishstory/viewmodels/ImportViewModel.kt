@@ -85,6 +85,10 @@ sealed interface ImportConflict {
         val tripName: String,
         val onResolve: (resolution: ImportResolution) -> Unit
     ) : ImportConflict
+    data class RestorePhotos(
+        val photoCount: Int,
+        val onResolve: (includePhotos: Boolean) -> Unit
+    ) : ImportConflict
 }
 
 @Serializable
@@ -837,7 +841,54 @@ class ImportViewModel(
                 val exportData = jsonImport.decodeFromString<FishStoryData>(jsonString)
 
                 if (exportData.fileType == "FishStoryData") {
-                    repository.importAllData(exportData)
+                    val totalPhotos = exportData.baitPhotos.size +
+                            exportData.bodyOfWaterPhotos.size +
+                            exportData.eventPhotos.size +
+                            exportData.fishPhotos.size +
+                            exportData.fishermanPhotos.size +
+                            exportData.lurePhotos.size +
+                            exportData.skyConditionPhotos.size +
+                            exportData.speciesPhotos.size +
+                            exportData.tripPhotos.size +
+                            exportData.waterClarityPhotos.size
+
+                    val finalData = if (totalPhotos > 0) {
+                        val includePhotos = suspendCancellableCoroutine { continuation ->
+                            currentConflict = ImportConflict.RestorePhotos(
+                                photoCount = totalPhotos,
+                                onResolve = { include ->
+                                    currentConflict = null
+                                    if (continuation.isActive) {
+                                        continuation.resume(include) { _, _, _ -> }
+                                    }
+                                }
+                            )
+                            continuation.invokeOnCancellation {
+                                currentConflict = null
+                            }
+                        }
+
+                        if (includePhotos) {
+                            exportData
+                        } else {
+                            exportData.copy(
+                                baitPhotos = emptyList(),
+                                bodyOfWaterPhotos = emptyList(),
+                                eventPhotos = emptyList(),
+                                fishPhotos = emptyList(),
+                                fishermanPhotos = emptyList(),
+                                lurePhotos = emptyList(),
+                                skyConditionPhotos = emptyList(),
+                                speciesPhotos = emptyList(),
+                                tripPhotos = emptyList(),
+                                waterClarityPhotos = emptyList()
+                            )
+                        }
+                    } else {
+                        exportData
+                    }
+
+                    repository.importAllData(finalData)
                     _snackBarMessage.emit("Database restored successfully!")
                 } else {
                     _snackBarMessage.emit("Invalid backup file type.")
