@@ -374,6 +374,12 @@ class DashboardViewModel(
         }
     }
 
+    fun toggleShowAllCategories() {
+        viewModelScope.launch {
+            configRepo.updateShowAllCategories(appSettings.value.display.showAllCategories.not())
+        }
+    }
+
     fun toggleVerboseCards() {
         viewModelScope.launch {
             configRepo.updateVerboseCards(appSettings.value.display.verboseCards.not())

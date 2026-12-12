@@ -407,9 +407,25 @@ fun DashboardScreen(
 
             // 3. NAVIGATION GRID (The "Get to Everything" section)
             item {
-                Text("Management", style = MaterialTheme.typography.titleLarge)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = { viewModel.toggleShowAllCategories() },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector =
+                                if (appSettings.display.showAllCategories) Icons.Default.ExpandLess
+                                else Icons.Default.ExpandMore,
+                            contentDescription = null
+                        )
+                    }
+                    Text("Management", style = MaterialTheme.typography.titleLarge)
+                }
                 Spacer(modifier = Modifier.height(4.dp))
                 DashboardGrid(
+                    showAll = appSettings.display.showAllCategories,
                     onBaitsClick = { onNavigate("manage_baits") },
                     onBodiesOfWaterClick = { onNavigate("manage_bodies_of_water") },
                     onFishClick = { onNavigate("fish") },
@@ -1122,6 +1138,7 @@ fun ActiveTripGrid(
 
 @Composable
 fun DashboardGrid(
+    showAll: Boolean,
     onBaitsClick: () -> Unit,
     onBodiesOfWaterClick: () -> Unit,
     onFishClick: () -> Unit,
@@ -1137,16 +1154,16 @@ fun DashboardGrid(
 ) {
     val items = listOf(
         GridParams("Trips", AppIcons.Default.Boat, onClink = onTripsClick),
-        GridParams("Fish", AppIcons.Default.LeapingFishWithFins, onClink = onFishClick),
-        GridParams("Fishermen", AppIcons.Default.Fisherman, onClink = onFishermenClick),
-        GridParams("Bodies of Water", AppIcons.Default.BodyOfWater, onClink = onBodiesOfWaterClick),
         GridParams("Species", AppIcons.Default.Species, onClink = onSpeciesClick),
         GridParams("Lures", AppIcons.Default.Lure, onClink = onLuresClick),
+        GridParams("Fishermen", AppIcons.Default.Fisherman, onClink = onFishermenClick),
+        GridParams("Fish", AppIcons.Default.LeapingFishWithFins, onClink = onFishClick),
         GridParams("Baits", AppIcons.Default.Worm, onClink = onBaitsClick),
+        GridParams("Bodies of Water", AppIcons.Default.BodyOfWater, onClink = onBodiesOfWaterClick),
         GridParams("Limits", AppIcons.Default.Reports, onClink = onLimitsClick, iconOverride = true),
         GridParams("Fishing Methods", AppIcons.Default.FishingRod, onClink = onFishingMethodsClick),
-        GridParams("Weather", AppIcons.Default.WeatherSet, onClink = onSkyConditionsClick),
         GridParams("Water Clarity", AppIcons.Default.WaterSet, onClink = onWaterClarityClick),
+        GridParams("Weather", AppIcons.Default.WeatherSet, onClink = onSkyConditionsClick),
         GridParams("Settings", AppIcons.Default.Settings, onClink = onSettingsClick)
     )
 
@@ -1156,20 +1173,24 @@ fun DashboardGrid(
             GridItem(items[1], Modifier.weight(1f))
             GridItem(items[2], Modifier.weight(1f))
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GridItem(items[3], Modifier.weight(1f))
-            GridItem(items[4], Modifier.weight(1f))
-            GridItem(items[5], Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GridItem(items[6], Modifier.weight(1f))
-            GridItem(items[7], Modifier.weight(1f))
-            GridItem(items[8], Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            GridItem(items[9], Modifier.weight(1f))
-            GridItem(items[10], Modifier.weight(1f))
-            GridItem(items[11], Modifier.weight(1f))
+        AnimatedVisibility(visible = showAll) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GridItem(items[3], Modifier.weight(1f))
+                    GridItem(items[4], Modifier.weight(1f))
+                    GridItem(items[5], Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GridItem(items[6], Modifier.weight(1f))
+                    GridItem(items[7], Modifier.weight(1f))
+                    GridItem(items[8], Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    GridItem(items[9], Modifier.weight(1f))
+                    GridItem(items[10], Modifier.weight(1f))
+                    GridItem(items[11], Modifier.weight(1f))
+                }
+            }
         }
     }
 }
