@@ -10,6 +10,7 @@ import com.funjim.fishstory.database.dao.BodyOfWaterDao
 import com.funjim.fishstory.database.dao.EventDao
 import com.funjim.fishstory.database.dao.FishDao
 import com.funjim.fishstory.database.dao.FishermanDao
+import com.funjim.fishstory.database.dao.FishingMethodDao
 import com.funjim.fishstory.database.dao.LimitDao
 import com.funjim.fishstory.database.dao.LureDao
 import com.funjim.fishstory.database.dao.NoteDao
@@ -29,6 +30,7 @@ import com.funjim.fishstory.database.entity.EventEntity
 import com.funjim.fishstory.database.entity.EventEntityDetailedSummary
 import com.funjim.fishstory.database.entity.EventPhotoEntity
 import com.funjim.fishstory.database.entity.EventFishermanEntity
+import com.funjim.fishstory.database.entity.EventFishingMethodEntity
 import com.funjim.fishstory.database.entity.EventLimitEntity
 import com.funjim.fishstory.database.entity.EventNoteEntity
 import com.funjim.fishstory.database.entity.EventTargetSpeciesEntity
@@ -37,6 +39,8 @@ import com.funjim.fishstory.database.entity.FishNoteEntity
 import com.funjim.fishstory.database.entity.FishPhotoEntity
 import com.funjim.fishstory.database.entity.FishermanEntity
 import com.funjim.fishstory.database.entity.FishermanPhotoEntity
+import com.funjim.fishstory.database.entity.FishingMethodEntity
+import com.funjim.fishstory.database.entity.FishingMethodPhotoEntity
 import com.funjim.fishstory.database.entity.LimitEntity
 import com.funjim.fishstory.database.entity.LimitSpeciesEntity
 import com.funjim.fishstory.database.entity.LureColorEntity
@@ -57,6 +61,7 @@ import com.funjim.fishstory.database.entity.TripEntity
 import com.funjim.fishstory.database.entity.TripNoteEntity
 import com.funjim.fishstory.database.entity.TripEntityDetailedSummary
 import com.funjim.fishstory.database.entity.TripFishermanEntity
+import com.funjim.fishstory.database.entity.TripFishingMethodEntity
 import com.funjim.fishstory.database.entity.TripLimitEntity
 import com.funjim.fishstory.database.entity.TripPhotoEntity
 import com.funjim.fishstory.database.entity.TripTargetSpeciesEntity
@@ -80,6 +85,8 @@ import com.funjim.fishstory.database.entity.WeatherEntity
         FishPhotoEntity::class,
         FishermanEntity::class,
         FishermanPhotoEntity::class,
+        FishingMethodEntity::class,
+        FishingMethodPhotoEntity::class,
         LimitEntity::class,
         LureEntity::class,
         LurePhotoEntity::class,
@@ -96,25 +103,27 @@ import com.funjim.fishstory.database.entity.WeatherEntity
         WaterClarityEntity::class,
         WaterClarityPhotoEntity::class,
         WeatherEntity::class,
-        // Event Cross References (5) (22)
+        // Event Cross-References (5) (22)
         EventBaitEntity::class,
         EventBodyOfWaterEntity::class,
         EventFishermanEntity::class,
+        EventFishingMethodEntity::class,
         EventLimitEntity::class,
         EventTargetSpeciesEntity::class,
-        // Limit Cross References (1) (23)
+        // Limit Cross-References (1) (23)
         LimitSpeciesEntity::class,
         // Lure Cross References (3) (26)
         LureGlowColorEntity::class,
         LurePrimaryColorEntity::class,
         LureSecondaryColorEntity::class,
-        // Proto Cross References (10) (39)
+        // Proto Cross-References (10) (39)
         // TackleBox Cross References (1) (40)
         TackleBoxLureEntity::class,
-        // Trip Cross References (5) (45)
+        // Trip Cross-References (5) (45)
         TripBaitEntity::class,
         TripBodyOfWaterEntity::class,
         TripFishermanEntity::class,
+        TripFishingMethodEntity::class,
         TripLimitEntity::class,
         TripTargetSpeciesEntity::class,
     ],
@@ -122,7 +131,7 @@ import com.funjim.fishstory.database.entity.WeatherEntity
         EventEntityDetailedSummary::class,
         TripEntityDetailedSummary::class
     ],
-    version = 11,
+    version = 13,
     exportSchema = false
 )
 @TypeConverters(WeatherConverters::class, LimitTypeConverter::class)
@@ -132,6 +141,7 @@ abstract class FishstoryDatabase : RoomDatabase() {
     abstract fun eventDao(): EventDao
     abstract fun fishDao(): FishDao
     abstract fun fishermanDao(): FishermanDao
+    abstract fun fishingMethodDao(): FishingMethodDao
     abstract fun limitDao(): LimitDao
     abstract fun lureDao(): LureDao
     abstract fun noteDao(): NoteDao

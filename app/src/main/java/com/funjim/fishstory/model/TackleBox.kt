@@ -19,8 +19,7 @@ data class TackleBox(
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + name.hashCode()
+        var result = name.hashCode()
         result = 31 * result + fishermanId.hashCode()
         return result
     }

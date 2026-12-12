@@ -133,7 +133,7 @@ interface BaitDao {
 
     // Specialized queries
     @Query("""
-        SELECT bait_table.* FROM bait_table 
+        SELECT DISTINCT bait_table.* FROM bait_table 
         INNER JOIN fish_table ON bait_table.id = fish_table.baitId  
         WHERE (:eventId IS NULL OR fish_table.eventId = :eventId)
           AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)

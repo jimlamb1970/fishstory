@@ -25,8 +25,7 @@ data class EventNote(
                 parentId == other.parentId
     }
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + content.hashCode()
+        var result = content.hashCode()
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + parentId.hashCode()
         return result

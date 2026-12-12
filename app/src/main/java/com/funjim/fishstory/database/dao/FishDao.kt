@@ -16,6 +16,7 @@ import com.funjim.fishstory.database.entity.FishEntity
 import com.funjim.fishstory.database.entity.FishEntityWithDetails
 import com.funjim.fishstory.database.entity.FishEntityWithPhotos
 import com.funjim.fishstory.database.entity.FishermanEntityWithCounts
+import com.funjim.fishstory.database.entity.FishingMethodSummaryEntity
 import com.funjim.fishstory.database.entity.LureEntityWithCounts
 import com.funjim.fishstory.database.entity.SpeciesEntityWithCounts
 import com.funjim.fishstory.database.entity.SpeciesSummaryEntity
@@ -39,8 +40,6 @@ interface FishDao {
 
     @Query("SELECT * FROM fish_table WHERE id = :id")
     suspend fun getFish(id: String): FishEntity?
-    @Query("SELECT * FROM fish_table WHERE id = :id")
-    suspend fun getFishById(id: String): FishEntity?
 
     // Multiple object queries
     @Query("SELECT * FROM fish_table ORDER BY timestamp DESC")
@@ -68,7 +67,6 @@ interface FishDao {
             (SELECT COUNT(*) FROM fish_note_table AS nf WHERE nf.parentId = f.id) AS noteCount,
             (SELECT COUNT(*) FROM fish_photo_table AS pf WHERE pf.parentId = f.id) AS photoCount
         FROM fish_table AS f
-        LEFT JOIN lure_table AS l ON f.lureId = l.id
         WHERE (:bodyOfWaterId IS NULL OR f.bodyOfWaterId = :bodyOfWaterId)
           AND (:eventId IS NULL OR f.eventId = :eventId)
           AND (:fishermanId IS NULL OR f.fishermanId = :fishermanId)
@@ -77,8 +75,7 @@ interface FishDao {
           AND (:tripId IS NULL OR f.tripId = :tripId)
           AND (:waterId IS NULL OR f.waterId = :waterId)
           AND (:weatherId IS NULL OR f.weatherId = :weatherId)
-          AND (:targetOnly IS NULL 
-            OR :targetOnly = 0 
+          AND (:targetOnly = 0 
             OR EXISTS (SELECT 1 FROM event_target_species AS ets 
                 WHERE ets.eventId = f.eventId 
                   AND ets.speciesId = f.speciesId)
@@ -180,9 +177,9 @@ interface FishDao {
     @Query("""
     SELECT 
         bow.*, 
-        SUM(f.caughtCount) AS fishCaught,
-        SUM(f.keptCount) AS fishKept,
-        MAX(f.length) AS largestFish,
+        COALESCE(SUM(f.caughtCount), 0) AS fishCaught,
+        COALESCE(SUM(f.keptCount), 0) AS fishKept,
+        COALESCE(MAX(f.length), 0) AS largestFish,
         COALESCE(MIN(CASE WHEN f.length > 0 THEN f.length END), 0) AS smallestFish,
         (
             SELECT COALESCE(SUM(
@@ -215,7 +212,6 @@ interface FishDao {
     GROUP BY bow.id
 """)
     fun getBodyOfWaterSummaries(): Flow<List<BodyOfWaterSummaryEntity>>
-
     @Query("""
     SELECT 
         bow.*, 
@@ -282,23 +278,55 @@ interface FishDao {
 
     @Query("""
     SELECT 
-        s.*, 
-        SUM(f.caughtCount) AS fishCaught,
-        SUM(f.keptCount) AS fishKept,
-        MAX(f.length) AS largestFish,
+        fishing_method.*, 
+        COALESCE(SUM(f.caughtCount), 0) AS fishCaught,
+        COALESCE(SUM(f.keptCount), 0) AS fishKept,
+        COALESCE(MAX(f.length), 0) AS largestFish,
         COALESCE(MIN(CASE WHEN f.length > 0 THEN f.length END), 0) AS smallestFish,
-        SUM(
+        
+        -- Sums target species catches across all events where the fish was logged
+        COALESCE(SUM(
             CASE 
                 WHEN target.eventId IS NOT NULL THEN f.caughtCount 
                 ELSE 0 
             END
-        ) AS targetFishCaught,
-        SUM(
+        ), 0) AS targetFishCaught,
+        
+        COALESCE(SUM(
             CASE 
                 WHEN target.eventId IS NOT NULL THEN f.keptCount 
                 ELSE 0 
             END
-        ) AS targetFishKept
+        ), 0) AS targetFishKept
+    FROM fishing_method_table AS fishing_method
+    LEFT JOIN fish_table AS f 
+        ON fishing_method.id = f.fishingMethodId
+    LEFT JOIN event_target_species AS target 
+        ON f.eventId = target.eventId 
+        AND f.speciesId = target.speciesId
+    GROUP BY fishing_method.id
+""")
+    fun getFishingMethodSummaries(): Flow<List<FishingMethodSummaryEntity>>
+
+    @Query("""
+    SELECT 
+        s.*, 
+        COALESCE(SUM(f.caughtCount), 0) AS fishCaught,
+        COALESCE(SUM(f.keptCount), 0) AS fishKept,
+        COALESCE(MAX(f.length), 0) AS largestFish,
+        COALESCE(MIN(CASE WHEN f.length > 0 THEN f.length END), 0) AS smallestFish,
+        COALESCE(SUM(
+            CASE 
+                WHEN target.eventId IS NOT NULL THEN f.caughtCount 
+                ELSE 0 
+            END
+        ), 0) AS targetFishCaught,
+        COALESCE(SUM(
+            CASE 
+                WHEN target.eventId IS NOT NULL THEN f.keptCount 
+                ELSE 0 
+            END
+        ), 0) AS targetFishKept
     FROM species_table AS s
     LEFT JOIN fish_table AS f ON s.id = f.speciesId
     LEFT JOIN event_target_species AS target 
@@ -307,7 +335,6 @@ interface FishDao {
     GROUP BY s.id
 """)
     fun getSpeciesSummaries(): Flow<List<SpeciesSummaryEntity>>
-
     @Query("""
     SELECT 
         s.*, 
@@ -550,6 +577,8 @@ interface FishDao {
         ) as targetFishKept
     FROM weather_table AS weather
     LEFT JOIN fish_table AS f ON weather.id = f.weatherId
+        AND (:eventId IS NULL OR f.eventId = :eventId)
+        AND (:tripId IS NULL OR f.tripId = :tripId)
     WHERE (:eventId IS NULL OR weather.eventId = :eventId)
       AND (:tripId IS NULL OR weather.tripId = :tripId)
     GROUP BY weather.id
@@ -563,9 +592,9 @@ interface FishDao {
     @Query("""
     SELECT 
         water.*, 
-        SUM(f.caughtCount) AS fishCaught,
-        SUM(f.keptCount) AS fishKept,
-        MAX(f.length) AS largestFish,
+        COALESCE(SUM(f.caughtCount), 0) AS fishCaught,
+        COALESCE(SUM(f.keptCount), 0) AS fishKept,
+        COALESCE(MAX(f.length), 0) AS largestFish,
         COALESCE(MIN(CASE WHEN f.length > 0 THEN f.length END), 0) AS smallestFish,
         (
             SELECT COALESCE(SUM(
@@ -600,65 +629,24 @@ interface FishDao {
 """)
     fun getWaterSummary(waterId: String): Flow<WaterSummaryEntity?>
 
-    @Transaction
     @Query("""
     SELECT 
-        weather.*, 
-        SUM(f.caughtCount) AS fishCaught,
-        SUM(f.keptCount) AS fishKept,
-        MAX(f.length) AS largestFish,
-        COALESCE(MIN(CASE WHEN f.length > 0 THEN f.length END), 0) AS smallestFish,
-        (
-            SELECT COALESCE(SUM(
-                CASE 
-                    WHEN target.eventId IS NOT NULL THEN ft_sub.caughtCount 
-                    ELSE 0 
-                END
-            ), 0)
-            FROM fish_table AS ft_sub
-            -- Join inside the subquery to calculate 'isTarget' dynamic flag
-            LEFT JOIN event_target_species AS target 
-                ON ft_sub.eventId = target.eventId 
-                AND ft_sub.speciesId = target.speciesId
-            WHERE ft_sub.weatherId = weather.id
-        ) as targetFishCaught,
-        (
-            SELECT COALESCE(SUM(
-                CASE 
-                    WHEN target.eventId IS NOT NULL THEN ft_sub.keptCount 
-                    ELSE 0 
-                END
-            ), 0)
-            FROM fish_table AS ft_sub
-            LEFT JOIN event_target_species AS target 
-                ON ft_sub.eventId = target.eventId 
-                AND ft_sub.speciesId = target.speciesId
-            WHERE ft_sub.weatherId = weather.id
-        ) as targetFishKept
-    FROM weather_table AS weather
-    LEFT JOIN fish_table AS f ON weather.id = f.weatherId
-    GROUP BY weather.id
-""")
-    fun getWeatherSummaries(): Flow<List<WeatherSummaryEntity>>
+        COALESCE(SUM(fish_table.caughtCount), 0) AS totalCaught,
+        COALESCE(SUM(fish_table.keptCount), 0) AS totalKept,
 
-    @Query("""
-    SELECT 
-        SUM(fish_table.caughtCount) AS totalCaught,
-        SUM(fish_table.keptCount) AS totalKept,
-
-        SUM(
+        COALESCE(SUM(
             CASE 
                 -- Check if a corresponding entry exists in the target table
                 WHEN target.eventId IS NOT NULL THEN fish_table.caughtCount 
                 ELSE 0 
             END
-        ) AS totalTargetCaught,
-        SUM(
+        ), 0) AS totalTargetCaught,
+        COALESCE(SUM(
             CASE 
                 WHEN target.eventId IS NOT NULL THEN fish_table.keptCount 
                 ELSE 0 
             END
-        ) AS totalTargetKept,
+        ), 0) AS totalTargetKept,
 
         COUNT(DISTINCT fish_table.bodyOfWaterId) AS bodyOfWaterCount,
         COUNT(DISTINCT fish_table.eventId) AS eventCount,

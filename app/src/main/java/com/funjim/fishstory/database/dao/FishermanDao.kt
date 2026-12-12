@@ -667,7 +667,7 @@ interface FishermanDao {
     ): Flow<List<TripEntitySummary>>
 
     @Query("""
-        SELECT f.* FROM fisherman_table AS f
+        SELECT DISTINCT f.* FROM fisherman_table AS f
         INNER JOIN fish_table ON f.id = fish_table.fishermanId 
         WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
           AND (:eventId IS NULL OR fish_table.eventId = :eventId)

@@ -55,8 +55,7 @@ data class Limit(
                 this.upperInclusive == other.upperInclusive
     }
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + name.hashCode()
+        var result = name.hashCode()
         result = 31 * result + type.hashCode()
         result = 31 * result + count.hashCode()
         result = 31 * result + (lowerSize?.hashCode() ?: 0)

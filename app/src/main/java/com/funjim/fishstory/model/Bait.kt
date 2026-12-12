@@ -1,12 +1,10 @@
 package com.funjim.fishstory.model
 
-import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
 @Serializable
 data class Bait(
-    @PrimaryKey
     val id: String = UUID.randomUUID().toString(),
     val name: String
 ) {
@@ -19,8 +17,7 @@ data class Bait(
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + name.hashCode()
+        val result = name.hashCode()
         return result
     }
 }

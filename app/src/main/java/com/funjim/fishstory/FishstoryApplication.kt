@@ -24,6 +24,7 @@ import com.funjim.fishstory.viewmodels.DashboardViewModelFactory
 import com.funjim.fishstory.viewmodels.EventDetailsViewModelFactory
 import com.funjim.fishstory.viewmodels.FishDetailsViewModelFactory
 import com.funjim.fishstory.viewmodels.FishViewModelFactory
+import com.funjim.fishstory.viewmodels.FishingMethodViewModelFactory
 import com.funjim.fishstory.viewmodels.ImportViewModelFactory
 import com.funjim.fishstory.viewmodels.LimitViewModelFactory
 import com.funjim.fishstory.viewmodels.LureViewModelFactory
@@ -103,6 +104,7 @@ class FishstoryApplication : Application() {
         LureRepository(
             baitDao = database.baitDao(),
             fishermanDao = database.fishermanDao(),
+            fishingMethodDao = database.fishingMethodDao(),
             lureDao = database.lureDao(),
             tackleBoxDao = database.tackleBoxDao()
         )
@@ -233,6 +235,13 @@ class FishstoryApplication : Application() {
         tripRepo = tripRepository
     )
 
+    fun getFishingMethodViewModelFactory() = FishingMethodViewModelFactory(
+        configurationRepository,
+        fishRepository,
+        lureRepository,
+        photoRepository
+    )
+
     fun getImportViewModelFactory() = ImportViewModelFactory(
         fishStoryRepository,
         environmentRepository,
@@ -259,17 +268,7 @@ class FishstoryApplication : Application() {
 
     fun getMainViewModelFactory() = MainViewModelFactory(
         configRepo = configurationRepository,
-        locationProvider = locationProvider,
-        bodyOfWaterDao = database.bodyOfWaterDao(),
-        baitDao = database.baitDao(),
-        eventDao = database.eventDao(),
-        fishDao = database.fishDao(),
-        fishermanDao = database.fishermanDao(),
-        lureDao = database.lureDao(),
-        photoDao = database.photoDao(),
-        speciesDao = database.speciesDao(),
-        tackleBoxDao = database.tackleBoxDao(),
-        tripDao = database.tripDao()
+        locationProvider = locationProvider
     )
 
     fun getSkyConditionViewModelFactory() = SkyConditionViewModelFactory(

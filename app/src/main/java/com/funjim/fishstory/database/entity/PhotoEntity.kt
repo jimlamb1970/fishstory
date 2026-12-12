@@ -32,7 +32,7 @@ interface BasePhoto {
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class BaitPhotoEntity(
@@ -58,6 +58,7 @@ data class BaitPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -70,6 +71,7 @@ data class BaitPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -88,7 +90,7 @@ data class BaitPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class BodyOfWaterPhotoEntity(
@@ -114,6 +116,7 @@ data class BodyOfWaterPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -126,6 +129,7 @@ data class BodyOfWaterPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -144,7 +148,7 @@ data class BodyOfWaterPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class EventPhotoEntity(
@@ -170,6 +174,7 @@ data class EventPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -182,6 +187,7 @@ data class EventPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -200,7 +206,7 @@ data class EventPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class FishPhotoEntity(
@@ -226,6 +232,7 @@ data class FishPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -238,6 +245,7 @@ data class FishPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -256,7 +264,7 @@ data class FishPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class FishermanPhotoEntity(
@@ -282,6 +290,7 @@ data class FishermanPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -294,6 +303,65 @@ data class FishermanPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
+        return result
+    }
+}
+
+@Serializable
+@Entity(
+    tableName = "fishing_method_photo_table",
+    foreignKeys = [
+        ForeignKey(
+            entity = FishingMethodEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["parentId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    indices = [
+        Index("parentId"),
+        Index("uri"),
+        Index(value = ["parentId", "hashcode"], unique = true)
+    ]
+)
+data class FishingMethodPhotoEntity(
+    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val uri: String,
+    override val hashcode: String,
+    override val thumbnail: ByteArray?,
+    override val timestamp: Long = System.currentTimeMillis(),
+    override val caption: String? = null,
+    override val isPrimary: Boolean = false,
+    override val parentId: String
+) : BasePhoto {
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as FishingMethodPhotoEntity
+
+        if (timestamp != other.timestamp) return false
+        if (id != other.id) return false
+        if (uri != other.uri) return false
+        if (hashcode != other.hashcode) return false
+        if (!thumbnail.contentEquals(other.thumbnail)) return false
+        if (caption != other.caption) return false
+        if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        var result = timestamp.hashCode()
+        result = 31 * result + id.hashCode()
+        result = 31 * result + uri.hashCode()
+        result = 31 * result + hashcode.hashCode()
+        result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
+        result = 31 * result + (caption?.hashCode() ?: 0)
+        result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -312,7 +380,7 @@ data class FishermanPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class LurePhotoEntity(
@@ -338,6 +406,7 @@ data class LurePhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -350,6 +419,7 @@ data class LurePhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -368,7 +438,7 @@ data class LurePhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class SkyConditionPhotoEntity(
@@ -394,6 +464,7 @@ data class SkyConditionPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -406,6 +477,7 @@ data class SkyConditionPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -424,7 +496,7 @@ data class SkyConditionPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class SpeciesPhotoEntity(
@@ -450,6 +522,7 @@ data class SpeciesPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -462,6 +535,7 @@ data class SpeciesPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -480,7 +554,7 @@ data class SpeciesPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class TripPhotoEntity(
@@ -506,6 +580,7 @@ data class TripPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -518,6 +593,7 @@ data class TripPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
@@ -536,7 +612,7 @@ data class TripPhotoEntity(
     indices = [
         Index("parentId"),
         Index("uri"),
-        Index("hashcode")
+        Index(value = ["parentId", "hashcode"], unique = true)
     ]
 )
 data class WaterClarityPhotoEntity(
@@ -562,6 +638,7 @@ data class WaterClarityPhotoEntity(
         if (!thumbnail.contentEquals(other.thumbnail)) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -574,6 +651,7 @@ data class WaterClarityPhotoEntity(
         result = 31 * result + (thumbnail?.contentHashCode() ?: 0)
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }

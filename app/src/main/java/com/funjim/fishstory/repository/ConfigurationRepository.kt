@@ -65,6 +65,7 @@ class ConfigurationRepositoryImpl(
                     maxColorNameLength = preferences[PreferencesKeys.MAX_LENGTH_COLOR_NAME] ?: 30,
                     maxEventNameLength = preferences[PreferencesKeys.MAX_LENGTH_EVENT_NAME] ?: 60,
                     maxFishermanNameLength = preferences[PreferencesKeys.MAX_LENGTH_FISHERMAN_NAME] ?: 30,
+                    maxFishingMethodNameLength = preferences[PreferencesKeys.MAX_LENGTH_FISHING_METHOD_NAME] ?: 40,
                     maxLimitNameLength = preferences[PreferencesKeys.MAX_LENGTH_LIMIT_NAME] ?: 60,
                     maxLureNameLength = preferences[PreferencesKeys.MAX_LENGTH_LURE_NAME] ?: 60,
                     maxSkyConditionNameLength = preferences[PreferencesKeys.MAX_LENGTH_SKY_CONDITION_NAME] ?: 40,

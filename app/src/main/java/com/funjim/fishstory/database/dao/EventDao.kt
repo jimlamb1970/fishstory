@@ -178,7 +178,7 @@ ORDER BY s.startTime DESC"""
     fun getEventDetailedSummary(eventId: String): Flow<EventEntityDetailedSummary?>
 
     @Query("""
-        SELECT event_table.* FROM event_table 
+        SELECT DISTINCT event_table.* FROM event_table 
         INNER JOIN fish_table ON event_table.id = fish_table.eventId
         WHERE event_table.tripId = :tripId
           AND (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)

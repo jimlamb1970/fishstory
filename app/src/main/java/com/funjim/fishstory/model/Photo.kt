@@ -1,6 +1,5 @@
 package com.funjim.fishstory.model
 
-import androidx.room.PrimaryKey
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -17,7 +16,7 @@ interface BasePhoto {
 
 @Serializable
 data class BaitPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -37,6 +36,7 @@ data class BaitPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -48,13 +48,14 @@ data class BaitPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class BodyOfWaterPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -74,6 +75,7 @@ data class BodyOfWaterPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -85,13 +87,14 @@ data class BodyOfWaterPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class EventPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -111,6 +114,7 @@ data class EventPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -122,13 +126,14 @@ data class EventPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class FishPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -148,6 +153,7 @@ data class FishPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -159,13 +165,14 @@ data class FishPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class FishermanPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -185,6 +192,7 @@ data class FishermanPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -196,13 +204,14 @@ data class FishermanPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class LurePhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -222,6 +231,7 @@ data class LurePhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -233,13 +243,14 @@ data class LurePhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class SkyConditionPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -259,6 +270,7 @@ data class SkyConditionPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -270,13 +282,14 @@ data class SkyConditionPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class SpeciesPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -296,6 +309,7 @@ data class SpeciesPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -307,13 +321,14 @@ data class SpeciesPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class TripPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -333,6 +348,7 @@ data class TripPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -344,13 +360,14 @@ data class TripPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }
 
 @Serializable
 data class WaterClarityPhoto(
-    @PrimaryKey override val id: String = UUID.randomUUID().toString(),
+    override val id: String = UUID.randomUUID().toString(),
     override val uri: String,
     override val hashcode: String,
     override val thumbnail: ByteArray?,
@@ -370,6 +387,7 @@ data class WaterClarityPhoto(
         if (timestamp != other.timestamp) return false
         if (caption != other.caption) return false
         if (parentId != other.parentId) return false
+        if (isPrimary != other.isPrimary) return false
 
         return true
     }
@@ -381,6 +399,7 @@ data class WaterClarityPhoto(
         result = 31 * result + timestamp.hashCode()
         result = 31 * result + (caption?.hashCode() ?: 0)
         result = 31 * result + parentId.hashCode()
+        result = 31 * result + isPrimary.hashCode()
         return result
     }
 }

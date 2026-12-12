@@ -414,11 +414,14 @@ fun DashboardScreen(
                     onBodiesOfWaterClick = { onNavigate("manage_bodies_of_water") },
                     onFishClick = { onNavigate("fish") },
                     onFishermenClick = { onNavigate("fishermen") },
+                    onFishingMethodsClick = { onNavigate("manage_fishing_methods") },
                     onLuresClick = { onNavigate("lures") },
                     onLimitsClick = { onNavigate("manage_limits") },
                     onSettingsClick = { onNavigate("settings") },
+                    onSkyConditionsClick = { onNavigate("manage_sky_conditions") },
                     onSpeciesClick = { onNavigate("manage_species") },
-                    onTripsClick = { onNavigate("trips") }
+                    onTripsClick = { onNavigate("trips") },
+                    onWaterClarityClick = { onNavigate("manage_water_clarity") }
                 )
                 HorizontalDivider(
                     modifier = Modifier.padding(top = 12.dp, bottom = 4.dp),
@@ -1123,11 +1126,14 @@ fun DashboardGrid(
     onBodiesOfWaterClick: () -> Unit,
     onFishClick: () -> Unit,
     onFishermenClick: () -> Unit,
+    onFishingMethodsClick: () -> Unit,
     onLuresClick: () -> Unit,
     onLimitsClick: () -> Unit,
     onSettingsClick: () -> Unit,
+    onSkyConditionsClick: () -> Unit,
     onSpeciesClick: () -> Unit,
-    onTripsClick: () -> Unit
+    onTripsClick: () -> Unit,
+    onWaterClarityClick: () -> Unit
 ) {
     val items = listOf(
         GridParams("Trips", AppIcons.Default.Boat, onClink = onTripsClick),
@@ -1138,6 +1144,9 @@ fun DashboardGrid(
         GridParams("Lures", AppIcons.Default.Lure, onClink = onLuresClick),
         GridParams("Baits", AppIcons.Default.Worm, onClink = onBaitsClick),
         GridParams("Limits", AppIcons.Default.Reports, onClink = onLimitsClick, iconOverride = true),
+        GridParams("Fishing Methods", AppIcons.Default.FishingRod, onClink = onFishingMethodsClick),
+        GridParams("Weather", AppIcons.Default.WeatherSet, onClink = onSkyConditionsClick),
+        GridParams("Water Clarity", AppIcons.Default.WaterSet, onClink = onWaterClarityClick),
         GridParams("Settings", AppIcons.Default.Settings, onClink = onSettingsClick)
     )
 
@@ -1156,6 +1165,11 @@ fun DashboardGrid(
             GridItem(items[6], Modifier.weight(1f))
             GridItem(items[7], Modifier.weight(1f))
             GridItem(items[8], Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GridItem(items[9], Modifier.weight(1f))
+            GridItem(items[10], Modifier.weight(1f))
+            GridItem(items[11], Modifier.weight(1f))
         }
     }
 }

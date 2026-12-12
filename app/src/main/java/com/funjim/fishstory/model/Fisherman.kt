@@ -34,8 +34,7 @@ data class Fisherman(
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + firstName.hashCode()
+        var result = firstName.hashCode()
         result = 31 * result + lastName.hashCode()
         result = 31 * result + nickname.hashCode()
         result = 31 * result + isLocked.hashCode()

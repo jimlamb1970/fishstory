@@ -27,6 +27,7 @@ import com.funjim.fishstory.database.entity.BodyOfWaterPhotoEntity
 import com.funjim.fishstory.database.entity.EventPhotoEntity
 import com.funjim.fishstory.database.entity.FishPhotoEntity
 import com.funjim.fishstory.database.entity.FishermanPhotoEntity
+import com.funjim.fishstory.database.entity.FishingMethodPhotoEntity
 import com.funjim.fishstory.database.entity.LurePhotoEntity
 import com.funjim.fishstory.database.entity.SkyConditionPhotoEntity
 import com.funjim.fishstory.database.entity.SpeciesPhotoEntity
@@ -555,6 +556,12 @@ class PhotoRepository(
             photoDao.deleteBodyOfWaterPhoto(existingPhoto)
         }
     }
+    suspend fun deleteFishingMethodThumbnail(id: String) {
+        val existingPhoto = photoDao.getFishingMethodPhoto(id)
+        if (existingPhoto != null) {
+            photoDao.deleteFishingMethodPhoto(existingPhoto)
+        }
+    }
     suspend fun deleteSpeciesThumbnail(speciesId: String) {
         val existingPhoto = photoDao.getSpeciesPhoto(speciesId)
         if (existingPhoto != null) {
@@ -588,6 +595,9 @@ class PhotoRepository(
     }
     fun fetchFishermanThumbnail(id: String): Flow<ByteArray?> {
         return photoDao.getFishermanThumbnail(id)
+    }
+    fun fetchFishingMethodThumbnail(id: String): Flow<ByteArray?> {
+        return photoDao.getFishingMethodThumbnail(id)
     }
     fun fetchLureThumbnail(id: String): Flow<ByteArray?> {
         return photoDao.getLureThumbnail(id)
@@ -650,6 +660,28 @@ class PhotoRepository(
                     parentId = id
                 )
                 photoDao.insertBodyOfWaterPhoto(photo)
+            }
+        }
+    }
+
+    suspend fun updateFishingMethodThumbnail(id: String, uri: Uri) = withContext(Dispatchers.IO) {
+        database.withTransaction {
+            val existingPhoto = photoDao.getFishingMethodPhoto(id)
+            val metadata = getPhotoMetadata(uri)
+            if (existingPhoto != null) {
+                val photo = existingPhoto.copy(
+                    hashcode = metadata.hashcode,
+                    thumbnail = metadata.thumbnail
+                )
+                photoDao.upsertFishingMethodPhoto(photo)
+            } else {
+                val photo = FishingMethodPhotoEntity(
+                    uri = "fishing_method_thumb_${id}_${System.currentTimeMillis()}",
+                    hashcode = metadata.hashcode,
+                    thumbnail = metadata.thumbnail,
+                    parentId = id
+                )
+                photoDao.insertFishingMethodPhoto(photo)
             }
         }
     }

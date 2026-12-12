@@ -3,6 +3,7 @@ package com.funjim.fishstory.repository
 import androidx.room.Transaction
 import com.funjim.fishstory.database.dao.BaitDao
 import com.funjim.fishstory.database.dao.FishermanDao
+import com.funjim.fishstory.database.dao.FishingMethodDao
 import com.funjim.fishstory.database.dao.LureDao
 import com.funjim.fishstory.database.dao.TackleBoxDao
 import com.funjim.fishstory.database.entity.EventBaitEntity
@@ -12,6 +13,7 @@ import com.funjim.fishstory.database.mapper.toBaitDomainList
 import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
 import com.funjim.fishstory.database.mapper.toEventBaitDomainList
+import com.funjim.fishstory.database.mapper.toFishingMethodDomainList
 import com.funjim.fishstory.database.mapper.toLureColorDomainList
 import com.funjim.fishstory.database.mapper.toLureDomainList
 import com.funjim.fishstory.database.mapper.toLureGlowColorDomainList
@@ -23,6 +25,7 @@ import com.funjim.fishstory.database.mapper.toTripBaitDomainList
 import com.funjim.fishstory.model.Bait
 import com.funjim.fishstory.model.EventBait
 import com.funjim.fishstory.model.Fisherman
+import com.funjim.fishstory.model.FishingMethod
 import com.funjim.fishstory.model.InsertResult
 import com.funjim.fishstory.model.Lure
 import com.funjim.fishstory.model.LureColor
@@ -43,6 +46,7 @@ import kotlin.collections.sorted
 class LureRepository(
     private val baitDao: BaitDao,
     private val fishermanDao: FishermanDao,
+    private val fishingMethodDao: FishingMethodDao,
     private val lureDao: LureDao,
     private val tackleBoxDao: TackleBoxDao
 ) {
@@ -51,6 +55,8 @@ class LureRepository(
         .map { list -> list.toLureColorDomainList() }
     val allBaits: Flow<List<Bait>> = baitDao.getAllBaits()
         .map { list -> list.toBaitDomainList() }
+    val allFishingMethods: Flow<List<FishingMethod>> = fishingMethodDao.getAllFishingMethods()
+        .map { list -> list.toFishingMethodDomainList() }
 
     fun getAllLures(): Flow<List<LureWithColors>> {
         return lureDao.getAllLuresWithColors()
@@ -314,10 +320,6 @@ class LureRepository(
         baitDao.upsertTripBait(TripBaitEntity(tripId, baitId))
     }
 
-    suspend fun removeBaitFromEvent(baitId: String, eventId: String) {
-        baitDao.deleteBaitForEvent(eventId, baitId)
-    }
-
     suspend fun getAllBaitsForEvent(eventId: String): List<Bait> {
         return baitDao.getAllBaitsForEvent(eventId).toBaitDomainList()
     }
@@ -356,6 +358,16 @@ class LureRepository(
                 }
             }
         }
+    }
+
+    suspend fun addFishingMethod(item: FishingMethod) {
+        fishingMethodDao.insertFishingMethod(item.toEntity())
+    }
+    suspend fun deleteFishingMethod(item: FishingMethod) {
+        fishingMethodDao.deleteFishingMethod(item.toEntity())
+    }
+    suspend fun updateFishingMethod(item: FishingMethod) {
+        fishingMethodDao.upsertFishingMethod(item.toEntity())
     }
 
     // TODO move to fisherman repo

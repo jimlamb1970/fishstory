@@ -133,7 +133,7 @@ ORDER BY t.startTime DESC
 
 
     @Query("""
-        SELECT trip_table.* FROM trip_table 
+        SELECT DISTINCT trip_table.* FROM trip_table 
         INNER JOIN fish_table ON trip_table.id = fish_table.tripId 
         WHERE (:bodyOfWaterId IS NULL OR fish_table.bodyOfWaterId = :bodyOfWaterId)
           AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)

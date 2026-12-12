@@ -71,6 +71,7 @@ import com.funjim.fishstory.ui.screens.ReportsScreen
 import com.funjim.fishstory.ui.screens.SettingsScreen
 import com.funjim.fishstory.ui.screens.details.TripDetailsScreen
 import com.funjim.fishstory.ui.screens.list.TripListScreen
+import com.funjim.fishstory.ui.screens.manage.ManageFishingMethodsScreen
 import com.funjim.fishstory.ui.utils.FishDetailsRoute
 import com.funjim.fishstory.ui.utils.FishListRoute
 import com.funjim.fishstory.ui.utils.FishFilter
@@ -619,6 +620,18 @@ fun AppNavigation(
             )
 
             ManageColorsScreen(
+                viewModel = viewModel,
+                navigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("manage_fishing_methods") {
+            val app = navController.context.applicationContext as FishstoryApplication
+            val viewModel: FishingMethodViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+                factory = app.getFishingMethodViewModelFactory()
+            )
+
+            ManageFishingMethodsScreen(
                 viewModel = viewModel,
                 navigateBack = { navController.popBackStack() }
             )

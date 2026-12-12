@@ -21,9 +21,8 @@ data class BodyOfWater(
     }
 
     override fun hashCode(): Int {
-        var result = latitude?.hashCode() ?: 0
-        result = 31 * result + (longitude?.hashCode() ?: 0)
-        result = 31 * result + id.hashCode()
+        var result = latitude.hashCode() ?: 0
+        result = 31 * result + (longitude.hashCode() ?: 0)
         result = 31 * result + name.hashCode()
         return result
     }

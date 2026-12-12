@@ -14,6 +14,7 @@ data class Fish(
     val keptCount: Int = 0,
     val lureId: String? = null,
     val baitId: String? = null,
+    val fishingMethodId: String? = null,
     val length: Long? = null,
     val weight: Long? = null,
     val timestamp: Long = System.currentTimeMillis(),
@@ -40,19 +41,13 @@ data class FishWithDetails(
     val event: Event,
     val lure: LureWithColors?,
     val bait: Bait?,
+    val fishingMethod: FishingMethod?,
     val bodyOfWater: BodyOfWater?,
     val water: WaterWithDetails?,
     val weather: WeatherWithDetails?,
     val noteCount: Int = 0,
     val photoCount: Int = 0
-) {
-    val fullLureName: String
-        get() {
-            if (lure == null) return "No Lure"
-
-            return lure.lure.name
-        }
-}
+)
 
 data class FishCounts(
     val totalCaught: Int = 0,

@@ -26,6 +26,7 @@ import com.funjim.fishstory.database.mapper.toFishDomainList
 import com.funjim.fishstory.database.mapper.toFishWithDetailsDomainList
 import com.funjim.fishstory.database.mapper.toFishermanDomainList
 import com.funjim.fishstory.database.mapper.toFishermanSummaryDomainList
+import com.funjim.fishstory.database.mapper.toFishingMethodSummaryDomainList
 import com.funjim.fishstory.database.mapper.toLimit
 import com.funjim.fishstory.database.mapper.toLimitDomainList
 import com.funjim.fishstory.database.mapper.toLimitSpeciesDomainList
@@ -50,6 +51,7 @@ import com.funjim.fishstory.model.FishWithDetails
 import com.funjim.fishstory.model.Fisherman
 import com.funjim.fishstory.model.FishermanSummary
 import com.funjim.fishstory.model.FishermanWithCounts
+import com.funjim.fishstory.model.FishingMethodSummary
 import com.funjim.fishstory.model.InsertResult
 import com.funjim.fishstory.model.Limit
 import com.funjim.fishstory.model.LimitSpecies
@@ -89,6 +91,8 @@ class FishRepository(
         .map { list -> list.toBaitSummaryDomainList() }
     val bodyOfWaterSummaries: Flow<List<BodyOfWaterSummary>> = fishDao.getBodyOfWaterSummaries()
         .map { list -> list.toBodyOfWaterSummaryDomainList() }
+    val fishingMethodSummaries: Flow<List<FishingMethodSummary>> = fishDao.getFishingMethodSummaries()
+        .map { list -> list.toFishingMethodSummaryDomainList() }
     val speciesSummaries: Flow<List<SpeciesSummary>> = fishDao.getSpeciesSummaries()
         .map { list -> list.toSpeciesSummaryDomainList() }
 

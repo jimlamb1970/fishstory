@@ -12,12 +12,12 @@ import com.funjim.fishstory.database.entity.BodyOfWaterPhotoEntity
 import com.funjim.fishstory.database.entity.EventPhotoEntity
 import com.funjim.fishstory.database.entity.FishPhotoEntity
 import com.funjim.fishstory.database.entity.FishermanPhotoEntity
+import com.funjim.fishstory.database.entity.FishingMethodPhotoEntity
 import com.funjim.fishstory.database.entity.LurePhotoEntity
 import com.funjim.fishstory.database.entity.SkyConditionPhotoEntity
 import com.funjim.fishstory.database.entity.SpeciesPhotoEntity
 import com.funjim.fishstory.database.entity.TripPhotoEntity
 import com.funjim.fishstory.database.entity.WaterClarityPhotoEntity
-import com.funjim.fishstory.model.FishermanPhoto
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -46,6 +46,11 @@ interface PhotoDao {
     fun getAllFishermanPhotos(): Flow<List<FishermanPhotoEntity>>
     @Query("SELECT * FROM fisherman_photo_table")
     suspend fun getAllFishermanPhotosList(): List<FishermanPhotoEntity>
+
+    @Query("SELECT * FROM fishing_method_photo_table")
+    fun getAllFishingMethodPhotos(): Flow<List<FishingMethodPhotoEntity>>
+    @Query("SELECT * FROM fishing_method_photo_table")
+    suspend fun getAllFishingMethodPhotosList(): List<FishingMethodPhotoEntity>
 
     @Query("SELECT * FROM lure_photo_table")
     fun getAllLurePhotos(): Flow<List<LurePhotoEntity>>
@@ -78,6 +83,8 @@ interface PhotoDao {
     suspend fun deleteAllFishPhotos()
     @Query("DELETE FROM fisherman_photo_table")
     suspend fun deleteAllFishermanPhotos()
+    @Query("DELETE FROM fishing_method_photo_table")
+    suspend fun deleteAllFishingMethodPhotos()
     @Query("DELETE FROM lure_photo_table")
     suspend fun deleteAllLurePhotos()
     @Query("DELETE FROM sky_condition_photo_table")
@@ -89,33 +96,37 @@ interface PhotoDao {
     @Query("DELETE FROM water_clarity_photo_table")
     suspend fun deleteAllWaterClarityPhotos()
 
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBaitPhoto(photo: BaitPhotoEntity): Long
     @Upsert
     suspend fun upsertBaitPhoto(photo: BaitPhotoEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertBodyOfWaterPhoto(photo: BodyOfWaterPhotoEntity): Long
     @Upsert
     suspend fun upsertBodyOfWaterPhoto(photo: BodyOfWaterPhotoEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertEventPhoto(photo: EventPhotoEntity): Long
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFishPhoto(photo: FishPhotoEntity): Long
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertFishermanPhoto(photo: FishermanPhotoEntity): Long
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertFishingMethodPhoto(photo: FishingMethodPhotoEntity): Long
+    @Upsert
+    suspend fun upsertFishingMethodPhoto(photo: FishingMethodPhotoEntity)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertLurePhoto(photo: LurePhotoEntity): Long
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSkyConditionPhoto(photo: SkyConditionPhotoEntity): Long
     @Upsert
     suspend fun upsertSkyConditionPhoto(photo: SkyConditionPhotoEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSpeciesPhoto(photo: SpeciesPhotoEntity): Long
     @Upsert
     suspend fun upsertSpeciesPhoto(photo: SpeciesPhotoEntity)
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTripPhoto(photo: TripPhotoEntity): Long
-    @Insert(onConflict = OnConflictStrategy.Companion.IGNORE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertWaterClarityPhoto(photo: WaterClarityPhotoEntity): Long
     @Upsert
     suspend fun upsertWaterClarityPhoto(photo: WaterClarityPhotoEntity)
@@ -131,6 +142,8 @@ interface PhotoDao {
     suspend fun getFishPhotoIdByHash(hashcode: String, parentId: String): String?
     @Query("SELECT id FROM fisherman_photo_table WHERE hashcode = :hashcode AND parentId = :parentId LIMIT 1")
     suspend fun getFishermanPhotoIdByHash(hashcode: String, parentId: String): String?
+    @Query("SELECT id FROM fishing_method_photo_table WHERE hashcode = :hashcode AND parentId = :parentId LIMIT 1")
+    suspend fun getFishingMethodPhotoIdByHash(hashcode: String, parentId: String): String?
     @Query("SELECT id FROM lure_photo_table WHERE hashcode = :hashcode AND parentId = :parentId LIMIT 1")
     suspend fun getLurePhotoIdByHash(hashcode: String, parentId: String): String?
     @Query("SELECT id FROM sky_condition_photo_table WHERE hashcode = :hashcode AND parentId = :parentId LIMIT 1")
@@ -162,6 +175,10 @@ interface PhotoDao {
     suspend fun deleteFishermanPhoto(photo: FishermanPhotoEntity)
     @Query("DELETE FROM fisherman_photo_table WHERE id = :id")
     suspend fun deleteFishermanPhotoById(id: String)
+    @Delete
+    suspend fun deleteFishingMethodPhoto(photo: FishingMethodPhotoEntity)
+    @Query("DELETE FROM fishing_method_photo_table WHERE id = :id")
+    suspend fun deleteFishingMethodPhotoById(id: String)
     @Delete
     suspend fun deleteLurePhoto(photo: LurePhotoEntity)
     @Query("DELETE FROM lure_photo_table WHERE id = :id")
@@ -196,6 +213,12 @@ interface PhotoDao {
         LIMIT 1
     """)
     suspend fun getBodyOfWaterPhoto(id: String): BodyOfWaterPhotoEntity?
+    @Query("""
+        SELECT fishing_method_photo_table.* FROM fishing_method_photo_table
+        WHERE parentId = :id
+        LIMIT 1
+    """)
+    suspend fun getFishingMethodPhoto(id: String): FishingMethodPhotoEntity?
     @Query("""
         SELECT sky_condition_photo_table.* FROM sky_condition_photo_table
         WHERE parentId = :id
@@ -277,6 +300,13 @@ interface PhotoDao {
     """)
     fun getFishermanThumbnail(id: String): Flow<ByteArray?>
     @Query("""
+        SELECT thumbnail FROM fishing_method_photo_table 
+        WHERE parentId = :id 
+        ORDER BY isPrimary DESC, timestamp ASC 
+        LIMIT 1
+    """)
+    fun getFishingMethodThumbnail(id: String): Flow<ByteArray?>
+    @Query("""
         SELECT thumbnail FROM lure_photo_table 
         WHERE parentId = :id 
         ORDER BY isPrimary DESC, timestamp ASC 
@@ -311,7 +341,6 @@ interface PhotoDao {
         LIMIT 1
     """)
     fun getWaterClarityThumbnail(id: String): Flow<ByteArray?>
-
 
     @Transaction
     suspend fun setPrimaryEventPhoto(photo: EventPhotoEntity) {
@@ -372,6 +401,8 @@ interface PhotoDao {
             SELECT COUNT(*) FROM fish_photo_table WHERE uri = :uri
             UNION ALL
             SELECT COUNT(*) FROM fisherman_photo_table WHERE uri = :uri
+            UNION ALL
+            SELECT COUNT(*) FROM fishing_method_photo_table WHERE uri = :uri
             UNION ALL
             SELECT COUNT(*) FROM lure_photo_table WHERE uri = :uri
             UNION ALL

@@ -6,11 +6,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.vectorResource
 import com.funjim.fishstory.R
 
-// Define a top-level object
 object AppIcons {
-    // Mimic the Material library by creating a 'Default' inner object
     object Default {
-        // Define your custom property. The getter converts the XML on demand.
         val Bait: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_bait)
         val BodyOfWater: ImageVector
@@ -27,6 +24,8 @@ object AppIcons {
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_fishermen)
         val FishingBoat: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_fishing_boat)
+        val FishingRod: ImageVector
+            @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_fishing_rod)
         val Hook: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_hook)
         val Hooks: ImageVector
@@ -57,8 +56,6 @@ object AppIcons {
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_target_fish)
         val Trip: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_trip)
-        val WaterCup: ImageVector
-            @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_water)
         val Water: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_water_unset)
         val WaterSet: ImageVector
@@ -69,8 +66,5 @@ object AppIcons {
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_weather_set)
         val Worm: ImageVector
             @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_worm)
-
-        // You can add more icons here
-        // val StarIcon: ImageVector @Composable get() = ImageVector.vectorResource(id = R.drawable.ic_star)
     }
 }

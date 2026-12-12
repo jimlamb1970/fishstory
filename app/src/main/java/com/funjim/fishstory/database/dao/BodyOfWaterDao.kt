@@ -135,7 +135,7 @@ interface BodyOfWaterDao {
 
     // Specialized queries
     @Query("""
-        SELECT body_of_water_table.* FROM body_of_water_table 
+        SELECT DISTINCT body_of_water_table.* FROM body_of_water_table 
         INNER JOIN fish_table ON body_of_water_table.id = fish_table.bodyOfWaterId  
         WHERE (:eventId IS NULL OR fish_table.eventId = :eventId)
           AND (:fishermanId IS NULL OR fish_table.fishermanId = :fishermanId)

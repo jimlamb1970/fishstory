@@ -25,6 +25,7 @@ object PreferencesKeys {
     val MAX_LENGTH_COLOR_NAME = intPreferencesKey("max_length_color_name")
     val MAX_LENGTH_EVENT_NAME = intPreferencesKey("max_length_event_name")
     val MAX_LENGTH_FISHERMAN_NAME = intPreferencesKey("max_length_fisherman_name")
+    val MAX_LENGTH_FISHING_METHOD_NAME = intPreferencesKey("max_length_fishing_method_name")
     val MAX_LENGTH_LIMIT_NAME = intPreferencesKey("max_length_limit_name")
     val MAX_LENGTH_LURE_NAME = intPreferencesKey("max_length_lure_name")
     val MAX_LENGTH_SKY_CONDITION_NAME = intPreferencesKey("max_length_sky_name")
@@ -73,6 +74,7 @@ data class LengthSettings(
     val maxColorNameLength: Int = 30,
     val maxEventNameLength: Int = 60,
     val maxFishermanNameLength: Int = 30,
+    val maxFishingMethodNameLength: Int = 40,
     val maxLimitNameLength: Int = 60,
     val maxLureNameLength: Int = 60,
     val maxSkyConditionNameLength: Int = 40,

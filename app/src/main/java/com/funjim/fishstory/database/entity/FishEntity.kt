@@ -4,7 +4,6 @@ import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
-import androidx.room.Junction
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import kotlinx.serialization.Serializable
@@ -37,6 +36,12 @@ import java.util.UUID
             parentColumns = ["id"],
             childColumns = ["fishermanId"],
             onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = FishingMethodEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["fishingMethodId"],
+            onDelete = ForeignKey.SET_NULL
         ),
         ForeignKey(
             entity = LureEntity::class,
@@ -73,10 +78,14 @@ import java.util.UUID
         Index(value = ["baitId"]),
         Index(value = ["bodyOfWaterId"]),
         Index(value = ["eventId"]),
+        Index(value = ["eventId", "timestamp"]),
         Index(value = ["fishermanId"]),
+        Index(value = ["fishingMethodId"]),
         Index(value = ["lureId"]),
         Index(value = ["speciesId"]),
+        Index(value = ["timestamp"]),
         Index(value = ["tripId"]),
+        Index(value = ["tripId", "timestamp"]),
         Index(value = ["waterId"]),
         Index(value = ["weatherId"])
     ]
@@ -92,6 +101,7 @@ data class FishEntity(
     val keptCount: Int = 0,
     val lureId: String? = null,
     val baitId: String? = null,
+    val fishingMethodId: String? = null,
     val length: Long? = null,
     val weight: Long? = null,
     val timestamp: Long = System.currentTimeMillis(),
@@ -148,6 +158,12 @@ data class FishEntityWithDetails(
         entityColumn = "id"
     )
     val bait: BaitEntity?,
+    @Relation(
+        entity = FishingMethodEntity::class,
+        parentColumn = "fishingMethodId",
+        entityColumn = "id"
+    )
+    val fishingMethod: FishingMethodEntity?,
     @Relation(
         entity = BodyOfWaterEntity::class,
         parentColumn = "bodyOfWaterId",
@@ -210,13 +226,4 @@ data class LureEntityWithCounts(
     @Embedded val lure: LureEntityWithColors,
     val totalCaught: Int = 0,
     val totalKept: Int = 0
-)
-
-data class FishSummaryEntity(
-    val counts: FishCountsEntity = FishCountsEntity(),
-    val topTrip: TripEntityWithCounts? = null,
-    val topEvent: EventEntityWithCounts? = null,
-    val topFisherman: FishermanEntityWithCounts? = null,
-    val topSpecies: SpeciesEntityWithCounts? = null,
-    val topLure: LureEntityWithCounts? = null
 )
