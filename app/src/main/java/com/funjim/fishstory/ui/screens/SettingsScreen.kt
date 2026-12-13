@@ -55,12 +55,6 @@ fun SettingsScreen(
         }
     }
 
-    LaunchedEffect(Unit) {
-        importViewModel.toastMessage.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
-        }
-    }
-
     BackHandler(enabled = (isExporting || isImporting)) {
         // Do nothing when back is pressed, preventing navigation away
     }

@@ -17,8 +17,7 @@ data class FishingMethod(
     }
 
     override fun hashCode(): Int {
-        var result = id.hashCode()
-        result = 31 * result + name.hashCode()
+        val result = name.hashCode()
         return result
     }
 }

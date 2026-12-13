@@ -8,6 +8,7 @@ import com.funjim.fishstory.database.dao.BaitDao
 import com.funjim.fishstory.database.dao.BodyOfWaterDao
 import com.funjim.fishstory.database.dao.LureDao
 import com.funjim.fishstory.database.dao.EventDao
+import com.funjim.fishstory.database.dao.FishingMethodDao
 import com.funjim.fishstory.database.dao.LimitDao
 import com.funjim.fishstory.database.dao.NoteDao
 import com.funjim.fishstory.database.dao.PhotoDao
@@ -26,6 +27,7 @@ import com.funjim.fishstory.database.mapper.toEventBaitDomainList
 import com.funjim.fishstory.database.mapper.toEventBodyOfWaterDomainList
 import com.funjim.fishstory.database.mapper.toEventDomainList
 import com.funjim.fishstory.database.mapper.toEventFishermanDomainList
+import com.funjim.fishstory.database.mapper.toEventFishingMethodDomainList
 import com.funjim.fishstory.database.mapper.toEventLimitDomainList
 import com.funjim.fishstory.database.mapper.toEventNoteDomainList
 import com.funjim.fishstory.database.mapper.toEventPhotoDomainList
@@ -35,6 +37,8 @@ import com.funjim.fishstory.database.mapper.toFishNoteDomainList
 import com.funjim.fishstory.database.mapper.toFishPhotoDomainList
 import com.funjim.fishstory.database.mapper.toFishermanDomainList
 import com.funjim.fishstory.database.mapper.toFishermanPhotoDomainList
+import com.funjim.fishstory.database.mapper.toFishingMethodDomainList
+import com.funjim.fishstory.database.mapper.toFishingMethodPhotoDomainList
 import com.funjim.fishstory.database.mapper.toLimitDomainList
 import com.funjim.fishstory.database.mapper.toLimitSpeciesDomainList
 import com.funjim.fishstory.database.mapper.toLureColorDomainList
@@ -52,6 +56,7 @@ import com.funjim.fishstory.database.mapper.toTripBaitDomainList
 import com.funjim.fishstory.database.mapper.toTripBodyOfWaterDomainList
 import com.funjim.fishstory.database.mapper.toTripDomainList
 import com.funjim.fishstory.database.mapper.toTripFishermanDomainList
+import com.funjim.fishstory.database.mapper.toTripFishingMethodDomainList
 import com.funjim.fishstory.database.mapper.toTripLimitDomainList
 import com.funjim.fishstory.database.mapper.toTripNoteDomainList
 import com.funjim.fishstory.database.mapper.toTripPhotoDomainList
@@ -68,6 +73,7 @@ class FishStoryRepository(
     private val eventDao: EventDao,
     private val fishDao: FishDao,
     private val fishermanDao: FishermanDao,
+    private val fishingMethodDao: FishingMethodDao,
     private val limitDao: LimitDao,
     private val lureDao: LureDao,
     private val noteDao: NoteDao,
@@ -80,10 +86,11 @@ class FishStoryRepository(
 ) {
     suspend fun exportAllData(includeMedia: Boolean): FishStoryData = db.withTransaction {
         FishStoryData(
-            // Main Databases (17)
+            // Main Databases
             baits = baitDao.getAllBaitsList().toBaitDomainList(),
             bodiesOfWater = bodyOfWaterDao.getAllBodiesOfWaterList().toBodyOfWaterDomainList(),
             colors = lureDao.getAllLureColorsList().toLureColorDomainList(),
+            fishingMethods = fishingMethodDao.getAllFishingMethodsList().toFishingMethodDomainList(),
             skyConditions = weatherDao.getAllSkyConditionsList().toDomainList(),
             species = speciesDao.getAllSpeciesList().toSpeciesDomainList(),
             waterClarities = waterDao.getAllWaterClarityList().toDomainList(),
@@ -108,11 +115,13 @@ class FishStoryRepository(
             tripBaits = baitDao.getAllTripBaitsList().toTripBaitDomainList(),
             tripBodiesOfWater = bodyOfWaterDao.getAllTripBodiesOfWaterList().toTripBodyOfWaterDomainList(),
             tripFishermen = fishermanDao.getAllTripFishermenList().toTripFishermanDomainList(),
+            tripFishingMethods = fishingMethodDao.getAllTripFishingMethodsList().toTripFishingMethodDomainList(),
             tripLimits = limitDao.getAllTripLimitsList().toTripLimitDomainList(),
             tripTargetSpecies = speciesDao.getAllTripTargetSpeciesList().toTripTargetSpeciesDomainList(),
             eventBaits = baitDao.getAllEventBaitsList().toEventBaitDomainList(),
             eventBodiesOfWater = bodyOfWaterDao.getAllEventBodiesOfWaterList().toEventBodyOfWaterDomainList(),
             eventFishermen = fishermanDao.getAllEventFishermenList().toEventFishermanDomainList(),
+            eventFishingMethods = fishingMethodDao.getAllEventFishingMethodsList().toEventFishingMethodDomainList(),
             eventLimits = limitDao.getAllEventLimitsList().toEventLimitDomainList(),
             eventTargetSpecies = speciesDao.getAllEventTargetSpeciesList().toEventTargetSpeciesDomainList(),
 
@@ -121,6 +130,7 @@ class FishStoryRepository(
             eventPhotos = if (includeMedia) photoDao.getAllEventPhotosList().toEventPhotoDomainList() else emptyList(),
             fishPhotos = if (includeMedia) photoDao.getAllFishPhotosList().toFishPhotoDomainList() else emptyList(),
             fishermanPhotos = if (includeMedia) photoDao.getAllFishermanPhotosList().toFishermanPhotoDomainList() else emptyList(),
+            fishingMethodPhotos = if (includeMedia) photoDao.getAllFishingMethodPhotosList().toFishingMethodPhotoDomainList() else emptyList(),
             lurePhotos = if (includeMedia) photoDao.getAllLurePhotosList().toLurePhotoDomainList() else emptyList(),
             skyConditionPhotos = if (includeMedia) photoDao.getAllSkyConditionPhotosList().toSkyConditionPhotoDomainList() else emptyList(),
             speciesPhotos = if (includeMedia) photoDao.getAllSpeciesPhotosList().toSpeciesPhotoDomainList() else emptyList(),
@@ -130,6 +140,7 @@ class FishStoryRepository(
     }
 
     suspend fun importAllData(exportData: FishStoryData) {
+        // TODO -- verify import data first before attempting import?
         db.withTransaction {
             db.clearAllTables()
 
@@ -139,6 +150,7 @@ class FishStoryRepository(
             for (condition in exportData.skyConditions) weatherDao.insertSkyCondition(condition.toEntity())
             for (clarity in exportData.waterClarities) waterDao.insertWaterClarity(clarity.toEntity())
             for (bait in exportData.baits) baitDao.insertBait(bait.toEntity())
+            for (method in exportData.fishingMethods) fishingMethodDao.insertFishingMethod(method.toEntity())
 
             // 2. Insert Environmental Conditions & Core Entities
             for (water in exportData.waterConditions) waterDao.insertWater(water.toEntity())
@@ -165,12 +177,14 @@ class FishStoryRepository(
             for (photo in exportData.eventPhotos) photoDao.insertEventPhoto(photo.toEntity())
             for (photo in exportData.fishPhotos) photoDao.insertFishPhoto(photo.toEntity())
             for (photo in exportData.fishermanPhotos) photoDao.insertFishermanPhoto(photo.toEntity())
+            for (photo in exportData.fishingMethodPhotos) photoDao.insertFishingMethodPhoto(photo.toEntity())
             for (photo in exportData.lurePhotos) photoDao.insertLurePhoto(photo.toEntity())
             for (photo in exportData.skyConditionPhotos) photoDao.insertSkyConditionPhoto(photo.toEntity())
             for (photo in exportData.speciesPhotos) photoDao.insertSpeciesPhoto(photo.toEntity())
             for (photo in exportData.tripPhotos) photoDao.insertTripPhoto(photo.toEntity())
             for (photo in exportData.waterClarityPhotos) photoDao.insertWaterClarityPhoto(photo.toEntity())
 
+            // TODO - use 'insert' instead of 'upsert' for cross-reference tables
             // 5. Insert All Cross-Reference / Join Tables Last
             for (item in exportData.lurePrimaryColors) lureDao.upsertLurePrimaryColor(item.toEntity())
             for (item in exportData.lureSecondaryColors) lureDao.upsertLureSecondaryColor(item.toEntity())
@@ -181,12 +195,14 @@ class FishStoryRepository(
             for (item in exportData.tripBaits) baitDao.upsertTripBait(item.toEntity())
             for (item in exportData.tripBodiesOfWater) bodyOfWaterDao.upsertTripBodyOfWater(item.toEntity())
             for (item in exportData.tripFishermen) fishermanDao.insertTripFisherman(item.toEntity())
+            for (item in exportData.tripFishingMethods) fishingMethodDao.upsertTripFishingMethod(item.toEntity())
             for (item in exportData.tripLimits) limitDao.insertTripLimit(item.toEntity())
             for (item in exportData.tripTargetSpecies) speciesDao.upsertTripTargetSpecies(item.toEntity())
 
             for (item in exportData.eventBaits) baitDao.upsertEventBait(item.toEntity())
             for (item in exportData.eventBodiesOfWater) bodyOfWaterDao.upsertEventBodyOfWater(item.toEntity())
             for (item in exportData.eventFishermen) fishermanDao.insertEventFisherman(item.toEntity())
+            for (item in exportData.eventFishingMethods) fishingMethodDao.upsertEventFishingMethod(item.toEntity())
             for (item in exportData.eventLimits) limitDao.insertEventLimit(item.toEntity())
             for (item in exportData.eventTargetSpecies) speciesDao.upsertEventTargetSpecies(item.toEntity())
         }

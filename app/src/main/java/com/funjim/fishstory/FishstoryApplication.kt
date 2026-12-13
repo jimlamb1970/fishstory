@@ -88,6 +88,7 @@ class FishstoryApplication : Application() {
             eventDao = database.eventDao(),
             fishDao = database.fishDao(),
             fishermanDao = database.fishermanDao(),
+            fishingMethodDao = database.fishingMethodDao(),
             limitDao = database.limitDao(),
             lureDao = database.lureDao(),
             noteDao = database.noteDao(),

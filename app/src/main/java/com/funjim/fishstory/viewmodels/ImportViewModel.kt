@@ -17,6 +17,7 @@ import com.funjim.fishstory.model.Event
 import com.funjim.fishstory.model.EventBait
 import com.funjim.fishstory.model.EventBodyOfWater
 import com.funjim.fishstory.model.EventFisherman
+import com.funjim.fishstory.model.EventFishingMethod
 import com.funjim.fishstory.model.EventLimit
 import com.funjim.fishstory.model.EventNote
 import com.funjim.fishstory.model.EventPhoto
@@ -26,6 +27,8 @@ import com.funjim.fishstory.model.FishNote
 import com.funjim.fishstory.model.FishPhoto
 import com.funjim.fishstory.model.Fisherman
 import com.funjim.fishstory.model.FishermanPhoto
+import com.funjim.fishstory.model.FishingMethod
+import com.funjim.fishstory.model.FishingMethodPhoto
 import com.funjim.fishstory.model.Limit
 import com.funjim.fishstory.model.LimitSpecies
 import com.funjim.fishstory.model.Lure
@@ -44,6 +47,7 @@ import com.funjim.fishstory.model.Trip
 import com.funjim.fishstory.model.TripBait
 import com.funjim.fishstory.model.TripBodyOfWater
 import com.funjim.fishstory.model.TripFisherman
+import com.funjim.fishstory.model.TripFishingMethod
 import com.funjim.fishstory.model.TripLimit
 import com.funjim.fishstory.model.TripNote
 import com.funjim.fishstory.model.TripPhoto
@@ -65,7 +69,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.max
@@ -100,6 +103,7 @@ data class FishStoryEventData(
     val baits: List<Bait> = emptyList(),
     val bodiesOfWater: List<BodyOfWater> = emptyList(),
     val fishermen: List<Fisherman> = emptyList(),
+    val fishingMethods: List<FishingMethod> = emptyList(),
     val limits: List<Limit> = emptyList(),
     val lures: List<Lure> = emptyList(),
     val lureColors: List<LureColor> = emptyList(),
@@ -116,6 +120,7 @@ data class FishStoryEventData(
     val eventBaits: List<EventBait> = emptyList(),
     val eventBodiesOfWater: List<EventBodyOfWater> = emptyList(),
     val eventFishermen: List<EventFisherman> = emptyList(),
+    val eventFishingMethods: List<EventFishingMethod> = emptyList(),
     val eventLimits: List<EventLimit> = emptyList(),
     val eventTargetSpecies: List<EventTargetSpecies> = emptyList(),
     val limitSpecies: List<LimitSpecies> = emptyList(),
@@ -134,6 +139,7 @@ data class FishStoryTripData(
     val baits: List<Bait> = emptyList(),
     val bodiesOfWater: List<BodyOfWater> = emptyList(),
     val fishermen: List<Fisherman> = emptyList(),
+    val fishingMethods: List<FishingMethod> = emptyList(),
     val limits: List<Limit> = emptyList(),
     val lures: List<Lure> = emptyList(),
     val lureColors: List<LureColor> = emptyList(),
@@ -151,12 +157,14 @@ data class FishStoryTripData(
     val eventBaits: List<EventBait> = emptyList(),
     val eventBodiesOfWater: List<EventBodyOfWater> = emptyList(),
     val eventFishermen: List<EventFisherman> = emptyList(),
+    val eventFishingMethods: List<EventFishingMethod> = emptyList(),
     val eventLimits: List<EventLimit> = emptyList(),
     val eventTargetSpecies: List<EventTargetSpecies> = emptyList(),
 
     val tripBaits: List<TripBait> = emptyList(),
     val tripBodiesOfWater: List<TripBodyOfWater> = emptyList(),
     val tripFishermen: List<TripFisherman> = emptyList(),
+    val tripFishingMethods: List<TripFishingMethod> = emptyList(),
     val tripLimits: List<TripLimit> = emptyList(),
     val tripTargetSpecies: List<TripTargetSpecies> = emptyList(),
 
@@ -171,10 +179,11 @@ data class FishStoryTripData(
 data class FishStoryData(
     val fileType: String = "FishStoryData",
     val schemaVersion: Int = 1,
-    // Main Databases (17)
+    // Main Databases
     val baits: List<Bait> = emptyList(),
     val bodiesOfWater: List<BodyOfWater> = emptyList(),
     val colors: List<LureColor> = emptyList(),
+    val fishingMethods: List<FishingMethod> = emptyList(),
     val skyConditions: List<SkyCondition> = emptyList(),
     val species: List<Species> = emptyList(),
     val waterClarities: List<WaterClarity> = emptyList(),
@@ -192,22 +201,24 @@ data class FishStoryData(
     val fishNotes: List<FishNote> = emptyList(),
     val tripNotes: List<TripNote> = emptyList(),
 
-    // Lure and Tackle Box Cross-References (4) (21)
+    // Lure and Tackle Box Cross-References
     val lurePrimaryColors: List<LurePrimaryColor> = emptyList(),
     val lureSecondaryColors: List<LureSecondaryColor> = emptyList(),
     val lureGlowColors: List<LureGlowColor> = emptyList(),
     val tackleBoxLures: List<TackleBoxLure> = emptyList(),
-    // Limit Cross-References (1) (22)
+    // Limit Cross-References
     val limitSpecies: List<LimitSpecies> = emptyList(),
-    // Trip Cross-References (5) (32)
+    // Trip Cross-References
     val tripBaits: List<TripBait> = emptyList(),
     val tripBodiesOfWater: List<TripBodyOfWater> = emptyList(),
     val tripFishermen: List<TripFisherman> = emptyList(),
+    val tripFishingMethods: List<TripFishingMethod> = emptyList(),
     val tripLimits: List<TripLimit> = emptyList(),
     val tripTargetSpecies: List<TripTargetSpecies> = emptyList(),
-    // Event Cross-References (5) (27)
+    // Event Cross-References
     val eventBaits: List<EventBait> = emptyList(),
     val eventBodiesOfWater: List<EventBodyOfWater> = emptyList(),
+    val eventFishingMethods: List<EventFishingMethod> = emptyList(),
     val eventFishermen: List<EventFisherman> = emptyList(),
     val eventLimits: List<EventLimit> = emptyList(),
     val eventTargetSpecies: List<EventTargetSpecies> = emptyList(),
@@ -217,6 +228,7 @@ data class FishStoryData(
     val eventPhotos: List<EventPhoto> = emptyList(),
     val fishPhotos: List<FishPhoto> = emptyList(),
     val fishermanPhotos: List<FishermanPhoto> = emptyList(),
+    val fishingMethodPhotos: List<FishingMethodPhoto> = emptyList(),
     val lurePhotos: List<LurePhoto> = emptyList(),
     val skyConditionPhotos: List<SkyConditionPhoto> = emptyList(),
     val speciesPhotos: List<SpeciesPhoto> = emptyList(),
@@ -240,9 +252,6 @@ class ImportViewModel(
     var isExporting by mutableStateOf(false)
         private set
 
-    private val _toastMessage = MutableSharedFlow<String>(replay = 1)
-    val toastMessage = _toastMessage.asSharedFlow()
-
     private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
     val snackBarMessage = _snackBarMessage.asSharedFlow()
 
@@ -256,6 +265,7 @@ class ImportViewModel(
         val baitMap = mutableMapOf<String, String>()
         val bodyOfWaterMap = mutableMapOf<String, String>()
         val fishermanMap = mutableMapOf<String, String>()
+        val fishingMethodMap = mutableMapOf<String, String>()
         val limitMap = mutableMapOf<String, String>()
         val lureColorMap = mutableMapOf<String, String>()
         val lureMap = mutableMapOf<String, String>()
@@ -266,6 +276,7 @@ class ImportViewModel(
         val waterMap = mutableMapOf<String, String>()
         val weatherMap = mutableMapOf<String, String>()
 
+        // TODO -- make sure if existing event, that is has the same trip id
         val existingEvent = tripRepo.getEventById(exportData.event.id)
         if (existingEvent != null) {
             val resolution = suspendCancellableCoroutine { continuation ->
@@ -348,6 +359,19 @@ class ImportViewModel(
                     fishermanId = fishermanId,
                     tackleBoxId = tackleBoxId
                 )
+            }
+        }
+
+        // Import and keep track of new/existing id
+        // When adding fishing method to event, use the mapped id
+        for (fishingMethod in exportData.fishingMethods) {
+            val result = lureRepo.findOrCreateFishingMethod(fishingMethod)
+            fishingMethodMap[fishingMethod.id] = result.item.id
+        }
+        for (eventFishingMethod in exportData.eventFishingMethods) {
+            val fishingMethod = fishingMethodMap[eventFishingMethod.fishingMethodId]
+            if (fishingMethod != null) {
+                lureRepo.addFishingMethodToEvent(fishingMethod, eventFishingMethod.eventId)
             }
         }
 
@@ -453,6 +477,7 @@ class ImportViewModel(
             val baitId = baitMap[fish.baitId]
             val bodyOfWaterId = bodyOfWaterMap[fish.bodyOfWaterId]
             val fishermanId = fishermanMap[fish.fishermanId]
+            val fishingMethodId = fishingMethodMap[fish.fishingMethodId]
             val lureId = lureMap[fish.lureId]
             val speciesId = speciesMap[fish.speciesId]
             val waterId = waterMap[fish.waterId]
@@ -462,6 +487,7 @@ class ImportViewModel(
                     baitId = baitId,
                     bodyOfWaterId = bodyOfWaterId,
                     fishermanId = fishermanId,
+                    fishingMethodId = fishingMethodId,
                     lureId = lureId,
                     speciesId = speciesId,
                     waterId = waterId,
@@ -484,6 +510,7 @@ class ImportViewModel(
         val baitMap = mutableMapOf<String, String>()
         val bodyOfWaterMap = mutableMapOf<String, String>()
         val fishermanMap = mutableMapOf<String, String>()
+        val fishingMethodMap = mutableMapOf<String, String>()
         val limitMap = mutableMapOf<String, String>()
         val lureColorMap = mutableMapOf<String, String>()
         val lureMap = mutableMapOf<String, String>()
@@ -603,6 +630,25 @@ class ImportViewModel(
                     fishermanId = fishermanId,
                     tackleBoxId = tackleBoxId
                 )
+            }
+        }
+
+        // Import and keep track of new/existing id
+        // When adding fishing method to events and trip, use the mapped id
+        for (fishingMethod in exportData.fishingMethods) {
+            val result = lureRepo.findOrCreateFishingMethod(fishingMethod)
+            fishingMethodMap[fishingMethod.id] = result.item.id
+        }
+        for (eventFishingMethod in exportData.eventFishingMethods) {
+            val fishingMethod = fishingMethodMap[eventFishingMethod.fishingMethodId]
+            if (fishingMethod != null) {
+                lureRepo.addFishingMethodToEvent(fishingMethod, eventFishingMethod.eventId)
+            }
+        }
+        for (tripFishingMethod in exportData.tripFishingMethods) {
+            val fishingMethod = fishingMethodMap[tripFishingMethod.fishingMethodId]
+            if (fishingMethod != null) {
+                lureRepo.addFishingMethodToTrip(fishingMethod, tripFishingMethod.tripId)
             }
         }
 
@@ -729,6 +775,7 @@ class ImportViewModel(
             val baitId = baitMap[fish.baitId]
             val bodyOfWaterId = bodyOfWaterMap[fish.bodyOfWaterId]
             val fishermanId = fishermanMap[fish.fishermanId]
+            val fishingMethodId = fishingMethodMap[fish.fishingMethodId]
             val lureId = lureMap[fish.lureId]
             val speciesId = speciesMap[fish.speciesId]
             val waterId = waterMap[fish.waterId]
@@ -738,6 +785,7 @@ class ImportViewModel(
                     baitId = baitId,
                     bodyOfWaterId = bodyOfWaterId,
                     fishermanId = fishermanId,
+                    fishingMethodId = fishingMethodId,
                     lureId = lureId,
                     speciesId = speciesId,
                     waterId = waterId,
@@ -763,21 +811,29 @@ class ImportViewModel(
         context: Context,
         uri: Uri
     ) {
-        viewModelScope.launch {
-            val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                inputStream.bufferedReader().readText()
-            } ?: return@launch
+        viewModelScope.launch(Dispatchers.IO) {
+            isImporting = true
+            try {
+                val jsonString = context.contentResolver.openInputStream(uri)?.use {
+                    it.bufferedReader().readText()
+                } ?: throw IllegalStateException("Could not read file from URI")
 
-            val exportData = jsonImport.decodeFromString<FishStoryEventData>(jsonString)
+                val exportData = jsonImport.decodeFromString<FishStoryEventData>(jsonString)
 
-            if (exportData.fileType == "FishStoryEventData") {
-                if (processEventImportData(exportData)) {
-                    _snackBarMessage.emit("Event successfully imported!")
+                if (exportData.fileType == "FishStoryEventData") {
+                    if (processEventImportData(exportData)) {
+                        _snackBarMessage.emit("Event successfully imported!")
+                    } else {
+                        _snackBarMessage.emit("Unable to import event.")
+                    }
                 } else {
-                    _snackBarMessage.emit("Unable to import event.")
+                    _snackBarMessage.emit("Invalid event import data.")
                 }
-            } else {
-                _snackBarMessage.emit("Invalid event import data.")
+            } catch (e: Exception) {
+                Log.e("ImportViewModel", "Failed to import event", e)
+                _snackBarMessage.emit("An error occurred importing event.")
+            } finally {
+                isImporting = false
             }
         }
     }
@@ -786,21 +842,29 @@ class ImportViewModel(
         context: Context,
         uri: Uri
     ) {
-        viewModelScope.launch {
-            val jsonString = context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                inputStream.bufferedReader().readText()
-            } ?: return@launch
+        viewModelScope.launch(Dispatchers.IO) {
+            isImporting = true
+            try {
+                val jsonString = context.contentResolver.openInputStream(uri)?.use {
+                    it.bufferedReader().readText()
+                } ?: throw IllegalStateException("Could not read file from URI")
 
-            val exportData = jsonImport.decodeFromString<FishStoryTripData>(jsonString)
+                val exportData = jsonImport.decodeFromString<FishStoryTripData>(jsonString)
 
-            if (exportData.fileType == "FishStoryTripData") {
-                if (processTripImportData(exportData)) {
-                    _snackBarMessage.emit("Trip successfully imported!")
+                if (exportData.fileType == "FishStoryTripData") {
+                    if (processTripImportData(exportData)) {
+                        _snackBarMessage.emit("Trip successfully imported!")
+                    } else {
+                        _snackBarMessage.emit("Unable to import trip.")
+                    }
                 } else {
-                    _snackBarMessage.emit("Unable to import trip.")
+                    _snackBarMessage.emit("Invalid trip import data.")
                 }
-            } else {
-                _snackBarMessage.emit("Invalid trip import data.")
+            } catch (e: Exception) {
+                Log.e("ImportViewModel", "Failed to import trip", e)
+                _snackBarMessage.emit("An error occurred importing trip.")
+            } finally {
+                isImporting = false
             }
         }
     }
@@ -846,6 +910,7 @@ class ImportViewModel(
                             exportData.eventPhotos.size +
                             exportData.fishPhotos.size +
                             exportData.fishermanPhotos.size +
+                            exportData.fishingMethodPhotos.size +
                             exportData.lurePhotos.size +
                             exportData.skyConditionPhotos.size +
                             exportData.speciesPhotos.size +
@@ -877,6 +942,7 @@ class ImportViewModel(
                                 eventPhotos = emptyList(),
                                 fishPhotos = emptyList(),
                                 fishermanPhotos = emptyList(),
+                                fishingMethodPhotos = emptyList(),
                                 lurePhotos = emptyList(),
                                 skyConditionPhotos = emptyList(),
                                 speciesPhotos = emptyList(),
@@ -902,7 +968,6 @@ class ImportViewModel(
         }
     }
 }
-
 
 class ImportViewModelFactory(
     private val repository: FishStoryRepository,

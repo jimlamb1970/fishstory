@@ -7,8 +7,10 @@ import com.funjim.fishstory.database.dao.FishingMethodDao
 import com.funjim.fishstory.database.dao.LureDao
 import com.funjim.fishstory.database.dao.TackleBoxDao
 import com.funjim.fishstory.database.entity.EventBaitEntity
+import com.funjim.fishstory.database.entity.EventFishingMethodEntity
 import com.funjim.fishstory.database.entity.TackleBoxLureEntity
 import com.funjim.fishstory.database.entity.TripBaitEntity
+import com.funjim.fishstory.database.entity.TripFishingMethodEntity
 import com.funjim.fishstory.database.mapper.toBaitDomainList
 import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
@@ -369,6 +371,38 @@ class LureRepository(
     suspend fun updateFishingMethod(item: FishingMethod) {
         fishingMethodDao.upsertFishingMethod(item.toEntity())
     }
+
+    suspend fun addFishingMethodToEvent(fishingMethodId: String, eventId: String) {
+        fishingMethodDao.upsertEventFishingMethod(EventFishingMethodEntity(eventId, fishingMethodId))
+    }
+    suspend fun addFishingMethodToTrip(fishingMethodId: String, tripId: String) {
+        fishingMethodDao.upsertTripFishingMethod(TripFishingMethodEntity(tripId, fishingMethodId))
+    }
+
+    suspend fun findOrCreateFishingMethod(item: FishingMethod): InsertResult<FishingMethod> {
+        // Check for existing ID and equality
+        val existingId = fishingMethodDao.getFishingMethodById(item.id)
+        return if ((existingId != null) && (existingId.toDomain() == item)) {
+            InsertResult(item, false)
+        } else {
+            // Check for existing name and equality
+            val existingData = fishingMethodDao.getFishingMethodByName(item.name)
+            if ((existingData != null) && (existingData.toDomain() == item)) {
+                InsertResult(existingData.toDomain(), false)
+            } else {
+                // Determine if existing ID be used or if a new one needed
+                if (existingId != null) {
+                    val newObject = item.copy(id = UUID.randomUUID().toString())
+                    addFishingMethod(newObject)
+                    InsertResult(newObject, true)
+                } else {
+                    addFishingMethod(item)
+                    InsertResult(item, true)
+                }
+            }
+        }
+    }
+
 
     // TODO move to fisherman repo
     suspend fun getFishermanById(id: String): Fisherman? {

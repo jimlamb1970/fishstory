@@ -5,6 +5,7 @@ import com.funjim.fishstory.database.entity.BodyOfWaterPhotoEntity
 import com.funjim.fishstory.database.entity.EventPhotoEntity
 import com.funjim.fishstory.database.entity.FishPhotoEntity
 import com.funjim.fishstory.database.entity.FishermanPhotoEntity
+import com.funjim.fishstory.database.entity.FishingMethodPhotoEntity
 import com.funjim.fishstory.database.entity.LurePhotoEntity
 import com.funjim.fishstory.database.entity.SkyConditionPhotoEntity
 import com.funjim.fishstory.database.entity.SpeciesPhotoEntity
@@ -15,6 +16,7 @@ import com.funjim.fishstory.model.BodyOfWaterPhoto
 import com.funjim.fishstory.model.EventPhoto
 import com.funjim.fishstory.model.FishPhoto
 import com.funjim.fishstory.model.FishermanPhoto
+import com.funjim.fishstory.model.FishingMethodPhoto
 import com.funjim.fishstory.model.LurePhoto
 import com.funjim.fishstory.model.SkyConditionPhoto
 import com.funjim.fishstory.model.SpeciesPhoto
@@ -150,6 +152,34 @@ fun List<FishermanPhotoEntity>.toFishermanPhotoDomainList(): List<FishermanPhoto
 }
 fun FishermanPhoto.toEntity(): FishermanPhotoEntity {
     return FishermanPhotoEntity(
+        id = id,
+        uri = uri,
+        hashcode = hashcode,
+        thumbnail = thumbnail,
+        timestamp = timestamp,
+        caption = caption,
+        isPrimary = isPrimary,
+        parentId = parentId
+    )
+}
+
+fun FishingMethodPhotoEntity.toDomain(): FishingMethodPhoto {
+    return FishingMethodPhoto(
+        id = id,
+        uri = uri,
+        hashcode = hashcode,
+        thumbnail = thumbnail,
+        timestamp = timestamp,
+        caption = caption,
+        isPrimary = isPrimary,
+        parentId = parentId
+    )
+}
+fun List<FishingMethodPhotoEntity>.toFishingMethodPhotoDomainList(): List<FishingMethodPhoto> {
+    return map { it.toDomain() }
+}
+fun FishingMethodPhoto.toEntity(): FishingMethodPhotoEntity {
+    return FishingMethodPhotoEntity(
         id = id,
         uri = uri,
         hashcode = hashcode,
