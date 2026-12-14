@@ -33,10 +33,10 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,24 +72,32 @@ fun WaterClaritySelectionField(
 
     var isGridView by remember { mutableStateOf(true) }
 
-    OutlinedTextField(
-        value = selectedItem?.name ?: "Select Water Clarity (optional)",
-        onValueChange = {},
-        readOnly = true,
-        modifier = modifier.clickable { showSheet = true },
-        enabled = false,
-        colors = OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.outline,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        label = { Text("Water Clarity") },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
-    )
+    LaunchedEffect(showSheet) {
+        if (!showSheet) {
+            searchQuery = ""
+        }
+    }
+
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = selectedItem?.name ?: "Select Water Clarity (optional)",
+            onValueChange = {},
+            readOnly = true,
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Water Clarity") },
+            trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { showSheet = true }
+        )
+    }
 
     if (showSheet) {
         ModalBottomSheet(
-            onDismissRequest = { showSheet = !showSheet },
+            onDismissRequest = { showSheet = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
         ) {
@@ -121,8 +129,7 @@ fun WaterClaritySelectionField(
 
                 TextButton(
                     onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
+                        showSheet = false
                     }
                 ) {
                     Text("Done")
@@ -136,7 +143,7 @@ fun WaterClaritySelectionField(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it.trimStart() },
-                    label = { Text("Search Water Clarity ...") },
+                    label = { Text("Search water clarity ...") },
                     leadingIcon = {
                         Icon(Icons.Default.Search, contentDescription = "Search Icon")
                     },
@@ -161,7 +168,7 @@ fun WaterClaritySelectionField(
                             items = filtered,
                             key = { _, item -> item.id }
                         ) { index, item ->
-                            val isSelected = item == selectedItem
+                            val isSelected = item.id == selectedItem?.id
 
                             ListItem(
                                 modifier = Modifier
@@ -175,7 +182,7 @@ fun WaterClaritySelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        if (item == selectedItem) {
+                                        if (isSelected) {
                                             if (onClear != null) {
                                                 onClear()
                                             } else {
@@ -184,8 +191,7 @@ fun WaterClaritySelectionField(
                                         } else {
                                             onSelected(item)
                                         }
-                                        showSheet = !showSheet
-                                        searchQuery = ""
+                                        showSheet = false
                                     },
                                 headlineContent = {
                                     Column(
@@ -211,21 +217,15 @@ fun WaterClaritySelectionField(
                                             }
                                         }
 
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.Center,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = item.name,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight =
-                                                    if (isSelected) FontWeight.Bold
-                                                    else FontWeight.Normal,
-                                                maxLines = 2,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
+                                        Text(
+                                            text = item.name,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight =
+                                                if (isSelected) FontWeight.Bold
+                                                else FontWeight.Normal,
+                                            maxLines = 2,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 },
                                 colors = ListItemDefaults.colors(
@@ -241,7 +241,7 @@ fun WaterClaritySelectionField(
                                 ModalResetButton(
                                     title = "Clear selection",
                                     onClear = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onClear()
                                     }
                                 )
@@ -256,7 +256,7 @@ fun WaterClaritySelectionField(
                                 ModalAddButton(
                                     title = "New ...",
                                     onAdd = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onAdd()
                                     }
                                 )
@@ -264,9 +264,15 @@ fun WaterClaritySelectionField(
                         }
                     }
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listItemsIndexed(filtered) { index, item ->
-                            val isSelected = item == selectedItem
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        listItemsIndexed(
+                            items = filtered,
+                            key = { _, item -> item.id }
+                        ) { index, item ->
+                            val isSelected = item.id == selectedItem?.id
 
                             ListItem(
                                 modifier = Modifier
@@ -280,7 +286,7 @@ fun WaterClaritySelectionField(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        if (item == selectedItem) {
+                                        if (isSelected) {
                                             if (onClear != null) {
                                                 onClear()
                                             } else {
@@ -289,8 +295,7 @@ fun WaterClaritySelectionField(
                                         } else {
                                             onSelected(item)
                                         }
-                                        showSheet = !showSheet
-                                        searchQuery = ""
+                                        showSheet = false
                                     },
                                 leadingContent = { thumbnailProvider(item) },
                                 headlineContent = {
@@ -330,7 +335,7 @@ fun WaterClaritySelectionField(
                                 ModalResetButton(
                                     title = "Clear selection",
                                     onClear = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onClear()
                                     }
                                 )
@@ -343,7 +348,7 @@ fun WaterClaritySelectionField(
                                 ModalAddButton(
                                     title = "New ...",
                                     onAdd = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onAdd()
                                     }
                                 )

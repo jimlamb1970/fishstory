@@ -33,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,10 +77,16 @@ fun LimitSelection(
     var showSheet by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }
 
+    LaunchedEffect(showSheet) {
+        if (!showSheet) {
+            searchQuery = ""
+        }
+    }
+
     if (showSheet) {
         ModalBottomSheet(
             onDismissRequest = {
-                showSheet = !showSheet
+                showSheet = false
                 onDone()
             },
             containerColor = MaterialTheme.colorScheme.surface,
@@ -105,8 +112,7 @@ fun LimitSelection(
 
                 TextButton(
                     onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
+                        showSheet = false
                         onDone()
                     }
                 ) {
@@ -189,7 +195,7 @@ fun LimitSelection(
                                 )
                             },
                             headlineContent = {
-                                Column() {
+                                Column {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
                                             text = item.name,

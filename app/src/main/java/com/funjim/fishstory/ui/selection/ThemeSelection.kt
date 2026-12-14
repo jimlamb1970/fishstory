@@ -3,6 +3,7 @@ package com.funjim.fishstory.ui.selection
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,10 +25,10 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.funjim.fishstory.ui.utils.BadgeSelected
+import com.funjim.fishstory.ui.utils.ModalResetButton
 import com.funjim.fishstory.ui.utils.getCardColor
 import com.funjim.fishstory.ui.utils.getOnCardColor
 
@@ -55,25 +57,32 @@ fun ThemeSelectionField(
     var showSheet by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
 
-    // Display for the current selection
-    OutlinedTextField(
-        value = selectedItem ?: "Select Theme",
-        onValueChange = {},
-        readOnly = true,
-        modifier = modifier.clickable { showSheet = true },
-        enabled = false, // Prevents focus/keyboard on the main text field
-        colors = OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.outline,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        label = { Text(label) },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
-    )
+    LaunchedEffect(showSheet) {
+        if (!showSheet) {
+            searchQuery = ""
+        }
+    }
+
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = selectedItem ?: "Select Theme",
+            onValueChange = {},
+            readOnly = true,
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(label) },
+            trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { showSheet = true }
+        )
+    }
 
     if (showSheet) {
         ModalBottomSheet(
-            onDismissRequest = { showSheet = !showSheet },
+            onDismissRequest = { showSheet = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
         ) {
@@ -90,15 +99,18 @@ fun ThemeSelectionField(
 
                 TextButton(
                     onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
+                        showSheet = false
                     }
                 ) {
                     Text("Done")
                 }
             }
 
-            Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp).fillMaxHeight(0.8f)) {
+            Column(
+                modifier = Modifier
+                    .padding(start = 8.dp, end = 8.dp)
+                    .fillMaxHeight(0.8f)
+            ) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it.trimStart() },
@@ -117,11 +129,14 @@ fun ThemeSelectionField(
                     key.contains(searchQuery, ignoreCase = true)
                 }
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
                     val filteredSize = filteredMap.size
                     filteredMap.entries.forEachIndexed { index, item ->
                         val isSelected = item.key == selectedItem
-                        item {
+                        item(key = item.key) {
                             ListItem(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -139,8 +154,7 @@ fun ThemeSelectionField(
                                         } else {
                                             onSelected(item.key)
                                         }
-                                        showSheet = !showSheet
-                                        searchQuery = ""
+                                        showSheet = false
                                     },
                                 headlineContent = {
                                     Text(
@@ -168,20 +182,17 @@ fun ThemeSelectionField(
                         }
                     }
 
-                    item {
-                        HorizontalDivider()
-                        ListItem(
-                            headlineContent = {
-                                Text(
-                                    "Clear selection",
-                                    color = getOnCardColor()
-                                )
-                            },
-                            modifier = Modifier.clickable {
-                                showSheet = !showSheet
-                                onClear()
-                            }
-                        )
+                    if (selectedItem != null) {
+                        item { HorizontalDivider() }
+                        item {
+                            ModalResetButton(
+                                title = "Clear selection",
+                                onClear = {
+                                    showSheet = false
+                                    onClear()
+                                }
+                            )
+                        }
                     }
                 }
             }

@@ -33,11 +33,11 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TriStateCheckbox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -77,24 +77,32 @@ fun SpeciesSelection(
 
     var isGridView by remember { mutableStateOf(true) }
 
-    OutlinedTextField(
-        value = selectedItem?.name ?: defaultText,
-        onValueChange = {},
-        readOnly = true,
-        modifier = modifier.clickable { showSheet = true },
-        enabled = false,
-        colors = OutlinedTextFieldDefaults.colors(
-            disabledTextColor = MaterialTheme.colorScheme.onSurface,
-            disabledBorderColor = MaterialTheme.colorScheme.outline,
-            disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-        ),
-        label = { Text("Species") },
-        trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
-    )
+    LaunchedEffect(showSheet) {
+        if (!showSheet) {
+            searchQuery = ""
+        }
+    }
+
+    Box(modifier = modifier) {
+        OutlinedTextField(
+            value = selectedItem?.name ?: defaultText,
+            onValueChange = {},
+            readOnly = true,
+            enabled = true,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("Species") },
+            trailingIcon = { Icon(Icons.AutoMirrored.Filled.List, "Open Selector") }
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .clickable { showSheet = true }
+        )
+    }
 
     if (showSheet) {
         ModalBottomSheet(
-            onDismissRequest = { showSheet = !showSheet },
+            onDismissRequest = { showSheet = false },
             containerColor = MaterialTheme.colorScheme.surface,
             scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
         ) {
@@ -126,8 +134,7 @@ fun SpeciesSelection(
 
                 TextButton(
                     onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
+                        showSheet = false
                     }
                 ) {
                     Text("Done")
@@ -166,7 +173,7 @@ fun SpeciesSelection(
                             items = filtered,
                             key = { _, item -> item.id }
                         ) { index, item ->
-                            val isSelected = item == selectedItem
+                            val isSelected = item.id == selectedItem?.id
 
                             ListItem(
                                 modifier = Modifier
@@ -180,7 +187,7 @@ fun SpeciesSelection(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        if (item == selectedItem) {
+                                        if (isSelected) {
                                             if (onClear != null) {
                                                 onClear()
                                             } else {
@@ -189,8 +196,7 @@ fun SpeciesSelection(
                                         } else {
                                             onSelected(item)
                                         }
-                                        showSheet = !showSheet
-                                        searchQuery = ""
+                                        showSheet = false
                                     },
                                 headlineContent = {
                                     Column(
@@ -216,21 +222,15 @@ fun SpeciesSelection(
                                             }
                                         }
 
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.Center,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = item.name,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight =
-                                                    if (isSelected) FontWeight.Bold
-                                                    else FontWeight.Normal,
-                                                maxLines = 2,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
+                                        Text(
+                                            text = item.name,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight =
+                                                if (isSelected) FontWeight.Bold
+                                                else FontWeight.Normal,
+                                            maxLines = 2,
+                                            textAlign = TextAlign.Center
+                                        )
                                     }
                                 },
                                 colors = ListItemDefaults.colors(
@@ -246,7 +246,7 @@ fun SpeciesSelection(
                                 ModalResetButton(
                                     title = "Clear selection",
                                     onClear = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onClear()
                                     }
                                 )
@@ -259,7 +259,7 @@ fun SpeciesSelection(
                                 ModalAddButton(
                                     title = "New ...",
                                     onAdd = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onAdd()
                                     }
                                 )
@@ -267,9 +267,15 @@ fun SpeciesSelection(
                         }
                     }
                 } else {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listItemsIndexed(filtered) { index, item ->
-                            val isSelected = item == selectedItem
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        listItemsIndexed(
+                            items = filtered,
+                            key = { _, item -> item.id }
+                        ) { index, item ->
+                            val isSelected = item.id == selectedItem?.id
 
                             ListItem(
                                 modifier = Modifier
@@ -283,7 +289,7 @@ fun SpeciesSelection(
                                     )
                                     .clip(MaterialTheme.shapes.medium)
                                     .clickable {
-                                        if (item == selectedItem) {
+                                        if (isSelected) {
                                             if (onClear != null) {
                                                 onClear()
                                             } else {
@@ -292,8 +298,7 @@ fun SpeciesSelection(
                                         } else {
                                             onSelected(item)
                                         }
-                                        showSheet = !showSheet
-                                        searchQuery = ""
+                                        showSheet = false
                                     },
                                 leadingContent = { thumbnailProvider(item) },
                                 headlineContent = {
@@ -333,7 +338,7 @@ fun SpeciesSelection(
                                 ModalResetButton(
                                     title = "Clear selection",
                                     onClear = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onClear()
                                     }
                                 )
@@ -346,7 +351,7 @@ fun SpeciesSelection(
                                 ModalAddButton(
                                     title = "New ...",
                                     onAdd = {
-                                        showSheet = !showSheet
+                                        showSheet = false
                                         onAdd()
                                     }
                                 )
@@ -377,10 +382,16 @@ fun SpeciesSelection(
 
     var isGridView by remember { mutableStateOf(true) }
 
+    LaunchedEffect(showSheet) {
+        if (!showSheet) {
+            searchQuery = ""
+        }
+    }
+
     if (showSheet) {
         ModalBottomSheet(
             onDismissRequest = {
-                showSheet = !showSheet
+                showSheet = false
                 onDone()
             },
             containerColor = MaterialTheme.colorScheme.surface,
@@ -414,8 +425,7 @@ fun SpeciesSelection(
 
                 TextButton(
                     onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
+                        showSheet = false
                         onDone()
                     }
                 ) {

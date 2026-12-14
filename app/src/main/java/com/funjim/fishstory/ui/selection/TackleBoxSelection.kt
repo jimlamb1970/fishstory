@@ -104,16 +104,16 @@ fun TackleBoxBottomSheet(
             TextButton(
                 onClick = {
                     onDismissRequest()
-                    searchQuery = ""
                 }
             ) {
                 Text("Done")
             }
         }
 
-        Column(modifier = Modifier
-            .fillMaxHeight(0.8f)
-            .padding(start = 8.dp, end = 8.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxHeight(0.8f)
+                .padding(start = 8.dp, end = 8.dp)
         ) {
             OutlinedTextField(
                 value = searchQuery,
@@ -145,7 +145,7 @@ fun TackleBoxBottomSheet(
                         items = filtered,
                         key = { _, item -> item.id }
                     ) { index, item ->
-                        val isSelected = item == selectedItem
+                        val isSelected = item.id == selectedItem?.id
 
                         ListItem(
                             modifier = Modifier
@@ -159,13 +159,12 @@ fun TackleBoxBottomSheet(
                                 )
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    if (item == selectedItem) {
+                                    if (isSelected) {
                                         onClear()
                                     } else {
                                         onSelected(item)
                                     }
                                     onDismissRequest()
-                                    searchQuery = ""
                                 },
                             headlineContent = {
                                 Column(
@@ -195,26 +194,23 @@ fun TackleBoxBottomSheet(
                                         }
                                     }
 
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.Center,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = item.name,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            fontWeight =
-                                                if (isSelected) FontWeight.Bold
-                                                else FontWeight.Normal,
-                                            maxLines = 2,
-                                            textAlign = TextAlign.Center
-                                        )
-                                    }
-
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight =
+                                            if (isSelected) FontWeight.Bold
+                                            else FontWeight.Normal,
+                                        maxLines = 2,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
                             },
                             colors = ListItemDefaults.colors(
-                                containerColor = getGridCardColor(index, filteredSize, isSelected),
+                                containerColor = getGridCardColor(
+                                    index,
+                                    filteredSize,
+                                    isSelected
+                                ),
                                 headlineColor = getOnCardColor()
                             )
                         )
@@ -225,7 +221,10 @@ fun TackleBoxBottomSheet(
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             ModalResetButton(
                                 title = "Clear selection",
-                                onClear = { onDismissRequest(); onClear() }
+                                onClear = {
+                                    onDismissRequest()
+                                    onClear()
+                                }
                             )
                         }
                     }
@@ -244,9 +243,15 @@ fun TackleBoxBottomSheet(
                     }
                 }
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listItemsIndexed(filtered) { index, item ->
-                        val isSelected = item == selectedItem
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    listItemsIndexed(
+                        items = filtered,
+                        key = { _, item -> item.id }
+                    ) { index, item ->
+                        val isSelected = item.id == selectedItem?.id
 
                         ListItem(
                             modifier = Modifier
@@ -260,13 +265,12 @@ fun TackleBoxBottomSheet(
                                 )
                                 .clip(MaterialTheme.shapes.medium)
                                 .clickable {
-                                    if (item == selectedItem) {
+                                    if (isSelected) {
                                         onClear()
                                     } else {
                                         onSelected(item)
                                     }
                                     onDismissRequest()
-                                    searchQuery = ""
                                 },
                             leadingContent = {
                                 ThumbnailBox(
@@ -308,10 +312,15 @@ fun TackleBoxBottomSheet(
 
                     if (selectedItem != null) {
                         item { HorizontalDivider() }
-                        item { ModalResetButton(
-                            title = "Clear selection",
-                            onClear = { onDismissRequest(); onClear() }
-                        ) }
+                        item {
+                            ModalResetButton(
+                                title = "Clear selection",
+                                onClear = {
+                                    onDismissRequest()
+                                    onClear()
+                                }
+                            )
+                        }
                     }
 
                     if (onAdd != null) {
