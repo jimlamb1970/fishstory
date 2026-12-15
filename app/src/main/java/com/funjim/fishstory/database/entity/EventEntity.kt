@@ -166,6 +166,18 @@ data class EventEntityWithInfo(
     val fishermen: List<FishermanEntity>,
 
     @Relation(
+        entity = FishingMethodEntity::class,
+        parentColumn = "id",
+        entityColumn = "id",
+        associateBy = Junction(
+            value = EventFishingMethodEntity::class,
+            parentColumn = "eventId",
+            entityColumn = "fishingMethodId"
+        )
+    )
+    val fishingMethods: List<FishingMethodEntity>,
+
+    @Relation(
         entity = WaterEntity::class,
         parentColumn = "id",
         entityColumn = "eventId"

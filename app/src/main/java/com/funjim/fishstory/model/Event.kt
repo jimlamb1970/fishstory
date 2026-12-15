@@ -37,6 +37,7 @@ data class EventWithInfo(
     val baits: List<Bait>,
     val bodiesOfWater: List<BodyOfWater>,
     val fishermen: List<Fisherman>,
+    val fishingMethods: List<FishingMethod>,
     val waterList: List<WaterWithDetails>,
     val weatherList: List<WeatherWithDetails>
 )

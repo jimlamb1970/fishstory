@@ -62,10 +62,13 @@ import kotlin.math.floor
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import com.funjim.fishstory.model.FishPhoto
+import com.funjim.fishstory.model.FishingMethod
 import com.funjim.fishstory.ui.utils.cmToStorage
 import com.funjim.fishstory.ui.crud.NewBaitDialog
 import com.funjim.fishstory.ui.crud.NewBodyOfWaterDialog
+import com.funjim.fishstory.ui.crud.NewFishingMethodDialog
 import com.funjim.fishstory.ui.crud.NewSpeciesDialog
+import com.funjim.fishstory.ui.selection.FishingMethodSelectionField
 import com.funjim.fishstory.ui.utils.toCm
 import kotlin.math.abs
 
@@ -155,6 +158,9 @@ fun AddFishScreen(
                     viewModel.selectFisherman(null)
                     viewModel.selectTackleBox(null)
                 }
+                if (state.event.fishingMethods.size == 1) {
+                    viewModel.updateFishingMethod(state.event.fishingMethods.first())
+                }
 
                 if (state.event.targetSpecies.size == 1) {
                     viewModel.updateSpecies(state.event.targetSpecies.first())
@@ -184,9 +190,11 @@ fun AddFishScreen(
 
     val allBaits by viewModel.allBaits.collectAsStateWithLifecycle()
     val allBodiesOfWater by viewModel.allBodiesOfWater.collectAsStateWithLifecycle()
+    val allFishingMethods by viewModel.allFishingMethods.collectAsStateWithLifecycle()
 
     var showAddBaitDialog by remember { mutableStateOf(false) }
     var showAddBodyOfWaterDialog by remember { mutableStateOf(false) }
+    var showAddFishingMethodDialog by remember { mutableStateOf(false) }
     var showAddSpeciesDialog by remember { mutableStateOf(false) }
 
     when (val state = uiState) {
@@ -210,6 +218,7 @@ fun AddFishScreen(
             val baits = event.baits.map { it.id }.toSet()
             val bodiesOfWater = event.bodiesOfWater.map { it.id }.toSet()
             val eventFishermen = state.fishermen
+            val fishingMethods = event.fishingMethods.map { it.id }.toSet()
             val lures by viewModel.tackleBoxWithLures.collectAsStateWithLifecycle(initialValue = emptyList())
             val speciesList = state.species
             val tackleBoxMap = state.tackleBoxMap
@@ -219,6 +228,9 @@ fun AddFishScreen(
             }
             val bodiesOfWaterSorted = allBodiesOfWater.sortedByDescending { item ->
                 bodiesOfWater.contains(item.id)
+            }
+            val fishingMethodsSorted = allFishingMethods.sortedByDescending { item ->
+                fishingMethods.contains(item.id)
             }
             val luresSorted by remember(lures) { derivedStateOf{ sortLures(lures) } }
 
@@ -230,6 +242,9 @@ fun AddFishScreen(
             }
             val selectedFisherman = remember(draftFish, eventFishermen) {
                 eventFishermen.find { it.id == draftFish?.fishermanId }
+            }
+            val selectedFishingMethod = remember(draftFish, fishingMethodsSorted) {
+                fishingMethodsSorted.find { it.id == draftFish?.fishingMethodId }
             }
             val selectedLure = remember(draftFish, lures) {
                 lures.find { it.lure.id == draftFish?.lureId }
@@ -527,6 +542,27 @@ fun AddFishScreen(
                                 )
                             }
                         )
+                        FishingMethodSelectionField(
+                            items = fishingMethodsSorted,
+                            selectedItem = selectedFishingMethod,
+                            onSelected = { item -> viewModel.updateFishingMethod(item) },
+                            modifier = Modifier.fillMaxWidth(),
+                            onAdd = { showAddFishingMethodDialog = true },
+                            onClear = { viewModel.clearFishingMethod() },
+                            thumbnailProvider = { item ->
+                                val thumbnailFlow = remember(item.id) {
+                                    viewModel.fishingMethodThumbnail(item.id)
+                                }
+
+                                val thumbnail by thumbnailFlow.collectAsState(initial = null)
+
+                                ThumbnailBox(
+                                    thumbnail = thumbnail,
+                                    imageVector = AppIcons.Default.FishingRod,
+                                    modifier = Modifier.size(48.dp)
+                                )
+                            }
+                        )
 
                         // Hole Number
                         if (appSettings.fish.showHoleNumber) {
@@ -801,6 +837,20 @@ fun AddFishScreen(
             onConfirm = { name ->
                 viewModel.addAndSelectBodyOfWater(BodyOfWater(name = name)) {
                     showAddBodyOfWaterDialog = !showAddBodyOfWaterDialog
+                }
+            }
+        )
+    }
+
+    if (showAddFishingMethodDialog) {
+        NewFishingMethodDialog(
+            onDismiss = {
+                showAddFishingMethodDialog = !showAddFishingMethodDialog
+            },
+            maxLength = appSettings.length.maxFishingMethodNameLength,
+            onConfirm = { name ->
+                viewModel.addAndSelectFishingMethod(FishingMethod(name = name)) {
+                    showAddFishingMethodDialog = !showAddFishingMethodDialog
                 }
             }
         )

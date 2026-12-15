@@ -82,6 +82,13 @@ class AddFishViewModel(
             initialValue = emptyList()
         )
 
+    val allFishingMethods: StateFlow<List<FishingMethod>> = lureRepo.allFishingMethods
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val selectedTrip = _selectedTripId
         .filterNotNull()
@@ -282,19 +289,23 @@ class AddFishViewModel(
         }
     }
 
-    fun baitThumbnail(baitId: String): Flow<ByteArray?> {
-        return photoRepo.fetchBaitThumbnail(baitId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
+    fun baitThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchBaitThumbnail(id)
+            .flowOn(Dispatchers.IO)
     }
 
-    fun bodyOfWaterThumbnail(bodyOfWaterId: String): Flow<ByteArray?> {
-        return photoRepo.fetchBodyOfWaterThumbnail(bodyOfWaterId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
+    fun bodyOfWaterThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchBodyOfWaterThumbnail(id)
+            .flowOn(Dispatchers.IO)
     }
 
-    fun fishermanThumbnail(fishermanId: String): Flow<ByteArray?> {
-        return photoRepo.fetchFishermanThumbnail(fishermanId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
+    fun fishermanThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchFishermanThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+    fun fishingMethodThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchFishingMethodThumbnail(id)
+            .flowOn(Dispatchers.IO)
     }
 
     fun lureThumbnail(lureId: String): Flow<ByteArray?> {
@@ -371,6 +382,42 @@ class AddFishViewModel(
     fun updateBait(bait: Bait) {
         _draftFish.update { current ->
             current?.copy(baitId = bait.id)
+        }
+    }
+
+    fun addFishingMethod(
+        item: FishingMethod,
+        onSuccess: (FishingMethod) -> Unit
+    ) {
+        viewModelScope.launch {
+            try {
+                lureRepo.addFishingMethod(item)
+                onSuccess(item)
+            } catch (_: SQLiteConstraintException) {
+                // Catches duplicate UNIQUE constraint failures
+                _toastMessage.emit("Fishing method '${item.name}' already exists.")
+            } catch (_: Exception) {
+                _toastMessage.emit("An error occurred while adding fishing method.")
+            }
+        }
+    }
+    fun addAndSelectFishingMethod(
+        item: FishingMethod,
+        onSuccess: (FishingMethod) -> Unit
+    ) {
+        addFishingMethod(item) { added ->
+            updateFishingMethod(added)
+            onSuccess(added)
+        }
+    }
+    fun clearFishingMethod() {
+        _draftFish.update { current ->
+            current?.copy(fishingMethodId = null)
+        }
+    }
+    fun updateFishingMethod(item: FishingMethod) {
+        _draftFish.update { current ->
+            current?.copy(fishingMethodId = item.id)
         }
     }
 

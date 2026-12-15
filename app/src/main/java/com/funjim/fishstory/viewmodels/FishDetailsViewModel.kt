@@ -212,35 +212,41 @@ class FishDetailsViewModel(
             .flowOn(Dispatchers.IO)
     }
 
-    fun eventThumbnail(eventId: String): Flow<ByteArray?> {
-        return photoRepo.fetchEventThumbnail(eventId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
-    }
-
-    fun fishThumbnail(fishId: String): Flow<ByteArray?> {
-        return photoRepo.fetchFishThumbnail(fishId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
-    }
-
-    fun fishermanThumbnail(fishermanId: String): Flow<ByteArray?> {
-        return photoRepo.fetchFishermanThumbnail(fishermanId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
-    }
-
-    fun lureThumbnail(lureId: String): Flow<ByteArray?> {
-        return photoRepo.fetchLureThumbnail(lureId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
-    }
-
-    fun tripThumbnail(tripId: String): Flow<ByteArray?> {
-        return photoRepo.fetchTripThumbnail(tripId)
-            .flowOn(Dispatchers.IO) // Ensures DB work stays off main thread
-    }
-
-    fun speciesThumbnail(speciesId: String): Flow<ByteArray?> {
-        return photoRepo.fetchSpeciesThumbnail(speciesId)
+    fun eventThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchEventThumbnail(id)
             .flowOn(Dispatchers.IO)
     }
+
+    fun fishThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchFishThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
+    fun fishermanThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchFishermanThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
+    fun fishingMethodThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchFishingMethodThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
+    fun lureThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchLureThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
+    fun speciesThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchSpeciesThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
+    fun tripThumbnail(id: String): Flow<ByteArray?> {
+        return photoRepo.fetchTripThumbnail(id)
+            .flowOn(Dispatchers.IO)
+    }
+
 
     fun toggleHelp() {
         viewModelScope.launch {

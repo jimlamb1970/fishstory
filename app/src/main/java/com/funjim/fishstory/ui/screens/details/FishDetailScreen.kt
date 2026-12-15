@@ -218,6 +218,7 @@ fun FishDetailScreen(
                 val eventThumbnailFlow = remember(currentFish.fish.eventId) { viewModel.eventThumbnail(currentFish.fish.eventId) }
                 val fishThumbnailFlow = remember(currentFish.fish.id) { viewModel.fishThumbnail(currentFish.fish.id) }
                 val fishermanThumbnailFlow = remember(currentFish.fish.fishermanId) { viewModel.fishermanThumbnail(currentFish.fish.fishermanId) }
+                val fishingMethodThumbnailFlow = remember(currentFish.fish.fishingMethodId) { viewModel.fishingMethodThumbnail(currentFish.fish.fishingMethodId ?: "") }
                 val lureThumbnailFlow = remember(currentFish.fish.lureId) { viewModel.lureThumbnail(currentFish.fish.lureId ?: "") }
                 val speciesThumbnailFlow = remember(currentFish.species.id) { viewModel.speciesThumbnail(currentFish.species.id) }
                 val tripThumbnailFlow = remember(currentFish.fish.tripId) { viewModel.tripThumbnail(currentFish.fish.tripId) }
@@ -231,6 +232,7 @@ fun FishDetailScreen(
                     bodyOfWaterThumbnailFlow = bodyOfWaterThumbnailFlow,
                     eventThumbnailFlow = eventThumbnailFlow,
                     fishermanThumbnailFlow = fishermanThumbnailFlow,
+                    fishingMethodThumbnailFlow = fishingMethodThumbnailFlow,
                     lureThumbnailFlow = lureThumbnailFlow,
                     tripThumbnailFlow = tripThumbnailFlow,
                     showHelp = appSettings.display.showHelp,
@@ -327,6 +329,7 @@ private fun FishDetailContent(
     bodyOfWaterThumbnailFlow: Flow<ByteArray?>,
     eventThumbnailFlow: Flow<ByteArray?>,
     fishermanThumbnailFlow: Flow<ByteArray?>,
+    fishingMethodThumbnailFlow: Flow<ByteArray?>,
     lureThumbnailFlow: Flow<ByteArray?>,
     tripThumbnailFlow: Flow<ByteArray?>,
     showHelp: Boolean,
@@ -360,11 +363,12 @@ private fun FishDetailContent(
 
     val baitThumbnail by baitThumbnailFlow.collectAsState(initial = null)
     val bodyOfWaterThumbnail by bodyOfWaterThumbnailFlow.collectAsState(initial = null)
-    val fishThumbnail by fishThumbnailFlow.collectAsState(initial = null)
-    val tripThumbnail by tripThumbnailFlow.collectAsState(initial = null)
     val eventThumbnail by eventThumbnailFlow.collectAsState(initial = null)
+    val fishThumbnail by fishThumbnailFlow.collectAsState(initial = null)
     val fishermanThumbnail by fishermanThumbnailFlow.collectAsState(initial = null)
+    val fishingMethodThumbnail by fishingMethodThumbnailFlow.collectAsState(initial = null)
     val lureThumbnail by lureThumbnailFlow.collectAsState(initial = null)
+    val tripThumbnail by tripThumbnailFlow.collectAsState(initial = null)
 
     val context = LocalContext.current
 
@@ -765,7 +769,41 @@ private fun FishDetailContent(
             }
         }
 
-        if (fish.lure != null || fish.bait != null) {
+        if (fish.fish.fishingMethodId != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    modifier = Modifier.weight(.25f),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    ThumbnailBox(
+                        thumbnail = fishingMethodThumbnail,
+                        imageVector = AppIcons.Default.FishingRod,
+                        modifier = Modifier.size(40.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Column(
+                    modifier = Modifier.weight(.75f),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = fish.fishingMethod?.name ?: "Unknown",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+        }
+
+        if (fish.lure != null || fish.bait != null || fish.fishingMethod != null) {
             HorizontalDivider(
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp),
                 thickness = 1.dp,

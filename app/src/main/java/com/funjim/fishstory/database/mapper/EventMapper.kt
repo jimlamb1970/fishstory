@@ -74,6 +74,7 @@ fun EventEntityWithInfo.toDomain(): EventWithInfo {
         baits = baits.toBaitDomainList(),
         bodiesOfWater = bodiesOfWater.toBodyOfWaterDomainList(),
         fishermen = fishermen.toFishermanDomainList(),
+        fishingMethods = fishingMethods.toFishingMethodDomainList(),
         waterList = waterList.toWaterWithDetailsDomainList(),
         weatherList = weatherList.toWeatherWithDetailsDomainList()
     )
