@@ -4,6 +4,7 @@ import com.funjim.fishstory.ui.dialogs.DeleteDialog
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
@@ -125,6 +126,18 @@ fun TripDetailsScreen(
     val context = LocalContext.current
     val snackBarHostState = remember { SnackbarHostState() }
 
+    val isExporting = viewModel.isExporting
+
+    LaunchedEffect(Unit) {
+        viewModel.snackBarMessage.collect { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
+
+    BackHandler(enabled = (isExporting)) {
+        // Do nothing when back is pressed, preventing navigation away
+    }
+
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -234,12 +247,7 @@ fun TripDetailsScreen(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
         if (uri != null) {
-            scope.launch {
-                viewModel.exportDatabaseAsJson(context, uri).let { success ->
-                    val message = if (success) "Trip exported successfully!" else "Unable to export trip."
-                    snackBarHostState.showSnackbar(message)
-                }
-            }
+            viewModel.exportTrip(context, uri)
         }
     }
 
@@ -1459,6 +1467,33 @@ Selecting them places those species at the top of the list when logging catches 
                                             onToggleHelp = { viewModel.toggleHelp() },
                                         )
                                     }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (isExporting) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable(enabled = false) {},
+                        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Card(
+                                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(24.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                                    Text("Exporting event, please wait...")
                                 }
                             }
                         }

@@ -3,6 +3,7 @@ package com.funjim.fishstory.viewmodels
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.lang.Thread.sleep
 
 class EventDetailsViewModel(
     private val tripId: String,
@@ -703,11 +705,20 @@ class EventDetailsViewModel(
 
     private val json = Json { prettyPrint = true }
 
-    suspend fun exportDatabaseAsJson(context: Context, uri: Uri): Boolean {
-        return withContext(Dispatchers.IO) {
+    var isExporting by mutableStateOf(false)
+        private set
+
+    fun exportEvent(
+        context: Context,
+        uri: Uri
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isExporting = true
             try {
-                val trip = tripRepo.getTripById(tripId) ?: return@withContext false
-                val event = tripRepo.getEventById(eventId) ?: return@withContext false
+                val trip = tripRepo.getTripById(tripId)
+                    ?: throw IllegalStateException("Unable to get trip for event")
+                val event = tripRepo.getEventById(eventId)
+                    ?: throw IllegalStateException("Unable to get event")
 
                 val eventData = FishStoryEventData(
                     trip = trip,
@@ -742,12 +753,16 @@ class EventDetailsViewModel(
                 )
 
                 val jsonString = json.encodeToString(eventData)
-                context.contentResolver.openOutputStream(uri)?.use { it.write(jsonString.toByteArray()) }
+
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(jsonString.toByteArray())
+                }
                 _snackBarMessage.emit("Event exported successfully!")
-                true
             } catch (e: Exception) {
-                e.printStackTrace()
-                false
+                Log.e("EventDetailsViewModel", "Failed to export event", e)
+                _snackBarMessage.emit("An error occurred during export.")
+            } finally {
+                isExporting = false
             }
         }
     }

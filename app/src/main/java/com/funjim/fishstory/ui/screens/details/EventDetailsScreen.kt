@@ -4,6 +4,7 @@ import com.funjim.fishstory.ui.dialogs.DeleteDialog
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.PickVisualMediaRequest
@@ -119,6 +120,18 @@ fun EventDetailsScreen(
     val context = LocalContext.current
     val snackBarHostState = remember { SnackbarHostState() }
 
+    val isExporting = viewModel.isExporting
+
+    LaunchedEffect(Unit) {
+        viewModel.snackBarMessage.collect { message ->
+            snackBarHostState.showSnackbar(message)
+        }
+    }
+
+    BackHandler(enabled = (isExporting)) {
+        // Do nothing when back is pressed, preventing navigation away
+    }
+
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
             Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
@@ -215,12 +228,7 @@ fun EventDetailsScreen(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri: Uri? ->
         if (uri != null) {
-            scope.launch {
-                viewModel.exportDatabaseAsJson(context, uri).let { success ->
-                    val message = if (success) "Event exported successfully!" else "Unable to export event!"
-                    snackBarHostState.showSnackbar(message)
-                }
-            }
+            viewModel.exportEvent(context, uri)
         }
     }
 
@@ -412,6 +420,7 @@ fun EventDetailsScreen(
             }
 
             Scaffold(
+                snackbarHost = { SnackbarHost(hostState = snackBarHostState) },
                 topBar = {
                     TopAppBar(
                         title = { Text("Event Details") },
@@ -794,8 +803,7 @@ fun EventDetailsScreen(
                             }
                         }
                     )
-                },
-                snackbarHost = { SnackbarHost(snackBarHostState) }
+                }
             ) { padding ->
                 Column(
                     modifier = Modifier.padding(padding).fillMaxSize(),
@@ -1271,6 +1279,33 @@ Selecting them places those species at the top of the list when logging catches 
                         }
                     }
 
+                }
+
+                if (isExporting) {
+                    Surface(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clickable(enabled = false) {},
+                        color = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Card(
+                                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(24.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                ) {
+                                    CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                                    Text("Exporting event, please wait...")
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

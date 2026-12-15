@@ -3,6 +3,7 @@ package com.funjim.fishstory.viewmodels
 import android.content.Context
 import android.database.sqlite.SQLiteConstraintException
 import android.net.Uri
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -44,6 +45,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import java.lang.Thread.sleep
 
 class TripDetailsViewModel(
     private val tripId: String,
@@ -87,6 +89,9 @@ class TripDetailsViewModel(
         private set
 
     // --- (UI State) ---
+    private val _snackBarMessage = MutableSharedFlow<String>(replay = 1)
+    val snackBarMessage = _snackBarMessage.asSharedFlow()
+
     private val _toastMessage = MutableSharedFlow<String>()
     val toastMessage = _toastMessage.asSharedFlow()
 
@@ -820,12 +825,20 @@ class TripDetailsViewModel(
 
     private val json = Json { prettyPrint = true }
 
-    suspend fun exportDatabaseAsJson(context: Context, uri: Uri): Boolean {
-        return withContext(Dispatchers.IO) {
-            try {
-                val trip = tripRepo.getTripById(tripId) ?: return@withContext false
+    var isExporting by mutableStateOf(false)
+        private set
 
-                val eventData = FishStoryTripData(
+    fun exportTrip(
+        context: Context,
+        uri: Uri
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            isExporting = true
+            try {
+                val trip = tripRepo.getTripById(tripId)
+                    ?: throw IllegalStateException("Unable to get trip")
+
+                val tripData = FishStoryTripData(
                     trip = trip,
                     events = tripRepo.getAllEventsForTrip(tripId),
                     baits = lureRepo.getAllBaitsForTrip(tripId),
@@ -873,12 +886,17 @@ class TripDetailsViewModel(
                     tackleBoxLures = fishermanRepo.getTackleBoxLuresForTrip(tripId)
                 )
 
-                val jsonString = json.encodeToString(eventData)
-                context.contentResolver.openOutputStream(uri)?.use { it.write(jsonString.toByteArray()) }
-                true
+                val jsonString = json.encodeToString(tripData)
+
+                context.contentResolver.openOutputStream(uri)?.use {
+                    it.write(jsonString.toByteArray())
+                }
+                _snackBarMessage.emit("Trip exported successfully!")
             } catch (e: Exception) {
-                e.printStackTrace()
-                false
+                Log.e("TripDetailsViewModel", "Failed to export trip", e)
+                _snackBarMessage.emit("An error occurred during export.")
+            } finally {
+                isExporting = false
             }
         }
     }
