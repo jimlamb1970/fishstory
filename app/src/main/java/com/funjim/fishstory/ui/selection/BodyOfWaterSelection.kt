@@ -378,282 +378,270 @@ fun BodyOfWaterSelection(
     maxUsage: Int? = null,
     thumbnailProvider: @Composable (BodyOfWater) -> Unit
 ) {
-    var showSheet by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }
 
     var isGridView by remember { mutableStateOf(true) }
 
-    if (showSheet) {
-        ModalBottomSheet(
-            onDismissRequest = {
-                showSheet = !showSheet
-                onDone()
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+    ModalBottomSheet(
+        onDismissRequest = {
+            onDone()
+        },
+        containerColor = MaterialTheme.colorScheme.surface,
+        scrimColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
         ) {
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 8.dp, end = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    Text(
-                        text = "Select Body of Water",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                Text(
+                    text = "Select Body of Water",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+
+                IconButton(onClick = { isGridView = !isGridView }) {
+                    Icon(
+                        imageVector = if (isGridView) Icons.AutoMirrored.Filled.List else Icons.Default.GridView,
+                        contentDescription = if (isGridView) "Switch to List View" else "Switch to Grid View",
+                        tint = MaterialTheme.colorScheme.primary
                     )
-
-                    IconButton(onClick = { isGridView = !isGridView }) {
-                        Icon(
-                            imageVector = if (isGridView) Icons.AutoMirrored.Filled.List else Icons.Default.GridView,
-                            contentDescription = if (isGridView) "Switch to List View" else "Switch to Grid View",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                TextButton(
-                    onClick = {
-                        showSheet = !showSheet
-                        searchQuery = ""
-                        onDone()
-                    }
-                ) {
-                    Text("Done")
                 }
             }
 
-            Column(modifier = Modifier
-                .padding(start = 8.dp, end = 8.dp)
-                .fillMaxHeight(0.8f)
+            TextButton(
+                onClick = {
+                    onDone()
+                }
             ) {
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it.trimStart() },
-                    label = { Text("Search bodies of water ...") },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = "Search Icon")
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
-                )
+                Text("Done")
+            }
+        }
 
-                Spacer(modifier = Modifier.height(8.dp))
+        Column(modifier = Modifier
+            .padding(start = 8.dp, end = 8.dp)
+            .fillMaxHeight(0.8f)
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it.trimStart() },
+                label = { Text("Search bodies of water ...") },
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
 
-                val filtered = items.filter { it.name.contains(searchQuery, ignoreCase = true) }
-                val filteredSize = filtered.size
+            Spacer(modifier = Modifier.height(8.dp))
 
-                if (isGridView) {
-                    // ── GRID VIEW ───────────────────────────────────────────
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(2),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        gridItemsIndexed(
-                            items = filtered,
-                            key = { _, item -> item.id }
-                        ) { index, item ->
-                            val isChecked = selectedItems.contains(item)
+            val filtered = items.filter { it.name.contains(searchQuery, ignoreCase = true) }
+            val filteredSize = filtered.size
 
-                            val state =
-                                if (isChecked) {
-                                    val usage = usageMap?.get(item.id) ?: 0
-                                    if (maxUsage != null && usage < maxUsage) {
-                                        ToggleableState.Indeterminate
-                                    }
-                                    else ToggleableState.On
-                                } else ToggleableState.Off
+            if (isGridView) {
+                // ── GRID VIEW ───────────────────────────────────────────
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(2),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    gridItemsIndexed(
+                        items = filtered,
+                        key = { _, item -> item.id }
+                    ) { index, item ->
+                        val isChecked = selectedItems.any { it.id == item.id }
 
-                            ListItem(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .border(
-                                        width = if (isChecked) 2.dp else 0.dp,
-                                        color =
-                                            when (state) {
-                                                ToggleableState.On ->
-                                                    getOnCardColor()
-                                                ToggleableState.Indeterminate ->
-                                                    getOnCardColor().copy(alpha = 0.5f)
-                                                else ->
-                                                    Color.Transparent
-                                            },
-                                        shape = MaterialTheme.shapes.medium
-                                    )
-                                    .clickable(enabled = true) {
-                                        if (state == ToggleableState.On) onUnselected(item)
-                                        else onSelected(item)
-                                    },
-                                leadingContent = null,
-                                headlineContent = {
-                                    Column(
-                                        horizontalAlignment = Alignment.CenterHorizontally,
-                                        modifier = Modifier
-                                            .fillMaxWidth() // Forces the column to span the whole grid cell width
-                                            .padding(vertical = 8.dp, horizontal = 4.dp)
+                        val state =
+                            if (isChecked) {
+                                val usage = usageMap?.get(item.id) ?: 0
+                                if (maxUsage != null && usage < maxUsage) {
+                                    ToggleableState.Indeterminate
+                                }
+                                else ToggleableState.On
+                            } else ToggleableState.Off
+
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .border(
+                                    width = if (isChecked) 2.dp else 0.dp,
+                                    color =
+                                        when (state) {
+                                            ToggleableState.On ->
+                                                getOnCardColor()
+                                            ToggleableState.Indeterminate ->
+                                                getOnCardColor().copy(alpha = 0.5f)
+                                            else ->
+                                                Color.Transparent
+                                        },
+                                    shape = MaterialTheme.shapes.medium
+                                )
+                                .clickable(enabled = true) {
+                                    if (state == ToggleableState.On) onUnselected(item)
+                                    else onSelected(item)
+                                },
+                            leadingContent = null,
+                            headlineContent = {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .fillMaxWidth() // Forces the column to span the whole grid cell width
+                                        .padding(vertical = 8.dp, horizontal = 4.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.size(48.dp)
                                     ) {
-                                        Box(
-                                            modifier = Modifier.size(48.dp)
-                                        ) {
-                                            thumbnailProvider(item)
-                                            if (isChecked) {
-                                                BadgeSelected(
-                                                    badgeColor = MaterialTheme.colorScheme.primaryContainer,
-                                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                    borderColor = MaterialTheme.colorScheme.surface,
-                                                    modifier = Modifier
-                                                        .align(Alignment.TopEnd)
-                                                        .offset(x = 4.dp, y = (-4).dp),
-                                                    state = state
-                                                )
-                                            }
-                                        }
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.Center,
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = item.name,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal,
-                                                maxLines = 2,
-                                                textAlign = TextAlign.Center
-                                            )
-                                        }
-                                        if (isChecked && maxUsage != null && maxUsage > 0) {
-                                            val usage = usageMap?.get(item.id) ?: 0
-                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
-                                            CardItemWithValue(
-                                                icon = AppIcons.Default.CanoeEmpty,
-                                                value = usageMsg,
-                                                description = if (maxUsage > 1) "Events" else "Event",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                contentColor = getOnCardColor()
+                                        thumbnailProvider(item)
+                                        if (isChecked) {
+                                            BadgeSelected(
+                                                badgeColor = MaterialTheme.colorScheme.primaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                borderColor = MaterialTheme.colorScheme.surface,
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .offset(x = 4.dp, y = (-4).dp),
+                                                state = state
                                             )
                                         }
                                     }
-                                },
-                                trailingContent = null,
-                                colors = ListItemDefaults.colors(
-                                    containerColor = getGridCardColor(index, filteredSize, isChecked),
-                                    headlineColor = getOnCardColor()
-                                )
-                            )
-                        }
 
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        }
-
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            ModalAddButton(
-                                title = "New ...",
-                                onAdd = { onAdd() }
-                            )
-                        }
-                    }
-                } else {
-                    // ── LIST VIEW ───────────────────────────────────────────
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        listItemsIndexed(
-                            items = filtered,
-                            key = { _, item -> item.id }
-                        ) { index, item ->
-                            val isChecked = selectedItems.contains(item)
-
-                            val state =
-                                if (isChecked) {
-                                    val usage = usageMap?.get(item.id) ?: 0
-                                    if (maxUsage != null && usage < maxUsage) {
-                                        ToggleableState.Indeterminate
-                                    }
-                                    else ToggleableState.On
-                                } else ToggleableState.Off
-
-                            ListItem(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.medium)
-                                    .border(
-                                        width = if (isChecked) 2.dp else 0.dp,
-                                        color =
-                                            when (state) {
-                                                ToggleableState.On ->
-                                                    getOnCardColor()
-                                                ToggleableState.Indeterminate ->
-                                                    getOnCardColor().copy(alpha = 0.5f)
-                                                else ->
-                                                    Color.Transparent
-                                            },
-                                        shape = MaterialTheme.shapes.medium
+                                    Text(
+                                        text = item.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal,
+                                        maxLines = 2,
+                                        textAlign = TextAlign.Center
                                     )
-                                    .clickable(enabled = true) {
-                                        if (state == ToggleableState.On) onUnselected(item)
-                                        else onSelected(item)
-                                    },
-                                leadingContent = {
-                                    thumbnailProvider(item)
-                                },
-                                headlineContent = {
-                                    Column {
-                                        Text(
-                                            item.name,
-                                            fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal
+                                    if (isChecked && maxUsage != null && maxUsage > 0) {
+                                        val usage = usageMap?.get(item.id) ?: 0
+                                        val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                        CardItemWithValue(
+                                            icon = AppIcons.Default.CanoeEmpty,
+                                            value = usageMsg,
+                                            description = if (maxUsage > 1) "Events" else "Event",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            contentColor = getOnCardColor()
                                         )
-                                        if (isChecked && maxUsage != null && maxUsage > 0) {
-                                            val usage = usageMap?.get(item.id) ?: 0
-                                            val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
-                                            CardItemWithValue(
-                                                icon = AppIcons.Default.CanoeEmpty,
-                                                value = usageMsg,
-                                                description = if (maxUsage > 1) "Events" else "Event",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontWeight = FontWeight.Bold,
-                                                contentColor = getOnCardColor()
-                                            )
-                                        }
                                     }
-                                },
-                                trailingContent = {
-                                    TriStateCheckbox(
-                                        state = state,
-                                        onClick = null,
-                                        enabled = true
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(
-                                    containerColor = getCardColor(index, filteredSize, isChecked),
-                                    headlineColor = getOnCardColor()
+                                }
+                            },
+                            trailingContent = null,
+                            colors = ListItemDefaults.colors(
+                                containerColor = getGridCardColor(index, filteredSize, isChecked),
+                                headlineColor = getOnCardColor()
+                            )
+                        )
+                    }
+
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    }
+
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ModalAddButton(
+                            title = "New ...",
+                            onAdd = { onAdd() }
+                        )
+                    }
+                }
+            } else {
+                // ── LIST VIEW ───────────────────────────────────────────
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    listItemsIndexed(
+                        items = filtered,
+                        key = { _, item -> item.id }
+                    ) { index, item ->
+                        val isChecked = selectedItems.any { it.id == item.id }
+
+                        val state =
+                            if (isChecked) {
+                                val usage = usageMap?.get(item.id) ?: 0
+                                if (maxUsage != null && usage < maxUsage) {
+                                    ToggleableState.Indeterminate
+                                }
+                                else ToggleableState.On
+                            } else ToggleableState.Off
+
+                        ListItem(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.medium)
+                                .border(
+                                    width = if (isChecked) 2.dp else 0.dp,
+                                    color =
+                                        when (state) {
+                                            ToggleableState.On ->
+                                                getOnCardColor()
+                                            ToggleableState.Indeterminate ->
+                                                getOnCardColor().copy(alpha = 0.5f)
+                                            else ->
+                                                Color.Transparent
+                                        },
+                                    shape = MaterialTheme.shapes.medium
                                 )
+                                .clickable(enabled = true) {
+                                    if (state == ToggleableState.On) onUnselected(item)
+                                    else onSelected(item)
+                                },
+                            leadingContent = {
+                                thumbnailProvider(item)
+                            },
+                            headlineContent = {
+                                Column {
+                                    Text(
+                                        item.name,
+                                        fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal
+                                    )
+                                    if (isChecked && maxUsage != null && maxUsage > 0) {
+                                        val usage = usageMap?.get(item.id) ?: 0
+                                        val usageMsg = if (usage == maxUsage) "All" else "$usage of $maxUsage"
+                                        CardItemWithValue(
+                                            icon = AppIcons.Default.CanoeEmpty,
+                                            value = usageMsg,
+                                            description = if (maxUsage > 1) "Events" else "Event",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Bold,
+                                            contentColor = getOnCardColor()
+                                        )
+                                    }
+                                }
+                            },
+                            trailingContent = {
+                                TriStateCheckbox(
+                                    state = state,
+                                    onClick = null,
+                                    enabled = true
+                                )
+                            },
+                            colors = ListItemDefaults.colors(
+                                containerColor = getCardColor(index, filteredSize, isChecked),
+                                headlineColor = getOnCardColor()
                             )
-                        }
+                        )
+                    }
 
-                        item {
-                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        }
+                    item {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    }
 
-                        item {
-                            ModalAddButton(
-                                title = "New ...",
-                                onAdd = { onAdd() }
-                            )
-                        }
+                    item {
+                        ModalAddButton(
+                            title = "New ...",
+                            onAdd = { onAdd() }
+                        )
                     }
                 }
             }

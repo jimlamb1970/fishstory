@@ -255,7 +255,7 @@ fun LureColorSelectionField(
                             items = filtered,
                             key = { _, item -> item.id }
                         ) { index, item ->
-                            val isChecked = selectedItems.contains(item)
+                            val isChecked = selectedItems.any { it.id == item.id }
                             val isClickable = isChecked || !isSelectionLocked
 
                             ListItem(
@@ -321,7 +321,7 @@ fun LureColorSelectionField(
                             items = filtered,
                             key = { _, item -> item.id }
                         ) { index, item ->
-                            val isChecked = selectedItems.contains(item)
+                            val isChecked = selectedItems.any { it.id == item.id }
                             val isClickable = isChecked || !isSelectionLocked
 
                             ListItem(

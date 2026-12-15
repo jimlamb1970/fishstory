@@ -249,7 +249,9 @@ fun FishingMethodSelectionField(
                         }
 
                         if (onAdd != null) {
-                            item(span = { GridItemSpan(maxLineSpan) }) { HorizontalDivider() }
+                            item(span = { GridItemSpan(maxLineSpan) }) {
+                                HorizontalDivider()
+                            }
                             item(span = { GridItemSpan(maxLineSpan) }) {
                                 ModalAddButton(
                                     title = "New ...",
