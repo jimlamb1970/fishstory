@@ -831,6 +831,7 @@ class TripDetailsViewModel(
                     baits = lureRepo.getAllBaitsForTrip(tripId),
                     bodiesOfWater = envRepo.getAllBodiesOfWaterForTrip(tripId),
                     fishermen = fishermanRepo.getAllFishermenForTrip(tripId),
+                    fishingMethods = lureRepo.getAllFishingMethodsForTrip(tripId),
                     limits = fishRepo.getAllLimitsForTrip(tripId),
                     lures = lureRepo.getAllLuresForTrip(tripId),
                     lureColors = lureRepo.getAllLureColorsForTrip(tripId),
@@ -853,6 +854,9 @@ class TripDetailsViewModel(
 
                     eventFishermen = fishermanRepo.getEventFishermenForTrip(tripId),
                     tripFishermen = fishermanRepo.getTripFishermenForTrip(tripId),
+
+                    eventFishingMethods = lureRepo.getEventFishingMethodsForTrip(tripId),
+                    tripFishingMethods = lureRepo.getTripFishingMethodsForTrip(tripId),
 
                     eventLimits = fishRepo.getEventLimitsForTrip(tripId),
                     tripLimits = fishRepo.getTripLimitsForTrip(tripId),

@@ -15,6 +15,7 @@ import com.funjim.fishstory.database.mapper.toBaitDomainList
 import com.funjim.fishstory.database.mapper.toDomain
 import com.funjim.fishstory.database.mapper.toEntity
 import com.funjim.fishstory.database.mapper.toEventBaitDomainList
+import com.funjim.fishstory.database.mapper.toEventFishingMethodDomainList
 import com.funjim.fishstory.database.mapper.toFishingMethodDomainList
 import com.funjim.fishstory.database.mapper.toLureColorDomainList
 import com.funjim.fishstory.database.mapper.toLureDomainList
@@ -24,8 +25,10 @@ import com.funjim.fishstory.database.mapper.toLureSecondaryColorDomainList
 import com.funjim.fishstory.database.mapper.toLureWithColorsDomainList
 import com.funjim.fishstory.database.mapper.toLureWithColorsSummaryDomainList
 import com.funjim.fishstory.database.mapper.toTripBaitDomainList
+import com.funjim.fishstory.database.mapper.toTripFishingMethodDomainList
 import com.funjim.fishstory.model.Bait
 import com.funjim.fishstory.model.EventBait
+import com.funjim.fishstory.model.EventFishingMethod
 import com.funjim.fishstory.model.Fisherman
 import com.funjim.fishstory.model.FishingMethod
 import com.funjim.fishstory.model.InsertResult
@@ -39,6 +42,7 @@ import com.funjim.fishstory.model.LureWithColors
 import com.funjim.fishstory.model.LureWithDetails
 import com.funjim.fishstory.model.TackleBox
 import com.funjim.fishstory.model.TripBait
+import com.funjim.fishstory.model.TripFishingMethod
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.util.UUID
@@ -336,6 +340,22 @@ class LureRepository(
     }
     suspend fun getTripBaitsForTrip(tripId: String): List<TripBait> {
         return baitDao.getTripBaitsForTrip(tripId).toTripBaitDomainList()
+    }
+
+    suspend fun getAllFishingMethodsForEvent(eventId: String): List<FishingMethod> {
+        return fishingMethodDao.getAllFishingMethodsForEvent(eventId).toFishingMethodDomainList()
+    }
+    suspend fun getAllFishingMethodsForTrip(tripId: String): List<FishingMethod> {
+        return fishingMethodDao.getAllFishingMethodsForTrip(tripId).toFishingMethodDomainList()
+    }
+    suspend fun getEventFishingMethodsForEvent(eventId: String): List<EventFishingMethod> {
+        return fishingMethodDao.getEventFishingMethodsForEvent(eventId).toEventFishingMethodDomainList()
+    }
+    suspend fun getEventFishingMethodsForTrip(tripId: String): List<EventFishingMethod> {
+        return fishingMethodDao.getEventFishingMethodsForTrip(tripId).toEventFishingMethodDomainList()
+    }
+    suspend fun getTripFishingMethodsForTrip(tripId: String): List<TripFishingMethod> {
+        return fishingMethodDao.getTripFishingMethodsForTrip(tripId).toTripFishingMethodDomainList()
     }
 
     suspend fun findOrCreateBait(item: Bait): InsertResult<Bait> {
