@@ -31,8 +31,6 @@ fun SettingsScreen(
     importViewModel: ImportViewModel,
     onThemeChange: (String) -> Unit,
     navigateToManageColors: () -> Unit,
-    navigateToManageSkyConditions: () -> Unit,
-    navigateToManageWaterClarity: () -> Unit,
     navigateBack: () -> Unit
 ) {
     val context = LocalContext.current
@@ -161,22 +159,6 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Manage Colors")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = { navigateToManageSkyConditions() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Manage Sky Conditions")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-            Button(
-                onClick = { navigateToManageWaterClarity() },
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text("Manage Water Clarity")
             }
 
             Spacer(modifier = Modifier.height(16.dp))

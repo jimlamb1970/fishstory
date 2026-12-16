@@ -801,12 +801,6 @@ fun AppNavigation(
                 navigateToManageColors = {
                     navController.navigate("manage_colors")
                 },
-                navigateToManageSkyConditions = {
-                    navController.navigate("manage_sky_conditions")
-                },
-                navigateToManageWaterClarity = {
-                    navController.navigate("manage_water_clarity")
-                },
                 navigateBack = { navController.popBackStack() }
             )
         }
