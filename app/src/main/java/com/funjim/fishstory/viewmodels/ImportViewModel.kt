@@ -62,7 +62,6 @@ import com.funjim.fishstory.repository.FishStoryRepository
 import com.funjim.fishstory.repository.FishermanRepository
 import com.funjim.fishstory.repository.LureRepository
 import com.funjim.fishstory.repository.NoteRepository
-import com.funjim.fishstory.repository.PhotoRepository
 import com.funjim.fishstory.repository.TripRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -82,6 +81,7 @@ enum class ImportResolution {
 sealed interface ImportConflict {
     data class ExistingEvent(
         val eventName: String,
+        val sameTrip: Boolean = true,
         val onResolve: (resolution: ImportResolution) -> Unit
     ) : ImportConflict
     data class ExistingTrip(
@@ -243,7 +243,6 @@ class ImportViewModel(
     private val fishRepo: FishRepository,
     private val lureRepo: LureRepository,
     private val noteRepo: NoteRepository,
-    private val photoRepo: PhotoRepository,
     private val tripRepo: TripRepository,
 ) : ViewModel() {
     var isImporting by mutableStateOf(false)
@@ -276,12 +275,17 @@ class ImportViewModel(
         val waterMap = mutableMapOf<String, String>()
         val weatherMap = mutableMapOf<String, String>()
 
-        // TODO -- make sure if existing event, that is has the same trip id
+        if (exportData.event.tripId != exportData.trip.id) {
+            _snackBarMessage.emit("Event not imported - conflicting trip information.")
+            return false
+        }
+
         val existingEvent = tripRepo.getEventById(exportData.event.id)
         if (existingEvent != null) {
             val resolution = suspendCancellableCoroutine { continuation ->
                 currentConflict = ImportConflict.ExistingEvent(
                     eventName = exportData.event.name,
+                    sameTrip = exportData.trip.id == existingEvent.tripId,
                     onResolve = { selectedResolution ->
                         currentConflict = null
                         if (continuation.isActive) {
@@ -296,12 +300,20 @@ class ImportViewModel(
             }
 
             when (resolution) {
-                ImportResolution.SKIP -> return false
+                ImportResolution.SKIP -> {
+                    _snackBarMessage.emit("Event not imported.")
+                    return false
+                }
                 ImportResolution.REPLACE -> {
                     // Delete the existing event before importing
                     tripRepo.deleteEventById(exportData.event.id)
                 }
                 ImportResolution.MERGE -> {
+                    // Just in case 'merge' is returned, don't allow it to happen
+                    if (exportData.trip.id != existingEvent.tripId) {
+                        _snackBarMessage.emit("Event not imported - conflicting trip information.")
+                        return false
+                    }
                     // Do not delete the existing event
                 }
             }
@@ -311,7 +323,12 @@ class ImportViewModel(
         val startTime = min(tripResult.item.startDate, exportData.event.startTime)
         val endTime = max(tripResult.item.endDate, exportData.event.endTime)
         tripRepo.upsertTrip(tripResult.item.copy(startDate = startTime, endDate = endTime))
-        tripRepo.upsertEvent(exportData.event)
+
+        // The trip id should be in the import data but just make sure it matches what was used
+        // when importing the trip
+        tripRepo.upsertEvent(exportData.event.copy(tripId = tripResult.item.id))
+
+        // At this point, the trip and event will have the ids that are in the import data
 
         // Import and keep track of new/existing id
         // When adding bait to event, use the mapped id
@@ -822,16 +839,14 @@ class ImportViewModel(
 
                 if (exportData.fileType == "FishStoryEventData") {
                     if (processEventImportData(exportData)) {
-                        _snackBarMessage.emit("Event successfully imported!")
-                    } else {
-                        _snackBarMessage.emit("Unable to import event.")
+                        _snackBarMessage.emit("Event imported successfully!")
                     }
                 } else {
-                    _snackBarMessage.emit("Invalid event import data.")
+                    _snackBarMessage.emit("Event not imported - invalid import data.")
                 }
             } catch (e: Exception) {
-                Log.e("ImportViewModel", "Failed to import event", e)
-                _snackBarMessage.emit("An error occurred importing event.")
+                Log.e("ImportViewModel", "Event import failed", e)
+                _snackBarMessage.emit("Event not imported - invalid import data.")
             } finally {
                 isImporting = false
             }
@@ -976,7 +991,6 @@ class ImportViewModelFactory(
     private val fishRepository: FishRepository,
     private val lureRepository: LureRepository,
     private val noteRepository: NoteRepository,
-    private val photoRepository: PhotoRepository,
     private val tripRepository: TripRepository
 ) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
@@ -989,7 +1003,6 @@ class ImportViewModelFactory(
                 fishRepository,
                 lureRepository,
                 noteRepository,
-                photoRepository,
                 tripRepository,
             ) as T
         }

@@ -229,13 +229,18 @@ fun SettingsScreen(
 
     when (conflict) {
         is ImportConflict.ExistingEvent -> {
-            var selectedOption by remember { mutableIntStateOf(2) }
-
-            val options = listOf(
-                "Do not import this event",
-                "Merge with the existing event",
-                "Replace the existing event"
-            )
+            val options = remember(conflict.sameTrip) {
+                buildList {
+                    add("Do not import this event" to ImportResolution.SKIP)
+                    if (conflict.sameTrip) {
+                        add("Merge with the existing event" to ImportResolution.MERGE)
+                    }
+                    add("Replace the existing event" to ImportResolution.REPLACE)
+                }
+            }
+            var selectedIndex by remember(conflict) {
+                mutableIntStateOf(options.lastIndex)
+            }
 
             AlertDialog(
                 onDismissRequest = {
@@ -251,22 +256,22 @@ fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = """The event '${conflict.eventName}' already exists.
-                            |
-                            |How would you like to proceed with the import?""".trimMargin(),
+                                |
+                                |How would you like to proceed with the import?""".trimMargin(),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )
 
-                        options.forEachIndexed { index, optionText ->
+                        options.forEachIndexed { index, (optionText, _) ->
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clickable { selectedOption = index }
+                                    .clickable { selectedIndex = index }
                             ) {
                                 RadioButton(
-                                    selected = (selectedOption == index),
-                                    onClick = { selectedOption = index }
+                                    selected = (selectedIndex == index),
+                                    onClick = { selectedIndex = index }
                                 )
                                 Spacer(modifier = Modifier.width(2.dp))
                                 Text(
@@ -280,25 +285,14 @@ fun SettingsScreen(
                 confirmButton = {
                     Button(
                         onClick = {
-                            when (selectedOption) {
-                                0 -> {
-                                    conflict.onResolve(ImportResolution.SKIP)
-                                }
-                                1 -> {
-                                    conflict.onResolve(ImportResolution.MERGE)
-                                }
-                                2 -> {
-                                    conflict.onResolve(ImportResolution.REPLACE)
-                                }
-                            }
+                            conflict.onResolve(options[selectedIndex].second)
                         }
                     ) {
                         Text("OK")
                     }
                 },
                 dismissButton = {
-                    TextButton(onClick = { conflict.onResolve(ImportResolution.SKIP) }
-                    ) {
+                    TextButton(onClick = { conflict.onResolve(ImportResolution.SKIP) }) {
                         Text("Cancel")
                     }
                 }
@@ -327,8 +321,8 @@ fun SettingsScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = """The event '${conflict.tripName}' already exists.
-                            |
-                            |How would you like to proceed with the import?""".trimMargin(),
+                                |
+                                |How would you like to proceed with the import?""".trimMargin(),
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(bottom = 8.dp)
                         )

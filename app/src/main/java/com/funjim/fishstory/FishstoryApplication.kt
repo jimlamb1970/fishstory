@@ -250,7 +250,6 @@ class FishstoryApplication : Application() {
         fishRepository,
         lureRepository,
         noteRepository,
-        photoRepository,
         tripRepository
     )
 
