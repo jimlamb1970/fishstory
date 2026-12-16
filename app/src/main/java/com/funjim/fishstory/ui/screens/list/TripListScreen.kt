@@ -24,7 +24,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -76,6 +78,7 @@ fun TripListScreen(
     val context = LocalContext.current
 
     val filter by viewModel.tripFilter.collectAsStateWithLifecycle()
+    var searchQuery by remember { mutableStateOf("") }
 
     // State to keep track of which trip we are currently modifying
     var selectedTrip by remember { mutableStateOf<TripSummary?>(null) }
@@ -286,9 +289,33 @@ fun TripListScreen(
     ) { padding ->
         Column(modifier = Modifier
             .padding(padding)
-            .fillMaxSize()) {
+            .fillMaxSize()
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it.trimStart() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                placeholder = { Text("Search trips ...") },
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear Search")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(modifier = Modifier
@@ -388,107 +415,60 @@ fun TripListScreen(
                 }
             }
 
+            val activeTrips = when (filter) {
+                TripListFilter.UPCOMING -> state.upcomingTrips
+                TripListFilter.LIVE -> state.liveTrips
+                TripListFilter.COMPLETED -> state.completedTrips
+            }
+
+            val filteredTrips = remember(activeTrips, searchQuery) {
+                if (searchQuery.isBlank()) {
+                    activeTrips
+                } else {
+                    activeTrips.filter {
+                        it.trip.name.contains(searchQuery, ignoreCase = true)
+                    }
+                }
+            }
+
             val listState = rememberLazyListState()
 
             Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(state = listState, modifier = Modifier.padding(horizontal = 8.dp)
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.padding(horizontal = 8.dp)
                 ) {
-                    when (filter) {
-                        TripListFilter.UPCOMING -> {
-                            itemsIndexed(state.upcomingTrips) { index, trip ->
-                                TripCardWithMenu(
-                                    tripSummary = trip,
-                                    verbose = appSettings.display.verboseCards,
-                                    index = index,
-                                    totalItems = state.upcomingTrips.size,
-                                    modifier = Modifier.padding(vertical = 4.dp),
-                                    hasLocationPermission,
-                                    thumbnailFlow = viewModel.tripThumbnail(trip.trip.id),
-                                    photosFlow = viewModel.tripPhotos(trip.trip.id),
-                                    onNavigateToDetails = navigateToTripDetails,
-                                    onEventClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.EVENTS)
-                                    },
-                                    onFishClick = { tripId, _, targetOnly ->
-                                        navigateToFishList(tripId, targetOnly)
-                                    },
-                                    onFishermanClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.FISHERMEN)
-                                    },
-                                    onPhotoAdded = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onPhotoTaken = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onSetThumbnail = { photo -> viewModel.setTripThumbnail(photo) },
-                                    onPhotoDeleted = { photo -> viewModel.deleteTripPhoto(photo) },
-                                    onAction = onAction,
-                                    showMenu = showMenu && selectedTrip?.trip?.id == trip.trip.id,
-                                    onMenuDismiss = { showMenu = false }
-                                )
-                            }
-                        }
-
-                        TripListFilter.LIVE -> {
-                            itemsIndexed(state.liveTrips) { index, trip ->
-                                TripCardWithMenu(
-                                    tripSummary = trip,
-                                    verbose = appSettings.display.verboseCards,
-                                    index = index,
-                                    totalItems = state.liveTrips.size,
-                                    modifier = Modifier.padding(vertical = 4.dp),
-                                    hasLocationPermission,
-                                    thumbnailFlow = viewModel.tripThumbnail(trip.trip.id),
-                                    photosFlow = viewModel.tripPhotos(trip.trip.id),
-                                    onNavigateToDetails = navigateToTripDetails,
-                                    onEventClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.EVENTS)
-                                    },
-                                    onFishClick = { tripId, _, targetOnly ->
-                                        navigateToFishList(tripId, targetOnly)
-                                    },
-                                    onFishermanClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.FISHERMEN)
-                                    },
-                                    onPhotoAdded = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onPhotoTaken = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onSetThumbnail = { photo -> viewModel.setTripThumbnail(photo) },
-                                    onPhotoDeleted = { photo -> viewModel.deleteTripPhoto(photo) },
-                                    onAction = onAction,
-                                    showMenu = showMenu && selectedTrip?.trip?.id == trip.trip.id,
-                                    onMenuDismiss = { showMenu = false }
-                                )
-                            }
-                        }
-
-                        TripListFilter.COMPLETED -> {
-                            itemsIndexed(state.completedTrips) { index, trip ->
-                                TripCardWithMenu(
-                                    tripSummary = trip,
-                                    verbose = appSettings.display.verboseCards,
-                                    index = index,
-                                    totalItems = state.completedTrips.size,
-                                    modifier = Modifier.padding(vertical = 4.dp),
-                                    hasLocationPermission,
-                                    thumbnailFlow = viewModel.tripThumbnail(trip.trip.id),
-                                    photosFlow = viewModel.tripPhotos(trip.trip.id),
-                                    onNavigateToDetails = navigateToTripDetails,
-                                    onEventClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.EVENTS)
-                                    },
-                                    onFishClick = { tripId, _, targetOnly ->
-                                        navigateToFishList(tripId, targetOnly)
-                                    },
-                                    onFishermanClick = {
-                                        navigateToTripDetails(trip.trip.id, CategoryType.FISHERMEN)
-                                    },
-                                    onPhotoAdded = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onPhotoTaken = { viewModel.addTripPhoto(trip.trip.id, it) },
-                                    onSetThumbnail = { photo -> viewModel.setTripThumbnail(photo) },
-                                    onPhotoDeleted = { photo -> viewModel.deleteTripPhoto(photo) },
-                                    onAction = onAction,
-                                    showMenu = showMenu && selectedTrip?.trip?.id == trip.trip.id,
-                                    onMenuDismiss = { showMenu = false }
-                                )
-                            }
-                        }
+                    itemsIndexed(
+                        items = filteredTrips,
+                        key = { _, trip -> trip.trip.id }
+                    ) { index, trip ->
+                        TripCardWithMenu(
+                            tripSummary = trip,
+                            verbose = appSettings.display.verboseCards,
+                            index = index,
+                            totalItems = filteredTrips.size,
+                            modifier = Modifier.padding(vertical = 4.dp),
+                            hasLocationPermission = hasLocationPermission,
+                            thumbnailFlow = viewModel.tripThumbnail(trip.trip.id),
+                            photosFlow = viewModel.tripPhotos(trip.trip.id),
+                            onNavigateToDetails = navigateToTripDetails,
+                            onEventClick = {
+                                navigateToTripDetails(trip.trip.id, CategoryType.EVENTS)
+                            },
+                            onFishClick = { tripId, _, targetOnly ->
+                                navigateToFishList(tripId, targetOnly)
+                            },
+                            onFishermanClick = {
+                                navigateToTripDetails(trip.trip.id, CategoryType.FISHERMEN)
+                            },
+                            onPhotoAdded = { viewModel.addTripPhoto(trip.trip.id, it) },
+                            onPhotoTaken = { viewModel.addTripPhoto(trip.trip.id, it) },
+                            onSetThumbnail = { photo -> viewModel.setTripThumbnail(photo) },
+                            onPhotoDeleted = { photo -> viewModel.deleteTripPhoto(photo) },
+                            onAction = onAction,
+                            showMenu = showMenu && selectedTrip?.trip?.id == trip.trip.id,
+                            onMenuDismiss = { showMenu = false }
+                        )
                     }
                 }
 

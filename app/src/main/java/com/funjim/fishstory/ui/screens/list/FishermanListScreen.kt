@@ -15,6 +15,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.setValue
@@ -59,6 +61,7 @@ fun FishermanListScreen(
 
     val currentOrder by viewModel.sortOrder.collectAsStateWithLifecycle()
     val reversed by viewModel.isReversed.collectAsStateWithLifecycle()
+    var searchQuery by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         viewModel.toastMessage.collect { message ->
@@ -121,7 +124,29 @@ fun FishermanListScreen(
     ) { padding ->
         Column(modifier = Modifier
             .padding(padding)
-            .fillMaxSize()) {
+            .fillMaxSize()
+        ) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it.trimStart() },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 8.dp, end = 8.dp, top = 8.dp),
+                placeholder = { Text("Search fishermen ...") },
+                leadingIcon = {
+                    Icon(Icons.Default.Search, contentDescription = "Search Icon")
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Default.Clear, contentDescription = "Clear Search")
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+
             // Sort Buttons
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -176,17 +201,30 @@ fun FishermanListScreen(
                     )
                 }
             }
+
+            val filteredFishermen = remember(fishermanSummaries, searchQuery) {
+                if (searchQuery.isBlank()) {
+                    fishermanSummaries
+                } else {
+                    fishermanSummaries.filter { summary ->
+                        summary.fisherman.fullName.contains(searchQuery, ignoreCase = true) ||
+                                summary.fisherman.nickname.contains(searchQuery, ignoreCase = true)
+                    }
+                }
+            }
+
             val listState = rememberLazyListState()
 
-            Box(modifier = Modifier
-                .fillMaxSize()
-            ) {
+            Box(modifier = Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp)
                 ) {
-                    val totalItems = fishermanSummaries.size
-                    itemsIndexed(fishermanSummaries) { index, fisherman ->
+                    val totalItems = filteredFishermen.size
+                    itemsIndexed(
+                        items = filteredFishermen,
+                        key = { _, fisherman -> fisherman.fisherman.id }
+                    ) { index, fisherman ->
                         FishermanItem(
                             fisherman = fisherman,
                             verbose = appSettings.display.verboseCards,
@@ -237,7 +275,6 @@ fun FishermanListScreen(
                 )
             }
         }
-
     }
 
     if (showAddDialog) {

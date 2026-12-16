@@ -141,7 +141,7 @@ fun LureListScreen(
                 onValueChange = { searchQuery = it.trimStart() },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                    .padding(start = 8.dp, end = 8.dp, top = 8.dp),
                 placeholder = { Text("Search lures...") },
                 leadingIcon = {
                     Icon(Icons.Default.Search, contentDescription = "Search Icon")
